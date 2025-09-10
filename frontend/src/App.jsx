@@ -21,6 +21,8 @@ export default function App() {
     const [formTime, setFormTime] = useState("19:00");
     const [formType, setFormType] = useState("");
     const [formCommander, setFormCommander] = useState("");
+    const [formCreatedBy, setFormCreatedBy] = useState("");
+    const [formLastModifiedBy, setFormLastModifiedBy] = useState("");
 
     useEffect(() => {
         fetch(`${API_URL}/types`).then(r => r.json()).then(setEventTypes);
@@ -116,6 +118,8 @@ export default function App() {
         setFormTime(event.time);
         setFormType(event.type);
         setFormCommander(event.commander);
+        setFormCreatedBy(event.created_by);
+        setFormLastModifiedBy(event.last_modified_by);
         setShowEditEventModal(true);
     };
 
@@ -285,7 +289,7 @@ export default function App() {
                         </select>
                     </label>
 
-                    <label className="block mb-4">Velitel:
+                    <label className="block mb-2">Velitel:
                         <input
                             type="text"
                             value={formCommander}
@@ -293,6 +297,14 @@ export default function App() {
                             className="w-full p-2 rounded bg-gray-700 text-white"
                         />
                     </label>
+
+                    <div className="block mb-2">
+                        <div className="text-xs text-gray-300 italic">Vytvořil: {formCreatedBy}</div>
+                    </div>
+
+                    <div className="block mb-4">
+                        <div className="text-xs text-gray-300 italic">Naposledy upravil: {formLastModifiedBy ? formLastModifiedBy : "--"}</div>
+                    </div>
 
                     <div className="flex justify-between gap-2">
                         <button
