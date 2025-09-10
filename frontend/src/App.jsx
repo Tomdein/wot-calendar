@@ -128,6 +128,15 @@ export default function App() {
         return events.find(e => e.day === key);
     };
 
+    // Set helpers
+    const isSameDay = (d1, d2) =>
+        d1.getFullYear() === d2.getFullYear() &&
+        d1.getMonth() === d2.getMonth() &&
+        d1.getDate() === d2.getDate();
+    const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const todayStart = startOfDay(new Date());
+    const isBeforeToday = (d) => startOfDay(d) < todayStart;
+
     return (
         <div className="min-h-screen bg-gray-900 text-white p-4">
             <h1 className="text-2xl font-bold mb-4">[CUPKY]</h1>
@@ -151,12 +160,16 @@ export default function App() {
                     <div key={wi} className="grid grid-cols-7 gap-2">
                         {week.map((day, di) => {
                             const event = findEvent(day);
+
+                            const grayOut = isBeforeToday(day) ? "opacity-50" : null;
+                            const highlightToday = isSameDay(day, today) ? "border-2 border-blue-500" : null;
+
                             return (
-                                <div key={di} className="border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between">
+                                <div key={di} className={`border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between ${grayOut} ${highlightToday}`}>
                                     <div className="flex justify-between items-start">
                                         <div className="text-sm text-gray-400">{format(day, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
 
-                                        {isAdmin ? (event ? (
+                                        {!grayOut && isAdmin ? (event ? (
                                             <button className="text-sm text-blue-500 hover:text-blue-700" onClick={() => openEditModal(event)}>
                                                 <svg
                                                     className="h-4 w-4"
@@ -182,7 +195,7 @@ export default function App() {
 
                                     {event ? (
                                         <a href={event.discord_url || "#"} target="_blank" rel="noopener noreferrer" className="mt-2 block bg-purple-700 rounded p-1 text-sm text-center hover:bg-purple-600">
-                                            {event.type} at {event.time}
+                                            {event.type} {event.time}
                                         </a>
                                     ) : (
                                         <div className="text-xs text-gray-500 italic">No event</div>
