@@ -106,7 +106,15 @@ def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
         commander=payload.commander,
         created_by=payload.nick,
         discord_url=None,
+        image_url=None,
     )
+    if payload.type == "Šarvátky (SH10)":
+        event.image_url = "/bg-stronghold.jpg"
+    elif payload.type == "Šarvátky (SH8)":
+        event.image_url = "/bg-stronghold.jpg"
+    elif payload.type == "Ofenzívy":
+        event.image_url = "/bg-advances.png"
+
     db.add(event)
     db.commit()
     db.refresh(event)

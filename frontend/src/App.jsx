@@ -172,7 +172,8 @@ export default function App() {
                             const highlightToday = isSameDay(day, today) ? "border-2 border-blue-500" : null;
 
                             return (
-                                <div key={di} className={`border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between ${grayOut} ${highlightToday}`}>
+                                <div key={di} className={`border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between ${grayOut} ${highlightToday} bg-cover bg-center bg-no-repeat`}
+                                    style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
                                     <div className="flex justify-between items-start">
                                         <div className="text-sm text-gray-400">{format(day, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
 

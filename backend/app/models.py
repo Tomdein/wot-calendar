@@ -18,3 +18,4 @@ class Event(Base):
     type = Column(String, nullable=False)
     created_by = Column(String, nullable=False)
     discord_url = Column(String, nullable=True)
+    image_url = Column(String, nullable=True)

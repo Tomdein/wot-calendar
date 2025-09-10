@@ -22,6 +22,7 @@ class EventOut(EventBase):
     id: int
     created_by: str
     discord_url: str | None
+    image_url: str | None
 
     model_config = ConfigDict(from_attributes=True)
     
