@@ -12,6 +12,8 @@ export default function App() {
     const [events, setEvents] = useState([]);
     const [showNickModal, setShowNickModal] = useState(false);
     const [showEventModal, setShowEventModal] = useState(false);
+    const [showEditEventModal, setShowEditEventModal] = useState(false);
+    const [editEvent, setEditEvent] = useState(null); // object { id, day, time, type }
     const [eventTypes, setEventTypes] = useState([]);
 
     // Event form state
@@ -23,12 +25,16 @@ export default function App() {
         fetch(`${API_URL}/types`).then(r => r.json()).then(setEventTypes);
     }, []);
 
-    useEffect(() => {
+    function fetchEvents() {
         const start = format(new Date(), "yyyy-MM-dd");
         const end = format(addDays(new Date(), 28), "yyyy-MM-dd");
         fetch(`${API_URL}/events?start=${start}&end=${end}`)
             .then(r => r.json())
             .then(setEvents);
+    }
+
+    useEffect(() => {
+        fetchEvents();
     }, []);
 
     const handleSetNick = async (nickInput) => {
@@ -60,6 +66,54 @@ export default function App() {
             const err = await resp.json();
             alert(err.detail || "Error creating event");
         }
+    };
+
+    // Update event (PUT or PATCH request to your API)
+    const handleUpdateEvent = async () => {
+        if (!editEvent) return;
+
+        const resp = await fetch(`${API_URL}/events/${editEvent.id}`, {
+            method: "PUT", // or PATCH depending on your API
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                day: formDay,
+                time: formTime,
+                type: formType
+            }),
+        });
+
+        if (resp.ok) {
+            // Optionally refresh events list
+            fetchEvents();
+            setShowEditEventModal(false);
+        }
+    };
+
+    // Delete event with confirmation
+    const handleDeleteEvent = async () => {
+        if (!editEvent) return;
+
+        const confirmed = window.confirm("Opravdu chcete tuto událost smazat?");
+        if (!confirmed) return;
+
+        const resp = await fetch(`${API_URL}/events/${editEvent.id}?nick=${encodeURIComponent(nick)}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+        });
+
+        if (resp.ok) {
+            // Optionally refresh events list
+            fetchEvents();
+            setShowEditEventModal(false);
+        }
+    };
+
+    const openEditModal = (event) => {
+        setEditEvent(event);
+        setFormDay(event.day);
+        setFormTime(event.time);
+        setFormType(event.type);
+        setShowEditEventModal(true);
     };
 
     // Build weeks (4 weeks shown)
@@ -103,7 +157,7 @@ export default function App() {
                                         <div className="text-sm text-gray-400">{format(day, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
 
                                         {event && isAdmin ? (
-                                            <button className="text-sm text-blue-500 hover:text-blue-700" onClick={() => console.log("Edit clicked")}>
+                                            <button className="text-sm text-blue-500 hover:text-blue-700" onClick={() => openEditModal(event)}>
                                                 <svg
                                                     className="h-4 w-4"
                                                     fill="currentColor"
@@ -154,6 +208,65 @@ export default function App() {
                         </select>
                     </label>
                     <button onClick={handleCreateEvent} className="px-3 py-2 bg-green-600 rounded w-full">Create</button>
+                </Dialog.Panel>
+            </Dialog>
+
+            {/* Edit Event Modal */}
+            <Dialog
+                open={showEditEventModal}
+                onClose={() => setShowEditEventModal(false)}
+                className="fixed inset-0 z-10 flex items-center justify-center bg-black bg-opacity-50"
+            >
+                <Dialog.Panel className="bg-gray-800 p-4 rounded w-96">
+                    <Dialog.Title className="text-lg mb-2">Upravit událost</Dialog.Title>
+
+                    <label className="block mb-2">
+                        Den:
+                        <input
+                            type="date"
+                            value={formDay}
+                            onChange={e => setFormDay(e.target.value)}
+                            className="w-full p-2 rounded bg-gray-700 text-white"
+                        />
+                    </label>
+
+                    <label className="block mb-2">
+                        Čas:
+                        <input
+                            type="time"
+                            value={formTime}
+                            onChange={e => setFormTime(e.target.value)}
+                            className="w-full p-2 rounded bg-gray-700 text-white"
+                        />
+                    </label>
+
+                    <label className="block mb-4">
+                        Událost:
+                        <select
+                            value={formType}
+                            onChange={e => setFormType(e.target.value)}
+                            className="w-full p-2 rounded bg-gray-700 text-white"
+                        >
+                            <option value="">Vyber...</option>
+                            {eventTypes.map(t => <option key={t} value={t}>{t}</option>)}
+                        </select>
+                    </label>
+
+                    <div className="flex justify-between gap-2">
+                        <button
+                            onClick={handleUpdateEvent}
+                            className="px-3 py-2 bg-green-600 rounded flex-1"
+                        >
+                            Update
+                        </button>
+
+                        <button
+                            onClick={handleDeleteEvent}
+                            className="px-3 py-2 bg-red-600 rounded flex-1"
+                        >
+                            Delete
+                        </button>
+                    </div>
                 </Dialog.Panel>
             </Dialog>
         </div>
