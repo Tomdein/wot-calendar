@@ -170,46 +170,76 @@ export default function App() {
 
                             const grayOut = isBeforeToday(day) ? "opacity-50" : null;
                             const highlightToday = isSameDay(day, today) ? "border-2 border-blue-500" : null;
+                            const edgePercent = 30; // how far from edges the fade begins (adjust as you like)
 
                             return (
-                                <div key={di} className={`border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between ${grayOut} ${highlightToday} bg-cover bg-center bg-no-repeat`}
+                                <div key={di} className={`relative overflow-hidden border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between ${grayOut} ${highlightToday} bg-cover bg-center bg-no-repeat`}
                                     style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
-                                    <div className="flex justify-between items-start">
-                                        <div className="text-sm text-gray-400">{format(day, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
 
-                                        {!grayOut && isAdmin ? (event ? (
-                                            <button className="text-sm text-blue-500 hover:text-blue-700" onClick={() => openEditModal(event)}>
-                                                <svg
-                                                    className="h-4 w-4"
-                                                    fill="currentColor"
-                                                    strokeWidth={2}
-                                                    viewBox="0 0 512 512"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                ><path d="M495.6 49.23l-32.82-32.82C451.8 5.471 437.5 0 423.1 0c-14.33 0-28.66 5.469-39.6 16.41L167.5 232.5C159.1 240 154.8 249.5 152.4 259.8L128.3 367.2C126.5 376.1 133.4 384 141.1 384c.916 0 1.852-.0918 2.797-.2813c0 0 74.03-15.71 107.4-23.56c10.1-2.377 19.13-7.459 26.46-14.79l217-217C517.5 106.5 517.4 71.1 495.6 49.23zM461.7 94.4L244.7 311.4C243.6 312.5 242.5 313.1 241.2 313.4c-13.7 3.227-34.65 7.857-54.3 12.14l12.41-55.2C199.6 268.9 200.3 267.5 201.4 266.5l216.1-216.1C419.4 48.41 421.6 48 423.1 48s3.715 .4062 5.65 2.342l32.82 32.83C464.8 86.34 464.8 91.27 461.7 94.4zM424 288c-13.25 0-24 10.75-24 24v128c0 13.23-10.78 24-24 24h-304c-13.22 0-24-10.77-24-24v-304c0-13.23 10.78-24 24-24h144c13.25 0 24-10.75 24-24S229.3 64 216 64L71.1 63.99C32.31 63.99 0 96.29 0 135.1v304C0 479.7 32.31 512 71.1 512h303.1c39.69 0 71.1-32.3 71.1-72L448 312C448 298.8 437.3 288 424 288z" /></svg>
-                                            </button>
-                                        ) : (
-                                            <button className="text-sm text-blue-500 hover:text-blue-700" onClick={() => { setFormDay(format(day, "yyyy-MM-dd")); setShowEventModal(true) }}>
-                                                <svg
-                                                    className="h-4 w-4"
-                                                    fill="currentColor"
-                                                    strokeWidth={2}
-                                                    viewBox="0 0 512 512"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                ><path d="M417.4,224H288V94.6c0-16.9-14.3-30.6-32-30.6c-17.7,0-32,13.7-32,30.6V224H94.6C77.7,224,64,238.3,64,256  c0,17.7,13.7,32,30.6,32H224v129.4c0,16.9,14.3,30.6,32,30.6c17.7,0,32-13.7,32-30.6V288h129.4c16.9,0,30.6-14.3,30.6-32  C448,238.3,434.3,224,417.4,224z" /></svg>
-                                            </button>
-                                        )) : null
-                                        }
-                                    </div>
-
+                                    {/* Gradient overlay (on top of image). pointer-events-none so it doesn't block clicks */}
                                     {event ? (
-                                        <a href={event.discord_url || "#"} target="_blank" rel="noopener noreferrer" className="mt-2 block bg-purple-700 rounded p-1 text-sm text-center hover:bg-purple-600">
-                                            {event.type} {event.time}
-                                            <div className="text-xs text-gray-300 italic">{event.commander}</div>
-                                        </a>
+                                        <div
+                                            className="absolute inset-0 pointer-events-none z-0"
+                                            style={{
+                                                background: `linear-gradient(to right,
+                                            rgba(0, 0, 0, 0.9) 0px,
+                                            rgba(10, 13, 17, 0) ${edgePercent}%,
+                                            rgba(10, 13, 17, 0) calc(100% - ${edgePercent}%),
+                                            rgba(0, 0, 0, 0.9) 100%)`
+                                                /* rgba(31,41,55) ≈ Tailwind gray-800; change alpha for strength */
+                                            }}
+                                        />) : null}
+                                    {event ? (
+                                        <div
+                                            className="absolute inset-0 pointer-events-none z-0"
+                                            style={{
+                                                background: `linear-gradient(to bottom,
+                                            rgba(0, 0, 0, 0.9) 0px,
+                                            rgba(10, 13, 17, 0) ${edgePercent}%)`
+                                                /* rgba(31,41,55) ≈ Tailwind gray-800; change alpha for strength */
+                                            }}
+                                        />) : null}
 
-                                    ) : (
-                                        <div className="text-xs text-gray-500 italic">No event</div>
-                                    )}
+
+                                    {/* Content — put above the overlay */}
+                                    <div className="relative z-10">
+                                        <div className="flex justify-between items-start">
+                                            <div className="text-sm text-gray-200">{format(day, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
+
+                                            {!grayOut && isAdmin ? (event ? (
+                                                <button className="text-sm text-blue-500 hover:text-blue-700" onClick={() => openEditModal(event)}>
+                                                    <svg
+                                                        className="h-4 w-4"
+                                                        fill="currentColor"
+                                                        strokeWidth={2}
+                                                        viewBox="0 0 512 512"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    ><path d="M495.6 49.23l-32.82-32.82C451.8 5.471 437.5 0 423.1 0c-14.33 0-28.66 5.469-39.6 16.41L167.5 232.5C159.1 240 154.8 249.5 152.4 259.8L128.3 367.2C126.5 376.1 133.4 384 141.1 384c.916 0 1.852-.0918 2.797-.2813c0 0 74.03-15.71 107.4-23.56c10.1-2.377 19.13-7.459 26.46-14.79l217-217C517.5 106.5 517.4 71.1 495.6 49.23zM461.7 94.4L244.7 311.4C243.6 312.5 242.5 313.1 241.2 313.4c-13.7 3.227-34.65 7.857-54.3 12.14l12.41-55.2C199.6 268.9 200.3 267.5 201.4 266.5l216.1-216.1C419.4 48.41 421.6 48 423.1 48s3.715 .4062 5.65 2.342l32.82 32.83C464.8 86.34 464.8 91.27 461.7 94.4zM424 288c-13.25 0-24 10.75-24 24v128c0 13.23-10.78 24-24 24h-304c-13.22 0-24-10.77-24-24v-304c0-13.23 10.78-24 24-24h144c13.25 0 24-10.75 24-24S229.3 64 216 64L71.1 63.99C32.31 63.99 0 96.29 0 135.1v304C0 479.7 32.31 512 71.1 512h303.1c39.69 0 71.1-32.3 71.1-72L448 312C448 298.8 437.3 288 424 288z" /></svg>
+                                                </button>
+                                            ) : (
+                                                <button className="text-sm text-blue-500 hover:text-blue-700" onClick={() => { setFormDay(format(day, "yyyy-MM-dd")); setShowEventModal(true) }}>
+                                                    <svg
+                                                        className="h-4 w-4"
+                                                        fill="currentColor"
+                                                        strokeWidth={2}
+                                                        viewBox="0 0 512 512"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    ><path d="M417.4,224H288V94.6c0-16.9-14.3-30.6-32-30.6c-17.7,0-32,13.7-32,30.6V224H94.6C77.7,224,64,238.3,64,256  c0,17.7,13.7,32,30.6,32H224v129.4c0,16.9,14.3,30.6,32,30.6c17.7,0,32-13.7,32-30.6V288h129.4c16.9,0,30.6-14.3,30.6-32  C448,238.3,434.3,224,417.4,224z" /></svg>
+                                                </button>
+                                            )) : null
+                                            }
+                                        </div>
+
+                                        {event ? (
+                                            <a href={event.discord_url || "#"} target="_blank" rel="noopener noreferrer" className="mt-2 block bg-purple-700 rounded p-1 text-sm text-center hover:bg-purple-600 opacity-85">
+                                                <div className="opacity-100"></div>{event.type} {event.time}
+                                                <div className="text-xs text-gray-300 italic">{event.commander}</div>
+                                            </a>
+
+                                        ) : (
+                                            <div className="text-xs text-gray-500 italic">No event</div>
+                                        )}
+                                    </div>
                                 </div>
                             );
                         })}
