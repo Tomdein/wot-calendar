@@ -31,12 +31,13 @@ class Settings(BaseSettings):
         if self.event_types_file:
             p = Path(self.event_types_file)
             if p.exists():
-                try:
-                    data = json.loads(p.read_text())
-                    if isinstance(data, dict) and "types" in data:
-                        return [str(t) for t in data["types"]]
-                except Exception:
-                    pass
+                with p.open("r", encoding="utf_8") as f:
+                    try:
+                        data = json.load(f)
+                        if isinstance(data, dict) and "types" in data:
+                            return [str(t) for t in data["types"]]
+                    except Exception:
+                        pass
         # Fallback default types
         return [
             "Operation",
