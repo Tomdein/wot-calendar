@@ -103,6 +103,7 @@ def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
         day=payload.day,
         time=payload.time,
         type=payload.type,
+        commander=payload.commander,
         created_by=payload.nick,
         discord_url=None,
     )

@@ -12,6 +12,7 @@ class EventBase(BaseModel):
     day: date
     time: str # HH:MM
     type: str
+    commander: str
 
 class EventCreate(EventBase):
     nick: str

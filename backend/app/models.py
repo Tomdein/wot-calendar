@@ -14,6 +14,7 @@ class Event(Base):
     id = Column(Integer, primary_key=True, index=True)
     day = Column(Date, nullable=False, index=True)
     time = Column(String, nullable=False) # HH:MM (24h)
+    commander = Column(String, nullable=False)
     type = Column(String, nullable=False)
     created_by = Column(String, nullable=False)
     discord_url = Column(String, nullable=True)

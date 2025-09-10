@@ -20,6 +20,7 @@ export default function App() {
     const [formDay, setFormDay] = useState("");
     const [formTime, setFormTime] = useState("19:00");
     const [formType, setFormType] = useState("");
+    const [formCommander, setFormCommander] = useState("");
 
     useEffect(() => {
         fetch(`${API_URL}/types`).then(r => r.json()).then(setEventTypes);
@@ -52,7 +53,7 @@ export default function App() {
     };
 
     const handleCreateEvent = async () => {
-        const payload = { day: formDay, time: formTime, type: formType, nick, post_to_discord: true };
+        const payload = { day: formDay, time: formTime, type: formType, commander: formCommander, nick, post_to_discord: true };
         const resp = await fetch(`${API_URL}/events`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -78,7 +79,8 @@ export default function App() {
             body: JSON.stringify({
                 day: formDay,
                 time: formTime,
-                type: formType
+                type: formType,
+                commander: formCommander,
             }),
         });
 
@@ -113,6 +115,7 @@ export default function App() {
         setFormDay(event.day);
         setFormTime(event.time);
         setFormType(event.type);
+        setFormCommander(event.commander);
         setShowEditEventModal(true);
     };
 
@@ -196,7 +199,9 @@ export default function App() {
                                     {event ? (
                                         <a href={event.discord_url || "#"} target="_blank" rel="noopener noreferrer" className="mt-2 block bg-purple-700 rounded p-1 text-sm text-center hover:bg-purple-600">
                                             {event.type} {event.time}
+                                            <div className="text-xs text-gray-300 italic">{event.commander}</div>
                                         </a>
+
                                     ) : (
                                         <div className="text-xs text-gray-500 italic">No event</div>
                                     )}
@@ -226,11 +231,14 @@ export default function App() {
                     <label className="block mb-2">Čas:
                         <input type="time" value={formTime} onChange={e => setFormTime(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white" />
                     </label>
-                    <label className="block mb-4">Událost:
+                    <label className="block mb-2">Událost:
                         <select value={formType} onChange={e => setFormType(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white">
                             <option value="">Vyber...</option>
                             {eventTypes.map(t => <option key={t} value={t}>{t}</option>)}
                         </select>
+                    </label>
+                    <label className="block mb-4">Velitel:
+                        <input type="text" value={formCommander} onChange={e => setFormCommander(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white" />
                     </label>
                     <button onClick={handleCreateEvent} className="px-3 py-2 bg-green-600 rounded w-full">Create</button>
                 </Dialog.Panel>
@@ -265,7 +273,7 @@ export default function App() {
                         />
                     </label>
 
-                    <label className="block mb-4">
+                    <label className="block mb-2">
                         Událost:
                         <select
                             value={formType}
@@ -275,6 +283,15 @@ export default function App() {
                             <option value="">Vyber...</option>
                             {eventTypes.map(t => <option key={t} value={t}>{t}</option>)}
                         </select>
+                    </label>
+
+                    <label className="block mb-4">Velitel:
+                        <input
+                            type="text"
+                            value={formCommander}
+                            onChange={e => setFormCommander(e.target.value)}
+                            className="w-full p-2 rounded bg-gray-700 text-white"
+                        />
                     </label>
 
                     <div className="flex justify-between gap-2">
