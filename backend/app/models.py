@@ -17,5 +17,6 @@ class Event(Base):
     commander = Column(String, nullable=False)
     type = Column(String, nullable=False)
     created_by = Column(String, nullable=False)
+    last_modified_by = Column(String, nullable=True)
     discord_url = Column(String, nullable=True)
     image_url = Column(String, nullable=True)

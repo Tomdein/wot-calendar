@@ -18,9 +18,13 @@ class EventCreate(EventBase):
     nick: str
     post_to_discord: bool = True
 
+class EventUpdate(EventBase):
+    nick: str
+
 class EventOut(EventBase):
     id: int
     created_by: str
+    last_modified_by: str | None
     discord_url: str | None
     image_url: str | None
 

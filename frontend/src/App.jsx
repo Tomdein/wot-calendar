@@ -83,6 +83,7 @@ export default function App() {
                 time: formTime,
                 type: formType,
                 commander: formCommander,
+                nick: nick,
             }),
         });
 

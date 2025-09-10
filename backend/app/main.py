@@ -82,6 +82,14 @@ def list_events(
     )
     return [schemas.EventOut.from_orm(r) for r in rows]
 
+def get_image_url(event_type: str) -> Optional[str]:
+    if event_type == "Šarvátky (SH10)":
+        return "/bg-stronghold.jpg"
+    elif event_type == "Šarvátky (SH8)":
+        return "/bg-stronghold.jpg"
+    elif event_type == "Ofenzívy":
+        return "/bg-advances.png"
+    return None
 
 @app.post("/events", response_model=schemas.EventOut, status_code=201)
 def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
@@ -108,12 +116,7 @@ def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
         discord_url=None,
         image_url=None,
     )
-    if payload.type == "Šarvátky (SH10)":
-        event.image_url = "/bg-stronghold.jpg"
-    elif payload.type == "Šarvátky (SH8)":
-        event.image_url = "/bg-stronghold.jpg"
-    elif payload.type == "Ofenzívy":
-        event.image_url = "/bg-advances.png"
+    event.image_url = get_image_url(payload.type)
 
     db.add(event)
     db.commit()
@@ -132,6 +135,25 @@ def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
             # Roll forward: keep event even if Discord fails
             print(f"Discord post failed: {e}")
 
+    return schemas.EventOut.from_orm(event)
+
+@app.put("/events/{event_id}", response_model=schemas.EventOut)
+def update_event(event_id: int, event_update: schemas.EventUpdate, db: Session = Depends(get_db)):
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    # Update only fields that are provided
+    update_data = event_update.dict(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(event, field, value)
+
+    event.last_modified_by = event_update.nick
+        
+    event.image_url = get_image_url(event.type)
+
+    db.commit()
+    db.refresh(event)
     return schemas.EventOut.from_orm(event)
 
 
