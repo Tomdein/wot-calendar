@@ -1,0 +1,142 @@
+from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+from datetime import date, datetime
+from typing import List, Optional
+
+
+from . import models, schemas
+from .database import Base, engine, get_db
+from .services.adminlist import AdminList
+from .services.discord import DiscordClient
+from .config import settings
+
+
+Base.metadata.create_all(bind=engine)
+
+
+app = FastAPI(title="Calendar Backend", version="1.0.0")
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_allow_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+admin_list = AdminList(settings.admins_file)
+discord_client = DiscordClient(
+    webhook_url=settings.discord_webhook_url,
+    guild_id=settings.discord_guild_id,
+    channel_id=settings.discord_channel_id,
+)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "time": datetime.utcnow().isoformat()}
+
+
+# ---- Users / pseudo login ----
+@app.post("/setnick", response_model=schemas.NickInfo)
+def set_nick(payload: schemas.SetNick, db: Session = Depends(get_db)):
+    nick = payload.nick.strip()
+    if not nick:
+        raise HTTPException(status_code=400, detail="Nickname cannot be empty")
+
+    user = db.query(models.User).filter(models.User.nick == nick).first()
+    if not user:
+        user = models.User(nick=nick)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+    is_admin = admin_list.is_admin(nick)
+    return schemas.NickInfo(nick=nick, isAdmin=is_admin)
+
+
+# ---- Event types ----
+@app.get("/types", response_model=List[str])
+def get_types():
+    return settings.event_types
+
+
+# ---- Events ----
+@app.get("/events", response_model=List[schemas.EventOut])
+def list_events(
+    start: date = Query(..., description="Start date inclusive (YYYY-MM-DD)"),
+    end: date = Query(..., description="End date inclusive (YYYY-MM-DD)"),
+    db: Session = Depends(get_db),
+):
+    if end < start:
+        raise HTTPException(status_code=400, detail="end must be >= start")
+
+    rows = (
+        db.query(models.Event)
+        .filter(models.Event.day >= start, models.Event.day <= end)
+        .order_by(models.Event.day.asc())
+        .all()
+    )
+    return [schemas.EventOut.from_orm(r) for r in rows]
+
+
+@app.post("/events", response_model=schemas.EventOut, status_code=201)
+def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
+# Authorization
+    if not admin_list.is_admin(payload.nick):
+        raise HTTPException(status_code=403, detail="Only admins can create events")
+
+    # Validate type
+    if payload.type not in settings.event_types:
+        raise HTTPException(status_code=400, detail="Unknown event type")
+
+    # Enforce at most 1 event per day
+    existing = db.query(models.Event).filter(models.Event.day == payload.day).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="There is already an event for this day")
+
+    # Persist event without discord_url first
+    event = models.Event(
+        day=payload.day,
+        time=payload.time,
+        type=payload.type,
+        created_by=payload.nick,
+        discord_url=None,
+    )
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+
+    # Optionally post to Discord
+    if settings.discord_webhook_url and payload.post_to_discord:
+        try:
+            jump_url = discord_client.post_event(event)
+            if jump_url:
+                event.discord_url = jump_url
+                db.add(event)
+                db.commit()
+                db.refresh(event)
+        except Exception as e:
+            # Roll forward: keep event even if Discord fails
+            print(f"Discord post failed: {e}")
+
+    return schemas.EventOut.from_orm(event)
+
+
+@app.delete("/events/{event_id}", status_code=204)
+def delete_event(event_id: int, nick: str, db: Session = Depends(get_db)):
+    if not admin_list.is_admin(nick):
+        raise HTTPException(status_code=403, detail="Only admins can delete events")
+
+
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+
+    db.delete(event)
+    db.commit()
+    return None

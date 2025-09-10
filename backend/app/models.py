@@ -1,0 +1,19 @@
+from sqlalchemy import Column, Integer, String, Date
+from .database import Base
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    nick = Column(String, unique=True, nullable=False, index=True)
+
+
+class Event(Base):
+    __tablename__ = "events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    day = Column(Date, nullable=False, index=True)
+    time = Column(String, nullable=False) # HH:MM (24h)
+    type = Column(String, nullable=False)
+    created_by = Column(String, nullable=False)
+    discord_url = Column(String, nullable=True)

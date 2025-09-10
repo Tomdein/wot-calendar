@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: wot-calendar-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./backend/admins.json:/app/admins.json:ro
+      # - ./backend/.env:/app/.env:ro
+      - ./backend/app/static:/app/app/static:ro
+      # Persist SQLite database on host (optional)
+      - ./wot-calendar-backend/data:/app/data
+    environment:
+      - TZ=UTC
+
+  frontend:
+    build: ./frontend
+    container_name: wot-calendar-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+networks:
+  default:
+    driver: bridge
