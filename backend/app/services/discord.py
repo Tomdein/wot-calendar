@@ -1,5 +1,6 @@
 import requests
 from dataclasses import dataclass
+import json
 
 
 @dataclass
@@ -13,7 +14,7 @@ class DiscordClient:
         return bool(self.webhook_url and self.guild_id and self.channel_id)
 
 
-    def post_event(self, event) -> str | None:
+    def post_event(self, event, content: str | None = None) -> str | None:
         """
         Posts a message to the Discord webhook and returns a jump URL.
         Requires webhook_url, guild_id, channel_id to be set.
@@ -22,15 +23,57 @@ class DiscordClient:
             return None
 
 
-        content = (
-            f"📅 **New Event**\n"
-            f"**Type:** {event.type}\n"
-            f"**When:** {event.day} at {event.time}\n"
-            f"**By:** {event.created_by}"
-        )
+        if content is None:
+            # date = event.day.strftime("%A (%-d.%-m.%Y)")
+            date = f"{event.day.strftime('%A')} ({event.day.day}.{event.day.month}.{event.day.year})"
+            time = event.time
+            if "SH10" in event.type:
+                event_type = "SH10"
+            elif "SH8" in event.type:
+                event_type = "SH8"
+            elif "Ofenzívy" in event.type:
+                event_type = "Ofenzívy"
+            else:
+                event_type = event.type
+
+            content = (
+f"""# <@&868469572339138590> {event_type}
+## {date} sraz **nejpozději** {time}
+### BOJOVÝ DŮSTOJNÍK: **{event.commander}**  + všichni, kdo budou k dispozici.
+Dojdu 👍🏼  **x**  👎🏼  Nedojdu
+**~~+                                                                                                                                                                            +~~**"""
+            )
+        poll = json.loads(
+r"""{
+  "question": {
+    "text": "Testovaci poll"
+  },
+  "answers": [
+    {
+      "poll_media": {
+        "text": "Dojdu",
+        "emoji": {"id": null, "name": "👍"}
+      }
+    },
+    {
+      "poll_media": {
+        "text": "Nedojdu",
+        "emoji": {"id": null, "name": "👎"}
+      }
+    },
+    {
+      "poll_media": {
+        "text": "IDK",
+        "emoji": {"id": null, "name": "🤷"}
+      }
+    }
+  ],
+  "duration": 10,
+  "allow_multiselect": false
+}""")
         # Discord webhooks: use `?wait=true` to receive the created message JSON
         url = f"{self.webhook_url}?wait=true"
-        resp = requests.post(url, json={"content": content}, timeout=10)
+        resp = requests.post(url, json={"content": content, "poll": poll}, timeout=10)
         resp.raise_for_status()
         payload = resp.json()
         message_id = payload.get("id")

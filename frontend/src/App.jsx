@@ -21,6 +21,7 @@ export default function App() {
     const [formTime, setFormTime] = useState("19:00");
     const [formType, setFormType] = useState("");
     const [formCommander, setFormCommander] = useState("");
+    const [formSendToDiscord, setFormSendToDiscord] = useState(false);
     const [formCreatedBy, setFormCreatedBy] = useState("");
     const [formLastModifiedBy, setFormLastModifiedBy] = useState("");
 
@@ -34,6 +35,21 @@ export default function App() {
         fetch(`${API_URL}/events?start=${start}&end=${end}`)
             .then(r => r.json())
             .then(setEvents);
+    }
+
+    async function sendToDiscord(event) {
+        const respDiscord = await fetch(`${API_URL}/events/${event.id}/post_to_discord`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+        });
+        if (!respDiscord.ok) {
+            const err = await respDiscord.json();
+            alert(err.detail || "Error posting to Discord");
+            return
+        }
+
+        events.find(e => e.id === event.id).discord_url = (await respDiscord.json()).discord_url;
+        setEvents([...events]);
     }
 
     useEffect(() => {
@@ -61,13 +77,19 @@ export default function App() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
         });
-        if (resp.ok) {
-            const newEvent = await resp.json();
-            setEvents([...events, newEvent]);
-            setShowEventModal(false);
-        } else {
+
+        if (!resp.ok) {
             const err = await resp.json();
             alert(err.detail || "Error creating event");
+            return;
+        }
+
+        const newEvent = await resp.json();
+        setEvents([...events, newEvent]);
+        setShowEventModal(false);
+
+        if (formSendToDiscord) {
+            sendToDiscord(newEvent);
         }
     };
 
@@ -89,7 +111,12 @@ export default function App() {
 
         if (resp.ok) {
             // Optionally refresh events list
-            fetchEvents();
+
+            const updatedEvent = await resp.json();
+            var eventIdx = events.findIndex(e => e.id === updatedEvent.id);
+            events[eventIdx] = updatedEvent;
+            setEvents([...events]);
+
             setShowEditEventModal(false);
         }
     };
@@ -273,8 +300,11 @@ export default function App() {
                             {eventTypes.map(t => <option key={t} value={t}>{t}</option>)}
                         </select>
                     </label>
-                    <label className="block mb-4">Velitel:
+                    <label className="block mb-2">Velitel:
                         <input type="text" value={formCommander} onChange={e => setFormCommander(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white" />
+                    </label>
+                    <label className="block mb-4">
+                        <input type="checkbox" checked={formSendToDiscord} onChange={e => setFormSendToDiscord(e.target.checked)} className="mr-2" />Odeslat na Discord
                     </label>
                     <button onClick={handleCreateEvent} className="px-3 py-2 bg-green-600 rounded w-full">Create</button>
                 </Dialog.Panel>
@@ -338,7 +368,7 @@ export default function App() {
                         <div className="text-xs text-gray-300 italic">Naposledy upravil: {formLastModifiedBy ? formLastModifiedBy : "--"}</div>
                     </div>
 
-                    <div className="flex justify-between gap-2">
+                    <div className="flex justify-between gap-2 mb-2">
                         <button
                             onClick={handleUpdateEvent}
                             className="px-3 py-2 bg-green-600 rounded flex-1"
@@ -351,6 +381,12 @@ export default function App() {
                             className="px-3 py-2 bg-red-600 rounded flex-1"
                         >
                             Delete
+                        </button>
+                        <button
+                            onClick={() => { console.log(editEvent); sendToDiscord(editEvent) }}
+                            className="px-3 py-2 bg-blue-600 rounded flex-1"
+                        >
+                            Send to Discord
                         </button>
                     </div>
                 </Dialog.Panel>

@@ -63,6 +63,26 @@ def set_nick(payload: schemas.SetNick, db: Session = Depends(get_db)):
 def get_types():
     return settings.event_types
 
+# ---- Post event to Discord ----
+@app.post("/events/{event_id}/post_to_discord", response_model=schemas.EventOut)
+def post_event_to_discord(event_id: int, db: Session = Depends(get_db)):
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    if event.discord_url:
+        raise HTTPException(status_code=400, detail="Event already posted to Discord")
+
+    jump_url = discord_client.post_event(event)
+    if not jump_url:
+        raise HTTPException(status_code=500, detail="Failed to post event to Discord")
+
+    event.discord_url = jump_url
+    db.commit()
+    db.refresh(event)
+
+    # return schemas.DiscordPostResult(jump_url=jump_url)
+    return schemas.EventOut.from_orm(event)
 
 # ---- Events ----
 @app.get("/events", response_model=List[schemas.EventOut])
@@ -121,20 +141,7 @@ def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
     db.add(event)
     db.commit()
     db.refresh(event)
-
-    # Optionally post to Discord
-    if settings.discord_webhook_url and payload.post_to_discord:
-        try:
-            jump_url = discord_client.post_event(event)
-            if jump_url:
-                event.discord_url = jump_url
-                db.add(event)
-                db.commit()
-                db.refresh(event)
-        except Exception as e:
-            # Roll forward: keep event even if Discord fails
-            print(f"Discord post failed: {e}")
-
+    
     return schemas.EventOut.from_orm(event)
 
 @app.put("/events/{event_id}", response_model=schemas.EventOut)

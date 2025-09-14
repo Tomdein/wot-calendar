@@ -16,9 +16,9 @@ class Settings(BaseSettings):
     admins_file: str = "./admins.json"
 
     # Discord webhook configuration
-    discord_webhook_url: str | None = None # e.g. https://discord.com/api/webhooks/...
-    discord_guild_id: str | None = None
-    discord_channel_id: str | None = None
+    discord_webhook_url: str | None = "https://discord.com/api/webhooks/1415484601517867018/FcR2jJTM-wXSbvN1UYOEFgA5VDJIHqs_2bTwSte1HH64kpV_eiygdtWLsrFd-wGg_k1S" # e.g. https://discord.com/api/webhooks/...
+    discord_guild_id: str | None = "1415483771557380158"
+    discord_channel_id: str | None = "1415485097716617286"
 
     # Event types list file or default list
     event_types_file: str | None = "./app/static/event_types.json"
