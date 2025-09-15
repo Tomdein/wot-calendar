@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "@headlessui/react";
-import { format, addDays, startOfWeek } from "date-fns";
+import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
 
 // Use relative API path (proxied by nginx to backend)
@@ -55,6 +55,7 @@ export default function App() {
         if (!newEvent) return;
 
         // Update event in state
+        setEditEvent(newEvent);
         setEvents(e => e.map(ev => ev.id === newEvent.id ? newEvent : ev));
     }
 
