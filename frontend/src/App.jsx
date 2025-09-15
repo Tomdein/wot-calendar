@@ -18,7 +18,7 @@ export default function App() {
     // Event form state
     const [editEvent, setEditEvent] = useState({
         id: "", day: "", time: "19:50", type: "",
-        commander: "", created_by: "", last_modified_by: "",
+        commander: nick, created_by: "", last_modified_by: "",
         discord_url: ""
     });
 
