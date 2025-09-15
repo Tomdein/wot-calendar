@@ -20,9 +20,9 @@
 - **Frontend expectations:**
   - Call `POST /setnick` with `{ "nick": "Alice" }` → returns `{ nick, isAdmin }`.
   - List events in a range: `GET /events?start=YYYY-MM-DD&end=YYYY-MM-DD`.
-  - Create: `POST /events` with `{ day, time, type, nick, post_to_discord }`.
+  - Create: `POST /events` with `{ day, time, type, nick }`.
   - Delete: `DELETE /events/{id}?nick=Alice`.
 
 
 - **Discord linking:**
-  - When enabled and `post_to_discord=true`, backend posts to webhook with `?wait=true`, captures message ID, and stores `discord_url` like `https://discord.com/channels/<guild>/<channel>/<message_id>`.
+  - When enabled and posted to `/events/{event_id}/post_to_discord`, backend posts to webhook with `?wait=true`, captures message ID, and stores `discord_url` like `https://discord.com/channels/<guild>/<channel>/<message_id>`.

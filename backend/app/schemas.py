@@ -16,7 +16,6 @@ class EventBase(BaseModel):
 
 class EventCreate(EventBase):
     nick: str
-    post_to_discord: bool = True
 
 class EventUpdate(EventBase):
     nick: str

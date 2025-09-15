@@ -13,17 +13,16 @@ export default function App() {
     const [showNickModal, setShowNickModal] = useState(false);
     const [showEventModal, setShowEventModal] = useState(false);
     const [showEditEventModal, setShowEditEventModal] = useState(false);
-    const [editEvent, setEditEvent] = useState(null); // object { id, day, time, type }
     const [eventTypes, setEventTypes] = useState([]);
 
     // Event form state
-    const [formDay, setFormDay] = useState("");
-    const [formTime, setFormTime] = useState("19:00");
-    const [formType, setFormType] = useState("");
-    const [formCommander, setFormCommander] = useState("");
-    const [formSendToDiscord, setFormSendToDiscord] = useState(false);
-    const [formCreatedBy, setFormCreatedBy] = useState("");
-    const [formLastModifiedBy, setFormLastModifiedBy] = useState("");
+    const [editEvent, setEditEvent] = useState({
+        id: "", day: "", time: "19:50", type: "",
+        commander: "", created_by: "", last_modified_by: "",
+        discord_url: ""
+    });
+
+    const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
 
     useEffect(() => {
         fetch(`${API_URL}/types`).then(r => r.json()).then(setEventTypes);
@@ -78,7 +77,7 @@ export default function App() {
     };
 
     const handleCreateEvent = async () => {
-        const payload = { day: formDay, time: formTime, type: formType, commander: formCommander, nick, post_to_discord: true };
+        const payload = { day: editEvent.day, time: editEvent.time, type: editEvent.type, commander: editEvent.commander, nick };
         const resp = await fetch(`${API_URL}/events`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -93,7 +92,7 @@ export default function App() {
 
         var newEvent = await resp.json();
 
-        if (formSendToDiscord) {
+        if (createFormSendToDiscord) {
             newEvent = await sendToDiscord(newEvent);
         }
 
@@ -109,10 +108,10 @@ export default function App() {
             method: "PUT", // or PATCH depending on your API
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                day: formDay,
-                time: formTime,
-                type: formType,
-                commander: formCommander,
+                day: editEvent.day,
+                time: editEvent.time,
+                type: editEvent.type,
+                commander: editEvent.commander,
                 nick: nick,
             }),
         });
@@ -150,12 +149,6 @@ export default function App() {
 
     const openEditModal = (event) => {
         setEditEvent(event);
-        setFormDay(event.day);
-        setFormTime(event.time);
-        setFormType(event.type);
-        setFormCommander(event.commander);
-        setFormCreatedBy(event.created_by);
-        setFormLastModifiedBy(event.last_modified_by);
         setShowEditEventModal(true);
     };
 
@@ -253,7 +246,7 @@ export default function App() {
                                                     ><path d="M495.6 49.23l-32.82-32.82C451.8 5.471 437.5 0 423.1 0c-14.33 0-28.66 5.469-39.6 16.41L167.5 232.5C159.1 240 154.8 249.5 152.4 259.8L128.3 367.2C126.5 376.1 133.4 384 141.1 384c.916 0 1.852-.0918 2.797-.2813c0 0 74.03-15.71 107.4-23.56c10.1-2.377 19.13-7.459 26.46-14.79l217-217C517.5 106.5 517.4 71.1 495.6 49.23zM461.7 94.4L244.7 311.4C243.6 312.5 242.5 313.1 241.2 313.4c-13.7 3.227-34.65 7.857-54.3 12.14l12.41-55.2C199.6 268.9 200.3 267.5 201.4 266.5l216.1-216.1C419.4 48.41 421.6 48 423.1 48s3.715 .4062 5.65 2.342l32.82 32.83C464.8 86.34 464.8 91.27 461.7 94.4zM424 288c-13.25 0-24 10.75-24 24v128c0 13.23-10.78 24-24 24h-304c-13.22 0-24-10.77-24-24v-304c0-13.23 10.78-24 24-24h144c13.25 0 24-10.75 24-24S229.3 64 216 64L71.1 63.99C32.31 63.99 0 96.29 0 135.1v304C0 479.7 32.31 512 71.1 512h303.1c39.69 0 71.1-32.3 71.1-72L448 312C448 298.8 437.3 288 424 288z" /></svg>
                                                 </button>
                                             ) : (
-                                                <button className="text-sm text-blue-500 hover:text-blue-700" onClick={() => { setFormDay(format(day, "yyyy-MM-dd")); setShowEventModal(true) }}>
+                                                <button className="text-sm text-blue-500 hover:text-blue-700" onClick={() => { setEditEvent({ ...editEvent, day: format(day, "yyyy-MM-dd") }); setShowEventModal(true) }}>
                                                     <svg
                                                         className="h-4 w-4"
                                                         fill="currentColor"
@@ -297,25 +290,30 @@ export default function App() {
                 <Dialog.Panel className="bg-gray-800 p-4 rounded w-96">
                     <Dialog.Title className="text-lg mb-2">Vytvoř událost</Dialog.Title>
                     <label className="block mb-2">Den:
-                        <input type="date" value={formDay} onChange={e => setFormDay(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white" />
+                        <input type="date" value={editEvent.day} onChange={e => setEditEvent({ ...editEvent, day: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white" />
                     </label>
                     <label className="block mb-2">Čas:
-                        <input type="time" value={formTime} onChange={e => setFormTime(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white" />
+                        <input type="time" value={editEvent.time} onChange={e => setEditEvent({ ...editEvent, time: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white" />
                     </label>
                     <label className="block mb-2">Událost:
-                        <select value={formType} onChange={e => setFormType(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white">
+                        <select value={editEvent.type} onChange={e => setEditEvent({ ...editEvent, type: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white">
                             <option value="">Vyber...</option>
                             {eventTypes.map(t => <option key={t} value={t}>{t}</option>)}
                         </select>
                     </label>
                     <label className="block mb-2">Velitel:
-                        <input type="text" value={formCommander} onChange={e => setFormCommander(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white" />
+                        <input type="text" value={editEvent.commander} onChange={e => setEditEvent({ ...editEvent, commander: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white" />
                     </label>
                     <label className="block mb-4">
-                        <input type="checkbox" checked={formSendToDiscord} onChange={e => setFormSendToDiscord(e.target.checked)} className="mr-2" />Odeslat na Discord
+                        <input type="checkbox" checked={createFormSendToDiscord} onChange={e => setCreateFormSendToDiscord(e.target.checked)} className="mr-2" />Odeslat na Discord
                     </label>
+                    {(!editEvent.day || !editEvent.time || !editEvent.type || !editEvent.commander) && (
+                        <label>
+                            <div className="text-xs text-red-300 italic mb-2">*Vyplň všechna pole</div>
+                        </label>
+                    )}
                     <button
-                        disabled={!(formDay && formTime && formType && formCommander)}
+                        disabled={!(editEvent.day && editEvent.time && editEvent.type && editEvent.commander)}
                         onClick={handleCreateEvent}
                         className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded w-full disabled:opacity-50 disabled:cursor-not-allowed">
                         Create
@@ -336,8 +334,8 @@ export default function App() {
                         Den:
                         <input
                             type="date"
-                            value={formDay}
-                            onChange={e => setFormDay(e.target.value)}
+                            value={editEvent.day}
+                            onChange={e => setEditEvent({ ...editEvent, day: e.target.value })}
                             className="w-full p-2 rounded bg-gray-700 text-white"
                         />
                     </label>
@@ -346,8 +344,8 @@ export default function App() {
                         Čas:
                         <input
                             type="time"
-                            value={formTime}
-                            onChange={e => setFormTime(e.target.value)}
+                            value={editEvent.time}
+                            onChange={e => setEditEvent({ ...editEvent, time: e.target.value })}
                             className="w-full p-2 rounded bg-gray-700 text-white"
                         />
                     </label>
@@ -355,8 +353,8 @@ export default function App() {
                     <label className="block mb-2">
                         Událost:
                         <select
-                            value={formType}
-                            onChange={e => setFormType(e.target.value)}
+                            value={editEvent.type}
+                            onChange={e => setEditEvent({ ...editEvent, type: e.target.value })}
                             className="w-full p-2 rounded bg-gray-700 text-white"
                         >
                             <option value="">Vyber...</option>
@@ -367,18 +365,18 @@ export default function App() {
                     <label className="block mb-2">Velitel:
                         <input
                             type="text"
-                            value={formCommander}
-                            onChange={e => setFormCommander(e.target.value)}
+                            value={editEvent.commander}
+                            onChange={e => setEditEvent({ ...editEvent, commander: e.target.value })}
                             className="w-full p-2 rounded bg-gray-700 text-white"
                         />
                     </label>
 
                     <div className="block mb-2">
-                        <div className="text-xs text-gray-300 italic">Vytvořil: {formCreatedBy}</div>
+                        <div className="text-xs text-gray-300 italic">Vytvořil: {editEvent.createdBy}</div>
                     </div>
 
                     <div className="block mb-4">
-                        <div className="text-xs text-gray-300 italic">Naposledy upravil: {formLastModifiedBy ? formLastModifiedBy : "--"}</div>
+                        <div className="text-xs text-gray-300 italic">Naposledy upravil: {editEvent.lastModifiedBy ? editEvent.lastModifiedBy : "--"}</div>
                     </div>
 
                     <div className="flex justify-between gap-2 mb-2">
@@ -396,7 +394,7 @@ export default function App() {
                             Delete
                         </button>
                         <button
-                            disabled={!!(editEvent && editEvent.discord_url)}
+                            disabled={!!(editEvent.discord_url)}
                             onClick={() => { sendToDiscordAndUpdate(editEvent) }}
                             className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
