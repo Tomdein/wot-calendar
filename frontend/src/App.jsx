@@ -48,8 +48,15 @@ export default function App() {
             return
         }
 
-        events.find(e => e.id === event.id).discord_url = (await respDiscord.json()).discord_url;
-        setEvents([...events]);
+        return await respDiscord.json();
+    }
+
+    async function sendToDiscordAndUpdate(event) {
+        const newEvent = await sendToDiscord(event);
+        if (!newEvent) return;
+
+        // Update event in state
+        setEvents(e => e.map(ev => ev.id === newEvent.id ? newEvent : ev));
     }
 
     useEffect(() => {
@@ -84,13 +91,14 @@ export default function App() {
             return;
         }
 
-        const newEvent = await resp.json();
-        setEvents([...events, newEvent]);
-        setShowEventModal(false);
+        var newEvent = await resp.json();
 
         if (formSendToDiscord) {
-            sendToDiscord(newEvent);
+            newEvent = await sendToDiscord(newEvent);
         }
+
+        setEvents([...events, newEvent]);
+        setShowEventModal(false);
     };
 
     // Update event (PUT or PATCH request to your API)
@@ -176,8 +184,8 @@ export default function App() {
         <div className="min-h-screen bg-gray-900 text-white p-4">
             <h1 className="text-2xl font-bold mb-4">[CUPKY]</h1>
             <div className="flex gap-2 mb-4">
-                <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600">Zadej in-game jméno</button>
-                {isAdmin && <button onClick={() => setShowEventModal(true)} className="px-3 py-2 rounded bg-green-600">Vytvoř událost</button>}
+                <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
+                {isAdmin && <button onClick={() => setShowEventModal(true)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
             </div>
 
             {<div key="calendar-header" className="grid grid-cols-7 gap-2">
@@ -280,7 +288,7 @@ export default function App() {
                 <Dialog.Panel className="bg-gray-800 p-4 rounded w-80">
                     <Dialog.Title className="text-lg mb-2">Zadej in-game nick</Dialog.Title>
                     <input type="text" defaultValue={nick} onChange={e => setNick(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white mb-3" />
-                    <button onClick={() => handleSetNick(nick)} className="px-3 py-2 bg-blue-600 rounded w-full">Save</button>
+                    <button onClick={() => handleSetNick(nick)} className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded w-full">Save</button>
                 </Dialog.Panel>
             </Dialog>
 
@@ -306,7 +314,12 @@ export default function App() {
                     <label className="block mb-4">
                         <input type="checkbox" checked={formSendToDiscord} onChange={e => setFormSendToDiscord(e.target.checked)} className="mr-2" />Odeslat na Discord
                     </label>
-                    <button onClick={handleCreateEvent} className="px-3 py-2 bg-green-600 rounded w-full">Create</button>
+                    <button
+                        disabled={!(formDay && formTime && formType && formCommander)}
+                        onClick={handleCreateEvent}
+                        className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded w-full disabled:opacity-50 disabled:cursor-not-allowed">
+                        Create
+                    </button>
                 </Dialog.Panel>
             </Dialog>
 
@@ -371,20 +384,21 @@ export default function App() {
                     <div className="flex justify-between gap-2 mb-2">
                         <button
                             onClick={handleUpdateEvent}
-                            className="px-3 py-2 bg-green-600 rounded flex-1"
+                            className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded flex-1"
                         >
                             Update
                         </button>
 
                         <button
                             onClick={handleDeleteEvent}
-                            className="px-3 py-2 bg-red-600 rounded flex-1"
+                            className="px-3 py-2 bg-red-600 hover:bg-red-700 rounded flex-1"
                         >
                             Delete
                         </button>
                         <button
-                            onClick={() => { console.log(editEvent); sendToDiscord(editEvent) }}
-                            className="px-3 py-2 bg-blue-600 rounded flex-1"
+                            disabled={!!(editEvent && editEvent.discord_url)}
+                            onClick={() => { sendToDiscordAndUpdate(editEvent) }}
+                            className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Send to Discord
                         </button>
