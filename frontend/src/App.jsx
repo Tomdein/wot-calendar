@@ -176,7 +176,17 @@ export default function App() {
 
     return (
         <div className="min-h-screen bg-gray-900 text-white p-4">
-            <h1 className="text-2xl font-bold mb-4">[CUPKY]</h1>
+            <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
+                <div className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat`}
+                    style={{ backgroundImage: `url("/emblem_195x195.png")` }}>
+                </div>
+                <div className="text-orange-400 inline">
+                    [CUPKY]
+                </div>
+                <div>
+                    KŘUPKA CREW
+                </div>
+            </h1>
             <div className="flex gap-2 mb-4">
                 <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
                 {isAdmin && <button onClick={() => setShowEventModal(true)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
