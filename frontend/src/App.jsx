@@ -261,10 +261,17 @@ export default function App() {
                                         </div>
 
                                         {event ? (
-                                            <a href={event.discord_url || "#"} target="_blank" rel="noopener noreferrer" className="mt-2 block bg-purple-700 rounded p-1 text-sm text-center hover:bg-purple-600 opacity-85">
-                                                <div className="opacity-100"></div>{event.type} {event.time}
-                                                <div className="text-xs text-gray-300 italic">{event.commander}</div>
-                                            </a>
+                                            event.discord_url ? (
+                                                <a href={event.discord_url} target="_blank" rel="noopener noreferrer" className="mt-2 block bg-purple-700 rounded p-1 text-sm text-center hover:bg-purple-600 opacity-85">
+                                                    <div className="opacity-100"></div>{event.type} {event.time}
+                                                    <div className="text-xs text-gray-300 italic">{event.commander}</div>
+                                                </a>
+                                            ) : (
+                                                <div target="_blank" rel="noopener noreferrer" className="mt-2 block bg-gray-800 rounded p-1 text-sm text-center opacity-85">
+                                                    <div className="opacity-100"></div>{event.type} {event.time}
+                                                    <div className="text-xs text-gray-300 italic">{event.commander}</div>
+                                                </div>
+                                            )
 
                                         ) : (
                                             <div className="text-xs text-gray-500 italic">No event</div>
@@ -373,11 +380,11 @@ export default function App() {
                     </label>
 
                     <div className="block mb-2">
-                        <div className="text-xs text-gray-300 italic">Vytvořil: {editEvent.createdBy}</div>
+                        <div className="text-xs text-gray-300 italic">Vytvořil: {editEvent.created_by}</div>
                     </div>
 
                     <div className="block mb-4">
-                        <div className="text-xs text-gray-300 italic">Naposledy upravil: {editEvent.lastModifiedBy ? editEvent.lastModifiedBy : "--"}</div>
+                        <div className="text-xs text-gray-300 italic">Naposledy upravil: {editEvent.last_modified_by ? editEvent.last_modified_by : "--"}</div>
                     </div>
 
                     <div className="flex justify-between gap-2 mb-2">
