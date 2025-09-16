@@ -3,6 +3,8 @@ import { Dialog } from "@headlessui/react";
 import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
 
+import MarkdownEditor from "./components/MarkdownEditor";
+
 // Use relative API path (proxied by nginx to backend)
 const API_URL = "/api";
 
@@ -14,6 +16,12 @@ export default function App() {
     const [showEventModal, setShowEventModal] = useState(false);
     const [showEditEventModal, setShowEditEventModal] = useState(false);
     const [eventTypes, setEventTypes] = useState([]);
+
+    const [message, setMessage] = useState("");
+    function handleSubmit() {
+        console.log("Raw message:", message);
+        // Optionally send to backend, which can replace {commander}, etc.
+    }
 
     // Event form state
     const [editEvent, setEditEvent] = useState({
@@ -176,6 +184,10 @@ export default function App() {
 
     return (
         <div className="min-h-screen bg-gray-900 text-white p-4">
+            <div>
+                <h1 className="mt-8 mb-4 text-2xl font-bold">Markdown Editor with Variables</h1>
+                <MarkdownEditor />
+            </div>
             <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
                 <div className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat`}
                     style={{ backgroundImage: `url("/emblem_195x195.png")` }}>
