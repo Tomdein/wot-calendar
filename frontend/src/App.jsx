@@ -182,11 +182,15 @@ export default function App() {
     const todayStart = startOfDay(new Date());
     const isBeforeToday = (d) => startOfDay(d) < todayStart;
 
+    function handleSendMarkdown({ markdown, vars, processedMarkdown }) {
+        console.log("Sending Markdown:", { markdown, vars, processedMarkdown });
+    }
+
     return (
         <div className="min-h-screen bg-gray-900 text-white p-4">
             <div>
                 <h1 className="mt-8 mb-4 text-2xl font-bold">Markdown Editor with Variables</h1>
-                <MarkdownEditor />
+                <MarkdownEditor onSend={handleSendMarkdown} />
             </div>
             <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
                 <div className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat`}

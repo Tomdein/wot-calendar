@@ -2,12 +2,11 @@
 import React, { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import remarkVariables from "remark-variables";
-import { remarkInjectVariables } from "../utils/remarkInjectVariables";
+import { remarkTemplates } from "../utils/remarkTemplates";
 
 export default function MarkdownEditor({ onSend }) {
     const [markdown, setMarkdown] = useState(
-        "Today's commander is {{commander}}.\n\nWelcome, {{nick}}!"
+        "### Today's commander is {{commander}}.\n- Aaaaa whatever\n\nWelcome, {{nick}}!"
     );
     const [vars, setVars] = useState({ commander: "Alice", nick: "Bob42" });
 
@@ -28,22 +27,22 @@ export default function MarkdownEditor({ onSend }) {
         }
     };
 
-    const handleSend = () => {
-        // Process markdown with variables substituted
-        const processedMarkdown = (
-            <ReactMarkdown
-                remarkPlugins={[
-                    remarkGfm,
-                    [remarkInjectVariables, vars],
-                    [remarkVariables, { fence: ["{{", "}}"] }],
-                ]}
-            >
-                {markdown}
-            </ReactMarkdown>
-        );
+    const handleSend = async () => {
+        // Process markdown with variables substituted using unified processor
+        const { unified } = await import('unified');
+        const remarkParse = (await import('remark-parse')).default;
+        const remarkStringify = (await import('remark-stringify')).default;
+
+        const processor = unified()
+            .use(remarkParse)
+            .use(remarkTemplates, vars)
+            .use(remarkStringify);
+
+        const processedMarkdown = await processor.process(markdown);
+        const processedMarkdownString = processedMarkdown.toString();
 
         if (onSend) {
-            onSend({ markdown, vars, processedMarkdown });
+            onSend({ markdown, vars, processedMarkdown: processedMarkdownString });
         }
     };
 
@@ -93,9 +92,8 @@ export default function MarkdownEditor({ onSend }) {
                 <div className="prose prose-invert max-w-none">
                     <ReactMarkdown
                         remarkPlugins={[
+                            [remarkTemplates, vars],
                             remarkGfm,
-                            [remarkInjectVariables, vars],
-                            [remarkVariables, { fence: ["{{", "}}"] }],
                         ]}
                     >
                         {markdown}
