@@ -41,28 +41,28 @@ export default function MarkdownEditor({ onSend, vars }) {
     }
 
     return (
-        <div className="flex flex-row md:flex-col gap-4 p-4">
-            <div className="flex flex-col md:flex-row gap-4 p-4">
-                {/* Editor Panel */}
-                <div className="flex-1 flex flex-col">
+        <div>
 
-                    <div className="relative w-full">
-                        <textarea
-                            className="w-full h-48 p-2 rounded border bg-gray-800 text-white pr-10"
-                            value={markdown}
-                            onChange={(e) => setMarkdown(e.target.value)}
-                            onSelect={(event) => { emojiCursorPos.current = event.target.selectionStart; }}
-                        />
+            <div className="flex flex-row md:flex-col gap-4">
+                <div className="flex flex-col md:flex-row gap-4">
+                    {/* Editor Panel */}
+                    <div className="flex-1 flex flex-col">
 
-                        {/* Icon Emoji Trigger in Top-Right */}
-                        <div className="absolute top-2 right-2 group">
-                            <button
-                                onClick={() => setShowEmojiPopover(!showEmojiPopover)}
-                                className="p-1 hover:bg-gray-700"
-                            >
+                        <div className="relative w-full">
+                            <textarea
+                                className="w-full h-48 field-sizing-content p-2 rounded border bg-gray-800 text-white pr-10"
+                                value={markdown}
+                                onChange={(e) => setMarkdown(e.target.value)}
+                                onSelect={(event) => { emojiCursorPos.current = event.target.selectionStart; }}
+                            />
+
+                            {/* Icon Emoji Trigger in Top-Right */}
+                            <div className="absolute top-2 right-5">
+
                                 {/* Info Icon (can replace with your own PNG/SVG) */}
                                 <svg
-                                    className="h-7 w-7 text-gray-500"
+                                    onClick={() => setShowEmojiPopover(!showEmojiPopover)}
+                                    className="h-7 w-7 text-gray-500 hover:text-gray-400 peer cursor-pointer"
                                     viewBox="0 0 24 24"
                                     xmlns="http://www.w3.org/2000/svg">
                                     <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
@@ -77,41 +77,22 @@ export default function MarkdownEditor({ onSend, vars }) {
                                 </svg>
 
 
-                            </button>
 
-                            {/* Hover Tooltip */}
-                            <div className="absolute right-0 mt-1 hidden group-hover:block bg-black text-white text-xs rounded px-2 py-1 whitespace-pre z-20">
-                                Emoji
+                                {/* Hover Tooltip */}
+                                <div className="absolute right-0 mt-1 hidden peer-hover:block bg-black text-white text-xs rounded px-2 py-1 whitespace-pre z-20">
+                                    Emoji
+                                </div>
                             </div>
-                        </div>
-
-                        {/* Click Emoji Popover */}
-                        {showEmojiPopover && (
-                            <div className="absolute top-full -right-100 shadow-lg z-30">
-                                <EmojiPicker
-                                    className="border bg-gray-700 dark:border-zinc-500 rounded mt-2"
-                                    onEmojiSelect={handleEmojiSelect}>
-                                    <EmojiPicker.Header>
-                                        <EmojiPicker.Input placeholder="Search emoji" />
-                                    </EmojiPicker.Header>
-                                    <EmojiPicker.Group>
-                                        <EmojiPicker.List />
-                                    </EmojiPicker.Group>
-                                </EmojiPicker>
-                            </div>
-                        )}
 
 
-                        {/* Icon Trigger in Top-Right */}
-                        <div className="absolute top-10 right-2 group">
-                            <button
-                                onClick={() => setShowPopover(!showPopover)}
-                                className="p-1 hover:bg-gray-700"
-                            >
+                            {/* Icon Trigger in Top-Right */}
+                            <div className="absolute top-10 right-5">
+
                                 {/* Info Icon (can replace with your own PNG/SVG) */}
                                 <svg
+                                    onClick={() => setShowPopover(!showPopover)}
                                     xmlns="http://www.w3.org/2000/svg"
-                                    className="h-7 w-7 text-gray-500"
+                                    className="h-7 w-7 text-gray-500 hover:text-gray-400 cursor-pointer peer"
                                     viewBox="0 0 16 16"
                                     fill="currentColor"
                                 >
@@ -122,19 +103,18 @@ export default function MarkdownEditor({ onSend, vars }) {
                                     />
                                 </svg>
 
-                            </button>
 
-                            {/* Hover Tooltip */}
-                            <div className="absolute right-0 mt-1 hidden group-hover:block bg-black text-white text-xs rounded px-2 py-1 whitespace-pre z-20">
-                                {Object.entries(vars)
-                                    .map(([k, v]) => `${k}: ${v}`)
-                                    .join("\n")}
+                                {/* Hover Tooltip */}
+                                <div className="absolute right-0 mt-1 hidden peer-hover:block bg-black text-white text-xs rounded px-2 py-1 whitespace-pre z-20">
+                                    {Object.entries(vars)
+                                        .map(([k, v]) => `${k}: ${v}`)
+                                        .join("\n")}
+                                </div>
                             </div>
-                        </div>
 
 
-                        {/* Click Popover */}
-                        {/* {showPopover && (
+                            {/* Click Popover */}
+                            {/* {showPopover && (
                         <div className="absolute top-12 right-4 w-56 bg-gray-900 text-white rounded shadow-lg p-3 z-30">
                             <div className="flex justify-between items-center mb-2">
                                 <span className="font-semibold">Variables</span>
@@ -155,32 +135,57 @@ export default function MarkdownEditor({ onSend, vars }) {
                             </ul>
                         </div>
                     )} */}
+                        </div>
+
                     </div>
 
-                </div>
-
-                {/* Preview Panel */}
-                <div className="flex-1 p-4 bg-gray-900 rounded border overflow-auto">
-                    <div className="prose prose-invert max-w-none">
-                        <ReactMarkdown
-                            remarkPlugins={[
-                                [remarkTemplates, vars],
-                                remarkGfm,
-                                remarkEmoji,
-                            ]}
-                        >
-                            {markdown}
-                        </ReactMarkdown>
+                    {/* Preview Panel */}
+                    <div className="flex-1 p-4 bg-gray-900 rounded border overflow-auto">
+                        <div className="prose prose-invert max-w-none">
+                            <ReactMarkdown
+                                remarkPlugins={[
+                                    [remarkTemplates, vars],
+                                    remarkGfm,
+                                    remarkEmoji,
+                                ]}
+                            >
+                                {markdown}
+                            </ReactMarkdown>
+                        </div>
                     </div>
                 </div>
+
+                <button
+                    className="px-4 py-2 bg-blue-600 rounded text-white"
+                    onClick={handleSend}
+                >
+                    Send to Discord
+                </button>
             </div>
 
-            <button
-                className="mt-4 px-4 py-2 bg-blue-600 rounded text-white"
-                onClick={handleSend}
-            >
-                Send to Discord
-            </button>
+
+
+            {/* Click Emoji Popover */}
+            {showEmojiPopover && (
+                <div className="absolute top-70 shadow-lg z-30">
+                    <EmojiPicker
+                        className="border bg-gray-700 dark:border-zinc-500 rounded mt-2"
+                        onEmojiSelect={handleEmojiSelect}>
+                        <EmojiPicker.Header>
+                            <EmojiPicker.Input placeholder="Search emoji" />
+                            <button
+                                onClick={() => setShowEmojiPopover(false)}
+                                className="text-gray-400 hover:text-white"
+                            >
+                                ✕
+                            </button>
+                        </EmojiPicker.Header>
+                        <EmojiPicker.Group>
+                            <EmojiPicker.List />
+                        </EmojiPicker.Group>
+                    </EmojiPicker>
+                </div>
+            )}
         </div>
     );
 }

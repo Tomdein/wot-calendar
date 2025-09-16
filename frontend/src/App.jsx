@@ -5,6 +5,7 @@ import { cs } from "date-fns/locale";
 
 import MarkdownEditor from "./components/MarkdownEditor";
 import Collapsible from "./components/Collapsible";
+import CollapsibleHorizontal from "./components/CollapsibleHorizontal";
 
 // Use relative API path (proxied by nginx to backend)
 const API_URL = "/api";
@@ -320,39 +321,54 @@ export default function App() {
             </Dialog>
 
             {/* Event Modal */}
-            <Dialog open={showEventModal} onClose={() => setShowEventModal(false)} className="fixed inset-0 z-10 flex items-center justify-center bg-black bg-opacity-50">
-                <Dialog.Panel className="bg-gray-800 p-4 rounded w-96">
-                    <Dialog.Title className="text-lg mb-2">Vytvoř událost</Dialog.Title>
-                    <label className="block mb-2">Den:
-                        <input type="date" value={editEvent.day} onChange={e => setEditEvent({ ...editEvent, day: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white" />
-                    </label>
-                    <label className="block mb-2">Čas:
-                        <input type="time" value={editEvent.time} onChange={e => setEditEvent({ ...editEvent, time: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white" />
-                    </label>
-                    <label className="block mb-2">Událost:
-                        <select value={editEvent.type} onChange={e => setEditEvent({ ...editEvent, type: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white">
-                            <option value="">Vyber...</option>
-                            {eventTypes.map(t => <option key={t} value={t}>{t}</option>)}
-                        </select>
-                    </label>
-                    <label className="block mb-2">Velitel:
-                        <input type="text" value={editEvent.commander} onChange={e => setEditEvent({ ...editEvent, commander: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white" />
-                    </label>
-                    <label className="block mb-4">
-                        <input type="checkbox" checked={createFormSendToDiscord} onChange={e => setCreateFormSendToDiscord(e.target.checked)} className="mr-2" />Odeslat na Discord
-                    </label>
-                    {(!editEvent.day || !editEvent.time || !editEvent.type || !editEvent.commander) && (
-                        <label>
-                            <div className="text-xs text-red-300 italic mb-2">*Vyplň všechna pole</div>
+            <Dialog open={showEventModal} onClose={(e) => { console.log(e); }} className="fixed inset-0 z-10 flex items-center justify-center bg-black bg-opacity-50">
+                <div className="flex items-stretch">
+                    <Dialog.Panel className="bg-gray-800 p-4 rounded w-96">
+                        <Dialog.Title className="text-lg mb-2">Vytvoř událost</Dialog.Title>
+                        <label className="block mb-2">Den:
+                            <input type="date" value={editEvent.day} onChange={e => setEditEvent({ ...editEvent, day: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white" />
                         </label>
-                    )}
-                    <button
-                        disabled={!(editEvent.day && editEvent.time && editEvent.type && editEvent.commander)}
-                        onClick={handleCreateEvent}
-                        className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded w-full disabled:opacity-50 disabled:cursor-not-allowed">
-                        Create
-                    </button>
-                </Dialog.Panel>
+                        <label className="block mb-2">Čas:
+                            <input type="time" value={editEvent.time} onChange={e => setEditEvent({ ...editEvent, time: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white" />
+                        </label>
+                        <label className="block mb-2">Událost:
+                            <select value={editEvent.type} onChange={e => setEditEvent({ ...editEvent, type: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white">
+                                <option value="">Vyber...</option>
+                                {eventTypes.map(t => <option key={t} value={t}>{t}</option>)}
+                            </select>
+                        </label>
+                        <label className="block mb-2">Velitel:
+                            <input type="text" value={editEvent.commander} onChange={e => setEditEvent({ ...editEvent, commander: e.target.value })} className="w-full p-2 rounded bg-gray-700 text-white" />
+                        </label>
+                        <label className="block mb-2">
+                            <input type="checkbox" checked={createFormSendToDiscord} onChange={e => setCreateFormSendToDiscord(e.target.checked)} className="mr-2" />Odeslat na Discord
+                        </label>
+                        <div className="mb-4 md:hidden">
+                            <Collapsible title="Zpráva">
+                                <MarkdownEditor onSend={handleSendMarkdown} vars={{ commander: "Alice", nick: "Bob42" }} />
+                            </Collapsible>
+                        </div>
+                        {(!editEvent.day || !editEvent.time || !editEvent.type || !editEvent.commander) && (
+                            <label>
+                                <div className="text-xs text-red-300 italic mb-2">*Vyplň všechna pole</div>
+                            </label>
+                        )}
+                        <button
+                            disabled={!(editEvent.day && editEvent.time && editEvent.type && editEvent.commander)}
+                            onClick={handleCreateEvent}
+                            className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded w-full disabled:opacity-50 disabled:cursor-not-allowed">
+                            Create
+                        </button>
+                    </Dialog.Panel>
+                    <Dialog.Panel className="sd:hidden bg-gray-800 rounded flex flex-col">
+                        <CollapsibleHorizontal title="Zpráva" className="flex-1">
+                            <MarkdownEditor
+                                onSend={handleSendMarkdown}
+                                vars={{ ...editEvent, nick }}
+                            />
+                        </CollapsibleHorizontal>
+                    </Dialog.Panel>
+                </div>
             </Dialog>
 
             {/* Edit Event Modal */}
