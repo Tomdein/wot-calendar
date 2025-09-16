@@ -4,6 +4,7 @@ import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
 
 import MarkdownEditor from "./components/MarkdownEditor";
+import Collapsible from "./components/Collapsible";
 
 // Use relative API path (proxied by nginx to backend)
 const API_URL = "/api";
@@ -188,10 +189,9 @@ export default function App() {
 
     return (
         <div className="min-h-screen bg-gray-900 text-white p-4">
-            <div>
-                <h1 className="mt-8 mb-4 text-2xl font-bold">Markdown Editor with Variables</h1>
-                <MarkdownEditor onSend={handleSendMarkdown} />
-            </div>
+            <Collapsible title="Zpráva">
+                <MarkdownEditor onSend={handleSendMarkdown} vars={{ commander: "Alice", nick: "Bob42" }} />
+            </Collapsible>
             <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
                 <div className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat`}
                     style={{ backgroundImage: `url("/emblem_195x195.png")` }}>
