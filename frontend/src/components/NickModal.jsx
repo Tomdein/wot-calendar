@@ -28,9 +28,9 @@ export default function NickModal({ show, onClose, nick, setNick, setIsAdmin, AP
         <Dialog open={show} onClose={onClose} className="fixed inset-0 z-10 flex items-center justify-center bg-black/70">
             <DialogPanel className="bg-gray-800/70 p-4 rounded w-80">
                 <Field>
-                    <Label>In-game Nick</Label>
-                    <Description>Zadej PŘESNĚ svůj in-game nick</Description>
-                    <Input type="text" defaultValue={nick} onChange={e => setNick(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white mb-3" />
+                    <Label className="text-sm/6 font-medium text-white">In-game Nick</Label>
+                    <Description className="text-sm/6 text-white/50">Zadej PŘESNĚ svůj in-game nick</Description>
+                    <Input type="text" defaultValue={nick} onChange={e => setNick(e.target.value)} className="mt-1 mb-5 block w-full rounded-lg border-none bg-gray-700 px-3 py-1.5 text-sm/6 text-white" />
                 </Field>
                 {/* <Dialog.Title className="text-lg mb-2">Zadej in-game nick</Dialog.Title>
                 <input type="text" defaultValue={nick} onChange={e => setNick(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white mb-3" /> */}
