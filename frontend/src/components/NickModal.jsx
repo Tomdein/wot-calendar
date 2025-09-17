@@ -1,4 +1,4 @@
-import { Dialog } from "@headlessui/react";
+import { Dialog, DialogPanel } from "@headlessui/react";
 import { Description, Field, Input, Label } from "@headlessui/react";
 
 export default function NickModal({ show, onClose, nick, setNick, setIsAdmin, API_URL }) {
@@ -25,8 +25,8 @@ export default function NickModal({ show, onClose, nick, setNick, setIsAdmin, AP
     };
 
     return (
-        <Dialog open={show} onClose={onClose} className="fixed inset-0 z-10 flex items-center justify-center bg-black bg-opacity-50">
-            <Dialog.Panel className="bg-gray-800 p-4 rounded w-80">
+        <Dialog open={show} onClose={onClose} className="fixed inset-0 z-10 flex items-center justify-center bg-black/70">
+            <DialogPanel className="bg-gray-800/70 p-4 rounded w-80">
                 <Field>
                     <Label>In-game Nick</Label>
                     <Description>Zadej PŘESNĚ svůj in-game nick</Description>
@@ -35,7 +35,7 @@ export default function NickModal({ show, onClose, nick, setNick, setIsAdmin, AP
                 {/* <Dialog.Title className="text-lg mb-2">Zadej in-game nick</Dialog.Title>
                 <input type="text" defaultValue={nick} onChange={e => setNick(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white mb-3" /> */}
                 <button onClick={() => handleSetNick(nick)} className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded w-full">Save</button>
-            </Dialog.Panel>
+            </DialogPanel>
         </Dialog>
     );
 }

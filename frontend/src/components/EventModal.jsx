@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, use } from "react";
-import { Dialog } from "@headlessui/react";
+import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
@@ -120,12 +120,12 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         <Dialog
             open={show}
             onClose={onClose}
-            className="fixed inset-0 z-10 flex items-center justify-center bg-black bg-opacity-50"
+            className="fixed inset-0 z-10 flex items-center justify-center bg-black/70"
         >
-            <Dialog.Panel className="flex items-start">
+            <DialogPanel className="flex items-start">
                 {/* LEFT panel - natural height */}
                 <div ref={leftRef} className="bg-gray-800 p-4 rounded-l w-96">
-                    <Dialog.Title className="text-lg mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</Dialog.Title>
+                    <DialogTitle className="text-lg mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
                     <label className="block mb-2">
                         Den:
                         <input
@@ -275,7 +275,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         </CollapsibleHorizontal>
                     </div>
                 </div>
-            </Dialog.Panel>
+            </DialogPanel>
         </Dialog >
     );
 }
