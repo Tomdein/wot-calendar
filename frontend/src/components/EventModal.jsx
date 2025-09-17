@@ -8,14 +8,15 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
 
     // For equal height columns in event modal
-    const leftRef = useRef(null);
+    // const leftRef = useRef(null);
     const [leftHeight, setLeftHeight] = useState("auto");
+    const [leftRef, setLeftRef] = useState(null);
 
     useEffect(() => {
-        if (leftRef.current) {
-            setLeftHeight(leftRef.current.offsetHeight + "px");
+        if (leftRef) {
+            setLeftHeight(leftRef.offsetHeight + "px");
         }
-    }, [event, show]);
+    }, [event, show, leftRef]);
     // re-measure when modal opens or left content changes
 
     const handleCreateEvent = async () => {
@@ -124,7 +125,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         >
             <DialogPanel className="flex items-start">
                 {/* LEFT panel - natural height */}
-                <div ref={leftRef} className="bg-gray-800 p-4 rounded-l w-96">
+                <div ref={(node) => setLeftRef(node)} className="bg-gray-800 p-4 rounded-l w-96">
                     <DialogTitle className="text-lg mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
                     <label className="block mb-2">
                         Den:
