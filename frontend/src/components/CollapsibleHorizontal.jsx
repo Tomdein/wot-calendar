@@ -18,6 +18,7 @@ export default function HorizontalCollapsible({ title, children }) {
 
             {/* Collapsible container */}
             <div
+                // delay-[-150ms] if there is the bottom slider showing up - to avoid jumpy animation
                 className="rounded-r-md transition-[width] duration-500 ease-in-out bg-gray-800 flex-grow flex-shrink-0 h-full"
                 style={{
                     width: open ? "500px" : "0px",

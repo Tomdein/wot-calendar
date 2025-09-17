@@ -6,6 +6,8 @@ import { cs } from "date-fns/locale";
 import MarkdownEditor from "./components/MarkdownEditor";
 import Collapsible from "./components/Collapsible";
 import CollapsibleHorizontal from "./components/CollapsibleHorizontal";
+import EventModal from "./components/EventModal";
+import NickModal from "./components/NickModal";
 
 // Use relative API path (proxied by nginx to backend)
 const API_URL = "/api";
@@ -32,18 +34,6 @@ export default function App() {
         discord_url: ""
     });
 
-    const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
-
-    // For equal height columns in event modal
-    const leftRef = useRef(null);
-    const [leftHeight, setLeftHeight] = useState("auto");
-    useEffect(() => {
-        if (leftRef.current) {
-            setLeftHeight(leftRef.current.offsetHeight + "px");
-        }
-    }, [editEvent, showEventModal]);
-    // re-measure when modal opens or left content changes
-
     useEffect(() => {
         fetch(`${API_URL}/types`).then(r => r.json()).then(setEventTypes);
     }, []);
@@ -54,29 +44,6 @@ export default function App() {
         fetch(`${API_URL}/events?start=${start}&end=${end}`)
             .then(r => r.json())
             .then(setEvents);
-    }
-
-    async function sendToDiscord(event) {
-        const respDiscord = await fetch(`${API_URL}/events/${event.id}/post_to_discord`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-        });
-        if (!respDiscord.ok) {
-            const err = await respDiscord.json();
-            alert(err.detail || "Error posting to Discord");
-            return
-        }
-
-        return await respDiscord.json();
-    }
-
-    async function sendToDiscordAndUpdate(event) {
-        const newEvent = await sendToDiscord(event);
-        if (!newEvent) return;
-
-        // Update event in state
-        setEditEvent(newEvent);
-        setEvents(e => e.map(ev => ev.id === newEvent.id ? newEvent : ev));
     }
 
     useEffect(() => {
@@ -95,77 +62,6 @@ export default function App() {
         localStorage.setItem("nick", data.nick);
         localStorage.setItem("isAdmin", data.isAdmin);
         setShowNickModal(false);
-    };
-
-    const handleCreateEvent = async () => {
-        const payload = { day: editEvent.day, time: editEvent.time, type: editEvent.type, commander: editEvent.commander, nick };
-        const resp = await fetch(`${API_URL}/events`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-        });
-
-        if (!resp.ok) {
-            const err = await resp.json();
-            alert(err.detail || "Error creating event");
-            return;
-        }
-
-        var newEvent = await resp.json();
-
-        if (createFormSendToDiscord) {
-            newEvent = await sendToDiscord(newEvent);
-        }
-
-        setEvents([...events, newEvent]);
-        setShowEventModal(false);
-    };
-
-    // Update event (PUT or PATCH request to your API)
-    const handleUpdateEvent = async () => {
-        if (!editEvent) return;
-
-        const resp = await fetch(`${API_URL}/events/${editEvent.id}`, {
-            method: "PUT", // or PATCH depending on your API
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                day: editEvent.day,
-                time: editEvent.time,
-                type: editEvent.type,
-                commander: editEvent.commander,
-                nick: nick,
-            }),
-        });
-
-        if (resp.ok) {
-            // Optionally refresh events list
-
-            const updatedEvent = await resp.json();
-            var eventIdx = events.findIndex(e => e.id === updatedEvent.id);
-            events[eventIdx] = updatedEvent;
-            setEvents([...events]);
-
-            setShowEditEventModal(false);
-        }
-    };
-
-    // Delete event with confirmation
-    const handleDeleteEvent = async () => {
-        if (!editEvent) return;
-
-        const confirmed = window.confirm("Opravdu chcete tuto událost smazat?");
-        if (!confirmed) return;
-
-        const resp = await fetch(`${API_URL}/events/${editEvent.id}?nick=${encodeURIComponent(nick)}`, {
-            method: "DELETE",
-            headers: { "Content-Type": "application/json" },
-        });
-
-        if (resp.ok) {
-            // Optionally refresh events list
-            fetchEvents();
-            setShowEditEventModal(false);
-        }
     };
 
     const openEditModal = (event) => {
@@ -200,9 +96,6 @@ export default function App() {
 
     return (
         <div className="min-h-screen bg-gray-900 text-white p-4">
-            <Collapsible title="Zpráva">
-                <MarkdownEditor onSend={handleSendMarkdown} vars={{ commander: "Alice", nick: "Bob42" }} />
-            </Collapsible>
             <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
                 <div className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat`}
                     style={{ backgroundImage: `url("/emblem_195x195.png")` }}>
@@ -321,223 +214,30 @@ export default function App() {
                 ))}
             </div>
 
-            {/* Nick Modal */}
-            <Dialog open={showNickModal} onClose={() => setShowNickModal(false)} className="fixed inset-0 z-10 flex items-center justify-center bg-black bg-opacity-50">
-                <Dialog.Panel className="bg-gray-800 p-4 rounded w-80">
-                    <Dialog.Title className="text-lg mb-2">Zadej in-game nick</Dialog.Title>
-                    <input type="text" defaultValue={nick} onChange={e => setNick(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white mb-3" />
-                    <button onClick={() => handleSetNick(nick)} className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded w-full">Save</button>
-                </Dialog.Panel>
-            </Dialog>
+            {/* Nick Modal props: show, onClose, nick, setNick, setIsAdmin, API_URL */}
+            <NickModal
+                show={showNickModal}
+                onClose={() => setShowNickModal(false)}
+                nick={nick}
+                setNick={setNick}
+                setIsAdmin={setIsAdmin}
+                API_URL={API_URL}
+            />
 
-            {/* Event Modal */}
-            <Dialog
-                open={showEventModal}
-                onClose={() => { setShowEventModal(false); }}
-                className="fixed inset-0 z-10 flex items-center justify-center bg-black bg-opacity-50"
-            >
-                <Dialog.Panel className="flex items-start">
-                    {/* LEFT panel - natural height */}
-                    <div ref={leftRef} className="bg-gray-800 p-4 rounded-l w-96">
-                        <Dialog.Title className="text-lg mb-2">Vytvoř událost</Dialog.Title>
-                        <label className="block mb-2">
-                            Den:
-                            <input
-                                type="date"
-                                value={editEvent.day}
-                                onChange={(e) =>
-                                    setEditEvent({ ...editEvent, day: e.target.value })
-                                }
-                                className="w-full p-2 rounded bg-gray-700 text-white" />
-                        </label>
-
-                        <label className="block mb-2">
-                            Čas:
-                            <input
-                                type="time"
-                                value={editEvent.time}
-                                onChange={(e) =>
-                                    setEditEvent({ ...editEvent, time: e.target.value })
-                                }
-                                className="w-full p-2 rounded bg-gray-700 text-white"
-                            />
-                        </label>
-
-                        <label className="block mb-2">
-                            Událost:
-                            <select
-                                value={editEvent.type}
-                                onChange={(e) =>
-                                    setEditEvent({ ...editEvent, type: e.target.value })
-                                }
-                                className="w-full p-2 rounded bg-gray-700 text-white"
-                            >
-                                <option value="">Vyber...</option>
-                                {eventTypes.map((t) => (
-                                    <option key={t} value={t}>
-                                        {t}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-
-                        <label className="block mb-2">
-                            Velitel:
-                            <input
-                                type="text"
-                                value={editEvent.commander}
-                                onChange={(e) =>
-                                    setEditEvent({ ...editEvent, commander: e.target.value })
-                                }
-                                className="w-full p-2 rounded bg-gray-700 text-white"
-                            />
-                        </label>
-
-                        <label className="block mb-2">
-                            <input
-                                type="checkbox"
-                                checked={createFormSendToDiscord}
-                                onChange={(e) => setCreateFormSendToDiscord(e.target.checked)}
-                                className="mr-2"
-                            />
-                            Odeslat na Discord
-                        </label>
-
-                        <div className="mb-4 md:hidden">
-                            <Collapsible title="Zpráva">
-                                <MarkdownEditor
-                                    onSend={handleSendMarkdown}
-                                    vars={{ commander: "Alice", nick: "Bob42" }}
-                                />
-                            </Collapsible>
-                        </div>
-
-                        {(!editEvent.day ||
-                            !editEvent.time ||
-                            !editEvent.type ||
-                            !editEvent.commander) && (
-                                <label>
-                                    <div className="text-xs text-red-300 italic mb-2">
-                                        *Vyplň všechna pole
-                                    </div>
-                                </label>
-                            )}
-
-                        <button
-                            disabled={
-                                !(
-                                    editEvent.day &&
-                                    editEvent.time &&
-                                    editEvent.type &&
-                                    editEvent.commander
-                                )
-                            }
-                            onClick={handleCreateEvent}
-                            className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded w-full disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            Create
-                        </button>
-                    </div>
-
-                    {/* RIGHT panel - locked to left panel height */}
-                    <div
-                        className="hidden md:flex bg-gray-800 rounded-r flex-col overflow-hidden"
-                        style={{ height: leftHeight }}
-                    >
-                        <div className="flex-1 overflow-auto">
-                            <CollapsibleHorizontal title="Zpráva">
-                                <MarkdownEditor
-                                    onSend={handleSendMarkdown}
-                                    vars={{ ...editEvent, nick: nick }}
-                                />
-                            </CollapsibleHorizontal>
-                        </div>
-                    </div>
-                </Dialog.Panel>
-            </Dialog>
-
-            {/* Edit Event Modal */}
-            <Dialog
-                open={showEditEventModal}
-                onClose={() => setShowEditEventModal(false)}
-                className="fixed inset-0 z-10 flex items-center justify-center bg-black bg-opacity-50"
-            >
-                <Dialog.Panel className="bg-gray-800 p-4 rounded w-96">
-                    <Dialog.Title className="text-lg mb-2">Upravit událost</Dialog.Title>
-
-                    <label className="block mb-2">
-                        Den:
-                        <input
-                            type="date"
-                            value={editEvent.day}
-                            onChange={e => setEditEvent({ ...editEvent, day: e.target.value })}
-                            className="w-full p-2 rounded bg-gray-700 text-white"
-                        />
-                    </label>
-
-                    <label className="block mb-2">
-                        Čas:
-                        <input
-                            type="time"
-                            value={editEvent.time}
-                            onChange={e => setEditEvent({ ...editEvent, time: e.target.value })}
-                            className="w-full p-2 rounded bg-gray-700 text-white"
-                        />
-                    </label>
-
-                    <label className="block mb-2">
-                        Událost:
-                        <select
-                            value={editEvent.type}
-                            onChange={e => setEditEvent({ ...editEvent, type: e.target.value })}
-                            className="w-full p-2 rounded bg-gray-700 text-white"
-                        >
-                            <option value="">Vyber...</option>
-                            {eventTypes.map(t => <option key={t} value={t}>{t}</option>)}
-                        </select>
-                    </label>
-
-                    <label className="block mb-2">Velitel:
-                        <input
-                            type="text"
-                            value={editEvent.commander}
-                            onChange={e => setEditEvent({ ...editEvent, commander: e.target.value })}
-                            className="w-full p-2 rounded bg-gray-700 text-white"
-                        />
-                    </label>
-
-                    <div className="block mb-2">
-                        <div className="text-xs text-gray-300 italic">Vytvořil: {editEvent.created_by}</div>
-                    </div>
-
-                    <div className="block mb-4">
-                        <div className="text-xs text-gray-300 italic">Naposledy upravil: {editEvent.last_modified_by ? editEvent.last_modified_by : "--"}</div>
-                    </div>
-
-                    <div className="flex justify-between gap-2 mb-2">
-                        <button
-                            onClick={handleUpdateEvent}
-                            className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded flex-1"
-                        >
-                            Update
-                        </button>
-
-                        <button
-                            onClick={handleDeleteEvent}
-                            className="px-3 py-2 bg-red-600 hover:bg-red-700 rounded flex-1"
-                        >
-                            Delete
-                        </button>
-                        <button
-                            disabled={!!(editEvent.discord_url)}
-                            onClick={() => { sendToDiscordAndUpdate(editEvent) }}
-                            className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            Send to Discord
-                        </button>
-                    </div>
-                </Dialog.Panel>
-            </Dialog>
+            {/* EventModal props: show, onClose, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn */}
+            <EventModal
+                show={showEventModal || showEditEventModal}
+                onClose={() => { setShowEventModal(false); setShowEditEventModal(false); }}
+                isEditEvent={showEditEventModal}
+                event={editEvent}
+                setEvent={setEditEvent}
+                nick={nick}
+                events={events}
+                setEvents={setEvents}
+                eventTypes={eventTypes}
+                API_URL={API_URL}
+                fetchEventsFn={fetchEvents}
+            />
         </div>
     );
 }
