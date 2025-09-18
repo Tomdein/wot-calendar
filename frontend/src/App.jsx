@@ -8,6 +8,7 @@ import Collapsible from "./components/Collapsible";
 import CollapsibleHorizontal from "./components/CollapsibleHorizontal";
 import EventModal from "./components/EventModal";
 import NickModal from "./components/NickModal";
+import DefaultMessageModal from "./components/DefaultMessageModal";
 
 // Use relative API path (proxied by nginx to backend)
 const API_URL = "/api";
@@ -17,6 +18,7 @@ export default function App() {
     const [isAdmin, setIsAdmin] = useState(localStorage.getItem("isAdmin") || false);
     const [events, setEvents] = useState([]);
     const [showNickModal, setShowNickModal] = useState(false);
+    const [showDefaultMessageModal, setShowDefaultMessageModal] = useState(false);
     const [showEventModal, setShowEventModal] = useState(false);
     const [showEditEventModal, setShowEditEventModal] = useState(false);
     const [eventTypes, setEventTypes] = useState([]);
@@ -109,6 +111,7 @@ export default function App() {
             </h1>
             <div className="flex gap-2 mb-4">
                 <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
+                {isAdmin && <button onClick={() => setShowDefaultMessageModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
                 {isAdmin && <button onClick={() => setShowEventModal(true)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
             </div>
 
@@ -222,6 +225,11 @@ export default function App() {
                 setNick={setNick}
                 setIsAdmin={setIsAdmin}
                 API_URL={API_URL}
+            />
+
+            <DefaultMessageModal
+                show={showDefaultMessageModal}
+                onClose={() => setShowDefaultMessageModal(false)}
             />
 
             {/* EventModal props: show, onClose, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn */}
