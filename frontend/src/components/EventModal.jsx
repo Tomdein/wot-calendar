@@ -4,6 +4,7 @@ import { CheckCircleIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
+import { is } from "date-fns/locale";
 
 export default function EventModal({ show, onClose, isEditEvent, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn }) {
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
@@ -118,6 +119,8 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         console.log("Sending Markdown:", { markdown, vars, processedMarkdown });
     }
 
+    const isFilledAll = event.day && event.time && event.type && event.commander;
+
     return (
         <Dialog
             open={show}
@@ -190,12 +193,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         />
                     </label>
 
-                    <div className={`${(
-                        !event.day ||
-                            !event.time ||
-                            !event.type ||
-                            !event.commander ? "mb-2" : "md:mb-8 mb-2")} text-sm flex flex-row gap-2`}>
-
+                    <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
                         <Switch
                             checked={createFormSendToDiscord}
                             onChange={setCreateFormSendToDiscord}
@@ -212,7 +210,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         </div>
                     </div>
 
-                    <div className="mb-4 md:hidden">
+                    <div className={`${(!isFilledAll ? "mb-4" : "mb-10")} md:hidden`}>
                         <Collapsible title="Zpráva">
                             <MarkdownEditor
                                 onSend={handleSendMarkdown}
@@ -221,25 +219,15 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         </Collapsible>
                     </div>
 
-                    {(!event.day ||
-                        !event.time ||
-                        !event.type ||
-                        !event.commander) && (
-                            <div className="text-xs text-red-300 italic mb-2">
-                                *Vyplň všechna pole
-                            </div>
-                        )}
+                    {!isFilledAll && (
+                        <div className="text-xs text-red-300 italic mb-2">
+                            *Vyplň všechna pole
+                        </div>
+                    )}
 
                     <div hidden={isEditEvent} >
                         <Button
-                            disabled={
-                                !(
-                                    event.day &&
-                                    event.time &&
-                                    event.type &&
-                                    event.commander
-                                )
-                            }
+                            disabled={!isFilledAll}
                             onClick={handleCreateEvent}
                             className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full w-full disabled:opacity-50 disabled:cursor-not-allowed"
                         >
