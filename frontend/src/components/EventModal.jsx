@@ -22,7 +22,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     // re-measure when modal opens or left content changes
 
     const handleCreateEvent = async () => {
-        const payload = { day: event.day, time: event.time, type: event.type, commander: event.commander, nick, timestamp: Math.floor(Date.now() / 1000), message: "" };
+        const payload = { date: event.date, time: event.time, type: event.type, commander: event.commander, nick, timestamp: Math.floor(Date.now() / 1000), message: "" };
         const resp = await fetch(`${API_URL}/events`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -53,7 +53,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
             method: "PUT", // or PATCH depending on your API
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                day: event.day,
+                date: event.date,
                 time: event.time,
                 type: event.type,
                 commander: event.commander,
@@ -119,7 +119,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         console.log("Sending Markdown:", { markdown, vars, processedMarkdown });
     }
 
-    const isFilledAll = event.day && event.time && event.type && event.commander;
+    const isFilledAll = event.date && event.time && event.type && event.commander;
 
     return (
         <Dialog
@@ -135,9 +135,9 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         Den:
                         <Input
                             type="date"
-                            value={event.day}
+                            value={event.date}
                             onChange={(e) =>
-                                setEvent({ ...event, day: e.target.value })
+                                setEvent({ ...event, date: e.target.value })
                             }
                             className="w-full text-sm px-3 py-1.5 rounded-full bg-gray-700 text-white" />
                     </label>

@@ -9,7 +9,7 @@ class NickInfo(BaseModel):
     isAdmin: bool
 
 class EventBase(BaseModel):
-    day: date
+    date: date
     time: str # HH:MM
     type: str
     commander: str

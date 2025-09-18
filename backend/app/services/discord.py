@@ -25,7 +25,7 @@ class DiscordClient:
 
         if content is None:
             # date = event.day.strftime("%A (%-d.%-m.%Y)")
-            date = f"{event.day.strftime('%A')} ({event.day.day}.{event.day.month}.{event.day.year})"
+            date = f"{event.date.strftime('%A')} ({event.date.day}.{event.date.month}.{event.date.year})"
             time = event.time
             if "SH10" in event.type:
                 event_type = "SH10"

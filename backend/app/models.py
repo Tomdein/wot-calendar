@@ -12,7 +12,7 @@ class Event(Base):
     __tablename__ = "events"
 
     id = Column(Integer, primary_key=True, index=True)
-    day = Column(Date, nullable=False, index=True)
+    date = Column(Date, nullable=False, index=True)
     time = Column(String, nullable=False) # HH:MM (24h)
     commander = Column(String, nullable=False)
     type = Column(String, nullable=False)

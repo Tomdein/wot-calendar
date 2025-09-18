@@ -96,8 +96,8 @@ def list_events(
 
     rows = (
         db.query(models.Event)
-        .filter(models.Event.day >= start, models.Event.day <= end)
-        .order_by(models.Event.day.asc())
+        .filter(models.Event.date >= start, models.Event.date <= end)
+        .order_by(models.Event.date.asc())
         .all()
     )
     return [schemas.EventOut.from_orm(r) for r in rows]
@@ -121,14 +121,14 @@ def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
     if payload.type not in settings.event_types:
         raise HTTPException(status_code=400, detail="Unknown event type")
 
-    # Enforce at most 1 event per day
-    existing = db.query(models.Event).filter(models.Event.day == payload.day).first()
+    # Enforce at most 1 event per date
+    existing = db.query(models.Event).filter(models.Event.date == payload.date).first()
     if existing:
-        raise HTTPException(status_code=409, detail="There is already an event for this day")
+        raise HTTPException(status_code=409, detail="There is already an event for this date")
 
     # Persist event without discord_url first
     event = models.Event(
-        day=payload.day,
+        date=payload.date,
         time=payload.time,
         type=payload.type,
         commander=payload.commander,

@@ -15,7 +15,7 @@ export default function DefaultMessageModal({ show, onClose }) {
 
     const handleResetMessage = async () => {
         const defaultMsg = `# <@&868469572339138590> {{type}}
-## {{day}} sraz **nejpozději** {{time}}
+## {{date}} sraz **nejpozději** {{time}}
 ### BOJOVÝ DŮSTOJNÍK: **{{commander}}**  + všichni, kdo budou k dispozici.
 Dojdu 👍🏼  **x**  👎🏼  Nedojdu
 **~~+`
