@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, use } from "react";
 import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button, RadioGroup, Radio } from "@headlessui/react";
+import { CheckCircleIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
@@ -168,7 +169,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                                         <div>{t}</div>
                                                     </div> */}
                                                 </div>
-                                                {/* <CheckCircleIcon className="size-6 fill-white opacity-0 transition group-data-checked:opacity-100" /> */}
+                                                <CheckCircleIcon className="size-6 fill-white opacity-0 transition group-data-checked:opacity-100" />
                                             </div>
                                         </Radio>
                                     ))}
