@@ -1,6 +1,6 @@
 export const RibbonContainer = ({ children, className }) => {
     return (
-        <div className={`relative min-h-[75px] min-w-[75px] ${className || ""}`}>
+        <div className={`group relative min-h-[85px] min-w-[85px] ${className || ""}`}>
             {children}
         </div>
     );
@@ -21,7 +21,7 @@ export const RightCornerRibbon = ({ children, withStripes = false, animate = fal
     return (
         <div className={`absolute flex justify-center items-center -rotate-45 cursor-pointer transition duration-300 ease-in-out
                 bottom-[var(--b)] right-[var(--r)]
-                ${animate ? "hover:translate-x-[var(--txh)] hover:translate-y-[var(--tyh)] hover:scale-[var(--s)]" : ""}
+                ${animate ? "group-hover:translate-x-[var(--txh)] group-hover:translate-y-[var(--tyh)] group-hover:scale-[var(--s)]" : ""}
             `}
             style={{
                 "--b": `${withStripes ? shiftStripes : shiftNoStripes}px`,
