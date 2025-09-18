@@ -156,12 +156,31 @@ export default function MarkdownEditor({ onSend, vars, markdown, setMarkdown }) 
                     </div>
                 </div>
 
-                <button
-                    className="px-4 py-2 bg-blue-600 rounded text-white"
-                    onClick={handleSend}
-                >
-                    Send to Discord
-                </button>
+                {!onSend && (<div className="flex flex-row justify-center">
+                    <button
+                        className="max-w-xs px-4 py-2 rounded-full bg-green-600 hover:bg-green-700 text-white"
+                        onClick={() => setMarkdown(localStorage.getItem("defaultMessage") || "")}
+                    >
+                        Load Default Message
+                    </button>
+                </div>)}
+
+                {onSend && (
+                    <div className="flex flex-row max-md:flex-col justify-center gap-4">
+                        <button
+                            className="max-w-xs px-4 py-2 rounded-full bg-green-600 hover:bg-green-700 text-white"
+                            onClick={() => setMarkdown(localStorage.getItem("defaultMessage") || "")}
+                        >
+                            Load Default Message
+                        </button>
+                        <button
+                            className="max-w-xs px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white"
+                            onClick={handleSend}
+                        >
+                            Send to Discord
+                        </button>
+                    </div>
+                )}
             </div>
 
 
