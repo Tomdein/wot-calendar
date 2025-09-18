@@ -43,7 +43,7 @@ export default function MarkdownEditor({ onSend, vars }) {
     return (
         <div>
 
-            <div className="flex flex-row md:flex-col gap-4">
+            <div className="flex flex-col md:flex-col gap-4">
                 <div className="flex flex-col md:flex-row gap-4">
                     {/* Editor Panel */}
                     <div className="flex-1 flex flex-col">
@@ -105,7 +105,7 @@ export default function MarkdownEditor({ onSend, vars }) {
 
 
                                 {/* Hover Tooltip */}
-                                <div className="absolute right-0 mt-1 hidden peer-hover:block bg-black text-white text-xs rounded px-2 py-1 whitespace-pre z-20">
+                                <div className="absolute mt-1 hidden peer-hover:block bg-black text-white text-xs rounded px-2 py-1 whitespace-pre max-w-[12rem] overflow-x-hidden z-20">
                                     {Object.entries(vars)
                                         .map(([k, v]) => `${k}: ${v}`)
                                         .join("\n")}
