@@ -65,7 +65,7 @@ def get_types():
 
 # ---- Post event to Discord ----
 @app.post("/events/{event_id}/post_to_discord", response_model=schemas.EventOut)
-def post_event_to_discord(event_id: int, db: Session = Depends(get_db)):
+def post_event_to_discord(event_id: int, payload: schemas.DiscordPayload, db: Session = Depends(get_db)):
     event = db.query(models.Event).filter(models.Event.id == event_id).first()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -73,7 +73,7 @@ def post_event_to_discord(event_id: int, db: Session = Depends(get_db)):
     if event.discord_url:
         raise HTTPException(status_code=400, detail="Event already posted to Discord")
 
-    jump_url = discord_client.post_event(event)
+    jump_url = discord_client.post_event(event, content=payload.content)
     if not jump_url:
         raise HTTPException(status_code=500, detail="Failed to post event to Discord")
 

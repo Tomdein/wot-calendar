@@ -93,9 +93,11 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     };
 
     async function sendToDiscord(event) {
+        const payload = { content: event.message };
         const respDiscord = await fetch(`${API_URL}/events/${event.id}/post_to_discord`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
         });
         if (!respDiscord.ok) {
             const err = await respDiscord.json();

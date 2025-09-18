@@ -14,7 +14,7 @@ class DiscordClient:
         return bool(self.webhook_url and self.guild_id and self.channel_id)
 
 
-    def post_event(self, event, content: str | None = None) -> str | None:
+    def post_event(self, event, content: str) -> str | None:
         """
         Posts a message to the Discord webhook and returns a jump URL.
         Requires webhook_url, guild_id, channel_id to be set.
@@ -24,25 +24,8 @@ class DiscordClient:
 
 
         if content is None:
-            # date = event.day.strftime("%A (%-d.%-m.%Y)")
-            date = f"{event.date.strftime('%A')} ({event.date.day}.{event.date.month}.{event.date.year})"
-            time = event.time
-            if "SH10" in event.type:
-                event_type = "SH10"
-            elif "SH8" in event.type:
-                event_type = "SH8"
-            elif "Ofenzívy" in event.type:
-                event_type = "Ofenzívy"
-            else:
-                event_type = event.type
+            raise ValueError("Content must be provided")
 
-            content = (
-f"""# <@&868469572339138590> {event_type}
-## {date} sraz **nejpozději** {time}
-### BOJOVÝ DŮSTOJNÍK: **{event.commander}**  + všichni, kdo budou k dispozici.
-Dojdu 👍🏼  **x**  👎🏼  Nedojdu
-**~~+                                                                                                                                                                            +~~**"""
-            )
         poll = json.loads(
 r"""{
   "question": {

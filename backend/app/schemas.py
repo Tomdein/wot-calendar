@@ -33,3 +33,7 @@ class EventOut(EventBase):
 
     model_config = ConfigDict(from_attributes=True)
     
+class DiscordPayload(BaseModel):
+    content: str
+    # username: str | None
+    # avatar_url: str | None
