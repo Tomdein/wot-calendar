@@ -14,6 +14,8 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     const [leftHeight, setLeftHeight] = useState("auto");
     const [leftRef, setLeftRef] = useState(null);
 
+    const varsMarkdown = { ...event, nick: nick };
+
     useEffect(() => {
         if (leftRef) {
             setLeftHeight(leftRef.offsetHeight + "px");
@@ -22,7 +24,10 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     // re-measure when modal opens or left content changes
 
     const handleCreateEvent = async () => {
-        const payload = { date: event.date, time: event.time, type: event.type, commander: event.commander, nick, timestamp: Math.floor(Date.now() / 1000), message: "" };
+        var payload = { date: event.date, time: event.time, type: event.type, commander: event.commander, nick, timestamp: Math.floor(Date.now() / 1000) };
+        if (event.message) {
+            payload.message = event.message;
+        }
         const resp = await fetch(`${API_URL}/events`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -93,7 +98,21 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     };
 
     async function sendToDiscord(event) {
-        const payload = { content: event.message };
+
+        const { unified } = await import('unified');
+        const remarkParse = (await import('remark-parse')).default;
+        const remarkStringify = (await import('remark-stringify')).default;
+        const remarkTemplates = (await import('../utils/remarkTemplates')).remarkTemplates;
+
+        const processor = unified()
+            .use(remarkParse)
+            .use(remarkTemplates, varsMarkdown)
+            .use(remarkStringify);
+
+        const processedMarkdown = await processor.process(event.message);
+        const processedMarkdownString = processedMarkdown.toString();
+
+        const payload = { content: processedMarkdownString };
         const respDiscord = await fetch(`${API_URL}/events/${event.id}/post_to_discord`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -216,7 +235,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         <Collapsible title="Zpráva">
                             <MarkdownEditor
                                 onSend={handleSendMarkdown}
-                                vars={{ commander: "Alice", nick: "Bob42" }}
+                                vars={varsMarkdown}
                                 markdown={event.message}
                                 setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
                             />
@@ -283,7 +302,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         <CollapsibleHorizontal title="Zpráva">
                             <MarkdownEditor
                                 onSend={handleSendMarkdown}
-                                vars={{ ...event, nick: nick }}
+                                vars={varsMarkdown}
                                 markdown={event.message}
                                 setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
                             />

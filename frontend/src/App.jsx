@@ -33,7 +33,7 @@ export default function App() {
     const [editEvent, setEditEvent] = useState({
         id: "", date: "", time: "19:50", type: "",
         commander: nick, created_by: "", last_modified_by: "",
-        discord_url: ""
+        discord_url: "", message: localStorage.getItem("defaultMessage")
     });
 
     useEffect(() => {
