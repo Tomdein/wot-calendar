@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { TrashIcon, PlusIcon, PencilSquareIcon } from '@heroicons/react/24/solid'
+import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons/react/24/solid'
 import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
 
@@ -133,10 +133,22 @@ export default function App() {
                     KŘUPKA CREW
                 </div>
             </h1>
+
+            <div>
+                Přihlášen jako: <span className="font-mono">{nick || <i>nikdo</i>}</span> {isAdmin && <span className="text-sm text-yellow-400">(admin)</span>}
+                {!nick && <span className="text-sm text-red-400"> - musíš zadat nick!</span>}
+            </div>
             <div className="flex gap-2 mb-4">
                 <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
                 {isAdmin && <button onClick={() => setShowDefaultMessageModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
                 {isAdmin && <button onClick={() => setShowEventModal(true)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
+            </div>
+
+            <div className="mt-8">
+                <h2 className="text-lg font-bold mb-2">Kalendář</h2>
+                <button onClick={fetchEvents} className="absolute top-4 right-4 p-2 rounded-full bg-gray-800 hover:bg-gray-700">
+                    <ArrowPathIcon className="h-6 w-6 text-white" />
+                </button>
             </div>
 
             {<div key="calendar-header" className="grid grid-cols-7 gap-2">
