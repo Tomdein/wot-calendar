@@ -13,17 +13,21 @@ class EventBase(BaseModel):
     time: str # HH:MM
     type: str
     commander: str
+    message: str | None
 
 class EventCreate(EventBase):
     nick: str
+    timestamp: int
 
 class EventUpdate(EventBase):
     nick: str
+    timestamp: int
 
 class EventOut(EventBase):
     id: int
     created_by: str
     last_modified_by: str | None
+    last_modified_at: int | None
     discord_url: str | None
     image_url: str | None
 

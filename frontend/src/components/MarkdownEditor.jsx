@@ -6,12 +6,13 @@ import remarkEmoji from 'remark-emoji';
 import { remarkTemplates } from "../utils/remarkTemplates";
 import { EmojiPicker } from '@ferrucc-io/emoji-picker';
 
-export default function MarkdownEditor({ onSend, vars }) {
+export default function MarkdownEditor({ onSend, vars, markdown, setMarkdown }) {
+    if (markdown === null || setMarkdown === null) {
+        return (<div className="text-red-500">Missing markdown or setMarkdown prop!!!</div>);
+    }
+
     const [showEmojiPopover, setShowEmojiPopover] = useState(false);
     const [showPopover, setShowPopover] = useState(false);
-    const [markdown, setMarkdown] = useState(
-        "### Today's commander is {{commander}}.\n- Aaaaa whatever\n\nWelcome, {{nick}}!"
-    );
     const emojiCursorPos = useRef(0);
 
     const handleSend = async () => {

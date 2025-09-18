@@ -133,6 +133,8 @@ def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
         type=payload.type,
         commander=payload.commander,
         created_by=payload.nick,
+        created_at=payload.timestamp,
+        message=payload.message,
         discord_url=None,
         image_url=None,
     )
@@ -156,6 +158,7 @@ def update_event(event_id: int, event_update: schemas.EventUpdate, db: Session =
         setattr(event, field, value)
 
     event.last_modified_by = event_update.nick
+    event.last_modified_at = event_update.timestamp
         
     event.image_url = get_image_url(event.type)
 

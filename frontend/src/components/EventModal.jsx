@@ -22,7 +22,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     // re-measure when modal opens or left content changes
 
     const handleCreateEvent = async () => {
-        const payload = { day: event.day, time: event.time, type: event.type, commander: event.commander, nick };
+        const payload = { day: event.day, time: event.time, type: event.type, commander: event.commander, nick, timestamp: Math.floor(Date.now() / 1000), message: "" };
         const resp = await fetch(`${API_URL}/events`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -215,6 +215,8 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             <MarkdownEditor
                                 onSend={handleSendMarkdown}
                                 vars={{ commander: "Alice", nick: "Bob42" }}
+                                markdown={event.message}
+                                setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
                             />
                         </Collapsible>
                     </div>
@@ -280,6 +282,8 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             <MarkdownEditor
                                 onSend={handleSendMarkdown}
                                 vars={{ ...event, nick: nick }}
+                                markdown={event.message}
+                                setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
                             />
                         </CollapsibleHorizontal>
                     </div>
