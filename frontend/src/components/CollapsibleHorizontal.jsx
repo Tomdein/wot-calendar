@@ -8,7 +8,7 @@ export default function HorizontalCollapsible({ title, children }) {
             {/* Vertical toggle button */}
             <button
                 onClick={() => setOpen(!open)}
-                className={`flex items-center justify-center bg-gray-700 hover:bg-gray-600 text-white px-2 transition-[border] duration-1000 ${open ? "rounded-none" : "rounded-r-md delay-500"
+                className={`flex items-center justify-center bg-gray-700 hover:bg-gray-600 text-white px-2 py-2 transition-[border] duration-1000 ${open ? "rounded-none" : "rounded-r-md delay-500"
                     }`}
                 style={{ writingMode: "vertical-rl", textOrientation: "mixed" }}
             >
