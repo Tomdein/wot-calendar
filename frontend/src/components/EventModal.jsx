@@ -126,7 +126,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         >
             <DialogPanel className="flex items-start">
                 {/* LEFT panel - natural height */}
-                <div ref={(node) => setLeftRef(node)} className="bg-gray-800/70 p-4 rounded-l-4xl w-80 text-md/6 ">
+                <div ref={(node) => setLeftRef(node)} className="bg-gray-800/70 p-4 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 ">
                     <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
                     <label className="block mb-2">
                         Den:
