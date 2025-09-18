@@ -1,5 +1,7 @@
 import requests
 from dataclasses import dataclass
+from math import ceil
+from datetime import time, datetime, timedelta
 import json
 
 
@@ -51,9 +53,12 @@ r"""{
       }
     }
   ],
-  "duration": 10,
   "allow_multiselect": false
 }""")
+        event_datetime = datetime.combine(event.date, time(hour=int(event.time.split(":")[0]), minute=int(event.time.split(":")[1])))
+        poll_duration = (ceil((event_datetime - datetime.today()) / timedelta(hours=1)))
+        poll["duration"] = poll_duration # int, in hours
+
         # Discord webhooks: use `?wait=true` to receive the created message JSON
         url = f"{self.webhook_url}?wait=true"
         resp = requests.post(url, json={"content": content, "poll": poll}, timeout=10)
