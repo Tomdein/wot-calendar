@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, use } from "react";
-import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button } from "@headlessui/react";
+import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button, RadioGroup, Radio } from "@headlessui/react";
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
@@ -146,26 +146,35 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             onChange={(e) =>
                                 setEvent({ ...event, time: e.target.value })
                             }
-                            className="w-full text-sm px-3 py-1.5 rounded bg-gray-700 text-white"
+                            className="w-full text-sm px-3 py-1.5 rounded-full bg-gray-700 text-white"
                         />
                     </label>
 
                     <label className="block mb-2">
                         Událost:
-                        <select
-                            value={event.type}
-                            onChange={(e) =>
-                                setEvent({ ...event, type: e.target.value })
-                            }
-                            className="w-full text-sm px-2.5 py-1.5 rounded bg-gray-700 text-white"
-                        >
-                            <option value="">Vyber...</option>
-                            {eventTypes.map((t) => (
-                                <option key={t} value={t}>
-                                    {t}
-                                </option>
-                            ))}
-                        </select>
+                        <div className="w-full px-0">
+                            <div className="mx-auto w-full max-w-md">
+                                <RadioGroup value={event.type} onChange={(value) => setEvent({ ...event, type: value })} aria-label="Server size" className="space-y-2">
+                                    {eventTypes.map((t) => (
+                                        <Radio
+                                            key={t}
+                                            value={t}
+                                            className="group relative flex cursor-pointer rounded-full bg-gray-700 px-4 py-1.5 text-white shadow-md transition focus:not-data-focus:outline-none data-checked:bg-gray-700/50 data-focus:outline data-focus:outline-white"
+                                        >
+                                            <div className="flex w-full items-center justify-between">
+                                                <div className="text-sm/6">
+                                                    <p className="font-semibold text-white">{t}</p>
+                                                    {/* <div className="flex gap-2 text-white/50">
+                                                        <div>{t}</div>
+                                                    </div> */}
+                                                </div>
+                                                {/* <CheckCircleIcon className="size-6 fill-white opacity-0 transition group-data-checked:opacity-100" /> */}
+                                            </div>
+                                        </Radio>
+                                    ))}
+                                </RadioGroup>
+                            </div>
+                        </div>
                     </label>
 
                     <label className="block mb-2">
