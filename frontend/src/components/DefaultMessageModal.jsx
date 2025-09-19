@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Dialog, DialogPanel } from "@headlessui/react";
+import { twMerge } from "tailwind-merge";
 import { Description, Field, Input, Label, Button } from "@headlessui/react";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
 import { set } from "date-fns";
 
-export default function DefaultMessageModal({ show, onClose }) {
+export default function DefaultMessageModal({ show, onClose, className = "", ...props }) {
     const [message, setMessage] = useState(localStorage.getItem("defaultMessage") || "");
 
     const handleSetMessage = async () => {
@@ -23,7 +24,7 @@ Dojdu 👍🏼  **x**  👎🏼  Nedojdu
     };
 
     return (
-        <Dialog open={show} onClose={onClose} className="fixed inset-0 z-10 flex items-center justify-center bg-black/70">
+        <Dialog open={show} onClose={onClose} className={twMerge(`fixed inset-0 z-10 flex items-center justify-center bg-black/70 ${className}`)} {...props}>
             <DialogPanel className="flex flex-col bg-gray-800/70 p-4 rounded-4xl w-11/12 gap-4">
                 <MarkdownEditor
                     vars={{}}

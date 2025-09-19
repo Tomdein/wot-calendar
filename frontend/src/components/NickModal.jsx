@@ -1,7 +1,8 @@
 import { Dialog, DialogPanel } from "@headlessui/react";
 import { Description, Field, Input, Label, Button } from "@headlessui/react";
+import { twMerge } from "tailwind-merge";
 
-export default function NickModal({ show, onClose, nick, setNick, setIsAdmin, API_URL }) {
+export default function NickModal({ show, onClose, nick, setNick, setIsAdmin, API_URL, className = "", ...props }) {
     const handleSetNick = async (nickInput) => {
         const resp = await fetch(`${API_URL}/setnick`, {
             method: "POST",
@@ -25,7 +26,7 @@ export default function NickModal({ show, onClose, nick, setNick, setIsAdmin, AP
     };
 
     return (
-        <Dialog open={show} onClose={onClose} className="fixed inset-0 z-10 flex items-center justify-center bg-black/70">
+        <Dialog open={show} onClose={onClose} className={twMerge(`fixed inset-0 z-10 flex items-center justify-center bg-black/70 ${className}`)} {...props}>
             <DialogPanel className="bg-gray-800/70 p-4 rounded-4xl w-80">
                 <Field>
                     <Label className="text-sm/6 font-medium text-white">In-game Nick</Label>

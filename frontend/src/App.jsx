@@ -270,11 +270,13 @@ export default function App() {
                 setNick={setNick}
                 setIsAdmin={setIsAdmin}
                 API_URL={API_URL}
+                className="z-100"
             />
 
             <DefaultMessageModal
                 show={showDefaultMessageModal}
                 onClose={() => setShowDefaultMessageModal(false)}
+                className="z-100"
             />
 
             {/* EventModal props: show, onClose, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn */}
