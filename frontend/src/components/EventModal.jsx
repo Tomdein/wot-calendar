@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, use } from "react";
+import { twMerge } from 'tailwind-merge';
 import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button, RadioGroup, Radio } from "@headlessui/react";
 import { CheckCircleIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
@@ -6,7 +7,7 @@ import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
 import { is } from "date-fns/locale";
 
-export default function EventModal({ show, onClose, isEditEvent, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn }) {
+export default function EventModal({ show, onClose, isEditEvent, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn, className = "", ...props }) {
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
 
     // For equal height columns in event modal
@@ -146,7 +147,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         <Dialog
             open={show}
             onClose={onClose}
-            className="fixed inset-0 z-10 flex items-center justify-center bg-black/70"
+            className={twMerge(`fixed inset-0 z-10 flex items-center justify-center bg-black/70 ${className}`)}
         >
             <DialogPanel className="flex items-start">
                 {/* LEFT panel - natural height */}
