@@ -1,15 +1,15 @@
 import { twMerge } from 'tailwind-merge';
 
-export const RibbonContainer = ({ children, className = "" }) => {
+export const RibbonContainer = ({ children, className = "", ...props }) => {
     return (
-        <div className={twMerge(`group relative min-h-[85px] min-w-[85px] ${className}`)}>
+        <div {...props} className={twMerge(`group relative min-h-[85px] min-w-[85px] ${className}`)}>
             {children}
         </div>
     );
 };
 
 export const RightCornerRibbon = ({ children, hidden = false, withStripes = false, animate = false, hoverScale = 1.2,
-    classNameRibbon = "", classNameStripe = "",
+    className = "", classNameRibbon = "", classNameStripe = "",
 }) => {
     const ribbonHeight = 31;
     const ribbonWidth = 99;
@@ -27,10 +27,11 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
     }
 
     return (
-        <div className={`absolute flex justify-center items-center -rotate-45 cursor-pointer transition duration-300 ease-in-out
+        <div className={twMerge(`absolute flex justify-center items-center -rotate-45 cursor-pointer transition duration-300 ease-in-out
                 bottom-[var(--b)] right-[var(--r)]
                 ${animate ? "group-hover:translate-x-[var(--txh)] group-hover:translate-y-[var(--tyh)] group-hover:scale-[var(--s)]" : ""}
-            `}
+                ${className}
+            `)}
             style={{
                 "--b": `${withStripes ? shiftStripes : shiftNoStripes}px`,
                 "--r": `${withStripes ? shiftStripes : shiftNoStripes}px`,
