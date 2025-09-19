@@ -175,19 +175,9 @@ export default function App() {
                 </button>
             </div>
 
-            <div key="calendar-header" className="grid grid-cols-7 gap-2">
-                {weeks[0].map((date, di) => {
-                    return (
-                        <div key={di} className="rounded p-2 min-h-[20px] flex flex-col justify-between">
-                            <div className="text-sm text-gray-400">{format(date, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
-                        </div>
-                    );
-                })}
-            </div>
-
             <div className="grid gap-6">
                 {weeks.map((week, wi) => (
-                    <div key={wi} className="grid grid-cols-7 gap-2">
+                    <div key={wi} className="grid grid-cols-3 md:grid-cols-7 gap-2">
                         {week.map((date, di) => {
                             const event = findEvent(date);
 
@@ -196,109 +186,113 @@ export default function App() {
                             const edgePercent = 30; // how far from edges the fade begins (adjust as you like)
 
                             return (
-                                <a
-                                    className={`${event ? "cursor-pointer" : "pointer-events-none"}`}
-                                    key={di}
-                                    href={`${isAndroid ? event?.discord_url : event?.discord_url?.replace("https://discord.com", "discord://")}`}
-                                    data-href-alt-timeout={undefined}
-                                    onClick={(e) => {
-                                        e.currentTarget.dataset.hrefAltTimeout = setTimeout(() => window.open(event?.discord_url, "_blank"), 2000);
-                                        // window.open(event?.discord_url?.replace("https://discord.com", "discord://"), "_self");
-                                        // e.preventDefault();
-                                    }}
-                                    onBlur={(e) => {
-                                        clearTimeout(e.currentTarget.dataset.hrefAltTimeout);
-                                        e.currentTarget.dataset.hrefAltTimeout = undefined;
-                                    }}
-                                >
-                                    <RibbonContainer
-                                        className={`${isFetchingEvents ? "animate-pulse pointer-events-none" : ""}
-                                        ${event?.discord_url ? "cursor-pointer transition-scale duration-300 hover:scale-105" : ""}`}
-                                        onTransitionStart={(e) => { if (e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = 16 } else { e.currentTarget.style.zIndex = 14 } }}
-                                        onTransitionEnd={(e) => { if (!e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = "" } }}
+                                <div key={di}>
+                                    <div key={di} className={`${wi === 0 ? "" : "md:hidden"} rounded p-2 min-h-[20px] flex flex-col justify-between`}>
+                                        <div className="text-sm text-gray-400">{format(date, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
+                                    </div>
+                                    <a
+                                        className={`${event ? "cursor-pointer" : "pointer-events-none"}`}
+                                        href={`${isAndroid ? event?.discord_url : event?.discord_url?.replace("https://discord.com", "discord://")}`}
+                                        data-href-alt-timeout={undefined}
+                                        onClick={(e) => {
+                                            e.currentTarget.dataset.hrefAltTimeout = setTimeout(() => window.open(event?.discord_url, "_blank"), 2000);
+                                            // window.open(event?.discord_url?.replace("https://discord.com", "discord://"), "_self");
+                                            // e.preventDefault();
+                                        }}
+                                        onBlur={(e) => {
+                                            clearTimeout(e.currentTarget.dataset.hrefAltTimeout);
+                                            e.currentTarget.dataset.hrefAltTimeout = undefined;
+                                        }}
                                     >
-                                        <div className="relative h-full">
-                                            <div
-                                                className={`relative h-full overflow-hidden border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between
+                                        <RibbonContainer
+                                            className={`${isFetchingEvents ? "animate-pulse pointer-events-none" : ""}
+                                        ${event?.discord_url ? "cursor-pointer transition-scale duration-300 hover:scale-105" : ""}`}
+                                            onTransitionStart={(e) => { if (e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = 16 } else { e.currentTarget.style.zIndex = 14 } }}
+                                            onTransitionEnd={(e) => { if (!e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = "" } }}
+                                        >
+                                            <div className="relative h-full">
+                                                <div
+                                                    className={`relative h-full overflow-hidden border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between
                                                         ${grayOut} ${highlightToday} bg-cover bg-center bg-no-repeat
                                                         animate-[1s ease-in 0s 1 show]`}
-                                                style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
+                                                    style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
 
-                                                {/* Gradient overlay (on top of image). pointer-events-none so it doesn't block clicks */}
-                                                {event ? (
-                                                    <div
-                                                        className="absolute inset-0 pointer-events-none z-0"
-                                                        style={{
-                                                            background: `linear-gradient(to right,
+                                                    {/* Gradient overlay (on top of image). pointer-events-none so it doesn't block clicks */}
+                                                    {event ? (
+                                                        <div
+                                                            className="absolute inset-0 pointer-events-none z-0"
+                                                            style={{
+                                                                background: `linear-gradient(to right,
                                             rgba(0, 0, 0, 0.9) 0px,
                                             rgba(10, 13, 17, 0) ${edgePercent}%,
                                             rgba(10, 13, 17, 0) calc(100% - ${edgePercent}%),
                                             rgba(0, 0, 0, 0.9) 100%)`
-                                                            /* rgba(31,41,55) ≈ Tailwind gray-800; change alpha for strength */
-                                                        }}
-                                                    />) : null}
-                                                {event ? (
-                                                    <div
-                                                        className="absolute inset-0 pointer-events-none z-0"
-                                                        style={{
-                                                            background: `linear-gradient(to bottom,
+                                                                /* rgba(31,41,55) ≈ Tailwind gray-800; change alpha for strength */
+                                                            }}
+                                                        />) : null}
+                                                    {event ? (
+                                                        <div
+                                                            className="absolute inset-0 pointer-events-none z-0"
+                                                            style={{
+                                                                background: `linear-gradient(to bottom,
                                             rgba(0, 0, 0, 0.9) 0px,
                                             rgba(10, 13, 17, 0) ${edgePercent}%)`
-                                                            /* rgba(31,41,55) ≈ Tailwind gray-800; change alpha for strength */
-                                                        }}
-                                                    />) : null}
+                                                                /* rgba(31,41,55) ≈ Tailwind gray-800; change alpha for strength */
+                                                            }}
+                                                        />) : null}
 
 
-                                                {/* Content — put above the overlay */}
-                                                <div className="relative z-10">
-                                                    <div className="flex justify-between items-start">
-                                                        <div className="text-sm text-gray-200">{format(date, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
-                                                        {!grayOut && isAdmin ? (
-                                                            event ? (
-                                                                ctrlHeld ? (
-                                                                    <TrashIcon className="h-4 w-4 text-red-600 hover:text-red-800 cursor-pointer" onClick={async () => {
-                                                                        await fetch(`${API_URL}/events/${event.id}?nick=${encodeURIComponent(nick)}`, { method: "DELETE", headers: { "Content-Type": "application/json" } });
-                                                                        fetchEvents();
-                                                                    }} />
+                                                    {/* Content — put above the overlay */}
+                                                    <div className="relative z-10">
+                                                        <div className="flex justify-between items-start">
+                                                            <div className="text-sm text-gray-200">{format(date, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
+                                                            {!grayOut && isAdmin ? (
+                                                                event ? (
+                                                                    ctrlHeld ? (
+                                                                        <TrashIcon className="h-4 w-4 text-red-600 hover:text-red-800 cursor-pointer" onClick={async () => {
+                                                                            await fetch(`${API_URL}/events/${event.id}?nick=${encodeURIComponent(nick)}`, { method: "DELETE", headers: { "Content-Type": "application/json" } });
+                                                                            fetchEvents();
+                                                                        }} />
+                                                                    ) : (
+                                                                        <PencilSquareIcon className="h-4 w-4 text-blue-600 hover:text-blue-800 cursor-pointer" onClick={() => openEditModal(event)} />
+                                                                    )
                                                                 ) : (
-                                                                    <PencilSquareIcon className="h-4 w-4 text-blue-600 hover:text-blue-800 cursor-pointer" onClick={() => openEditModal(event)} />
-                                                                )
-                                                            ) : (
-                                                                <PlusIcon className="h-4 w-4 text-green-600 hover:text-green-800 cursor-pointer" onClick={() => { setEditEvent({ ...editEvent, date: format(date, "yyyy-MM-dd") }); setShowEventModal(true) }} />
-                                                            )) : null
-                                                        }
-                                                    </div>
+                                                                    <PlusIcon className="h-4 w-4 text-green-600 hover:text-green-800 cursor-pointer" onClick={() => { setEditEvent({ ...editEvent, date: format(date, "yyyy-MM-dd") }); setShowEventModal(true) }} />
+                                                                )) : null
+                                                            }
+                                                        </div>
 
+                                                    </div>
+                                                    {!event ? (<div className="text-xs text-gray-500 italic">No event</div>) : null}
                                                 </div>
-                                                {!event ? (<div className="text-xs text-gray-500 italic">No event</div>) : null}
-                                            </div>
 
-                                            {
-                                                event ? (
-                                                    <div target="_blank" rel="noopener noreferrer" className="absolute w-full flex flex-col bottom-0 p-2 rounded p-1 text-sm text-center
+                                                {
+                                                    event ? (
+                                                        <div target="_blank" rel="noopener noreferrer" className="absolute w-full flex flex-col bottom-0 p-2 rounded p-1 text-sm text-center
                                                 bg-gradient-to-t from-gray-900/50 from-30% via-gray-900/30 via-80% to-transparent to-100%"
-                                                    >
-                                                        <div>{event.type}</div>
-                                                        <div>{event.time}</div>
-                                                        <div className="text-xs text-gray-300 italic">{event.commander}</div>
-                                                    </div>
+                                                        >
+                                                            <div>{event.type}</div>
+                                                            <div>{event.time}</div>
+                                                            <div className="text-xs text-gray-300 italic">{event.commander}</div>
+                                                        </div>
 
-                                                ) : (null)
-                                            }
+                                                    ) : (null)
+                                                }
 
-                                        </div>
-                                        <RightCornerRibbon hidden={!event?.discord_url} withStripes animate className="z-15"
-                                            classNameRibbon="fill-indigo-500 group-hover:fill-blue-500"
-                                            classNameStripe="fill-indigo-700 group-hover:fill-blue-700"
-                                        // onClick={() => window.open(event?.discord_url, "_blank")}
-                                        // onClick={() => window.open(event?.discord_url.replace("https://discord.com", "discord://"), "_blank")}
-                                        >
-                                            <div className="flex items-center justify-center">
-                                                <FaDiscord className="inline h-4 w-4 text-white" />
                                             </div>
-                                        </RightCornerRibbon>
-                                    </RibbonContainer>
-                                </a>
+                                            <RightCornerRibbon hidden={!event?.discord_url} withStripes animate className="z-15"
+                                                classNameRibbon="fill-indigo-500 group-hover:fill-blue-500"
+                                                classNameStripe="fill-indigo-700 group-hover:fill-blue-700"
+                                            // onClick={() => window.open(event?.discord_url, "_blank")}
+                                            // onClick={() => window.open(event?.discord_url.replace("https://discord.com", "discord://"), "_blank")}
+                                            >
+                                                <div className="flex items-center justify-center">
+                                                    <FaDiscord className="inline h-4 w-4 text-white" />
+                                                </div>
+                                            </RightCornerRibbon>
+                                        </RibbonContainer>
+                                    </a>
+                                </div>
                             );
                         })}
                     </div>
