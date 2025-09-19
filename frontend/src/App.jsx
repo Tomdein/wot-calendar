@@ -24,6 +24,7 @@ export default function App() {
     const [showEventModal, setShowEventModal] = useState(false);
     const [showEditEventModal, setShowEditEventModal] = useState(false);
     const [eventTypes, setEventTypes] = useState([]);
+    const [isFetchingEvents, setIsFetchingEvents] = useState(false);
 
     const [message, setMessage] = useState("");
     function handleSubmit() {
@@ -67,11 +68,16 @@ export default function App() {
     }, []);
 
     function fetchEvents() {
+        setIsFetchingEvents(true);
         const start = format(new Date(), "yyyy-MM-dd");
         const end = format(addDays(new Date(), 28), "yyyy-MM-dd");
         fetch(`${API_URL}/events?start=${start}&end=${end}`)
             .then(r => r.json())
-            .then(setEvents);
+            .then(setEvents)
+            .then(
+                setTimeout(() => setIsFetchingEvents(false), 500) // fake loading indicator for 500ms
+            );
+
     }
 
     useEffect(() => {
@@ -125,13 +131,14 @@ export default function App() {
     return (
         <div className="min-h-screen bg-gray-900 text-white p-4">
             <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
-                <div className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat`}
+                <div className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat
+                animate-[1s_ease-in_0s_1_show]`}
                     style={{ backgroundImage: `url("/emblem_195x195.png")` }}>
                 </div>
-                <div className="text-orange-400 inline">
+                <div className="text-orange-400 inline animate-[1s_ease-in_500ms_1_backwards_showSlide]">
                     [CUPKY]
                 </div>
-                <div>
+                <div className="animate-[1s_ease-in_1000ms_1_backwards_showSlide]">
                     KŘUPKA CREW
                 </div>
             </h1>
@@ -148,7 +155,10 @@ export default function App() {
 
             <div className="mt-8">
                 <h2 className="text-lg font-bold mb-2">Kalendář</h2>
-                <button onClick={fetchEvents} className="absolute top-4 right-4 p-2 rounded-full bg-gray-800 hover:bg-gray-700">
+                <button
+                    className={`absolute top-4 right-4 p-2 rounded-full bg-gray-800  hover:scale-105 transition-scale duration-300 hover:bg-gray-700 ${isFetchingEvents ? "animate-spin" : ""}`}
+                    onClick={fetchEvents}
+                >
                     <ArrowPathIcon className="h-6 w-6 text-white" />
                 </button>
             </div>
@@ -175,12 +185,16 @@ export default function App() {
 
                             return (
                                 <RibbonContainer key={di}
-                                    className={`${event?.discord_url ? "cursor-pointer transition-scale duration-300 hover:scale-105" : ""}`}
+                                    className={`${isFetchingEvents ? "animate-pulse pointer-events-none" : ""}
+                                        ${event?.discord_url ? "cursor-pointer transition-scale duration-300 hover:scale-105" : ""}`}
                                     onTransitionStart={(e) => { if (e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = 16 } else { e.currentTarget.style.zIndex = 14 } }}
                                     onTransitionEnd={(e) => { if (!e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = "" } }}
                                 >
                                     <div className="relative h-full">
-                                        <div className={`relative h-full overflow-hidden border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between ${grayOut} ${highlightToday} bg-cover bg-center bg-no-repeat`}
+                                        <div
+                                            className={`relative h-full overflow-hidden border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between
+                                                        ${grayOut} ${highlightToday} bg-cover bg-center bg-no-repeat
+                                                        animate-[1s ease-in 0s 1 show]`}
                                             style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
 
                                             {/* Gradient overlay (on top of image). pointer-events-none so it doesn't block clicks */}
