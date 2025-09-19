@@ -9,7 +9,7 @@ export const RibbonContainer = ({ children, className = "", ...props }) => {
 };
 
 export const RightCornerRibbon = ({ children, hidden = false, withStripes = false, animate = false, hoverScale = 1.2,
-    className = "", classNameRibbon = "", classNameStripe = "",
+    className = "", classNameRibbon = "", classNameStripe = "", ...props
 }) => {
     const ribbonHeight = 31;
     const ribbonWidth = 99;
@@ -31,14 +31,16 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
                 bottom-[var(--b)] right-[var(--r)]
                 ${animate ? "group-hover:translate-x-[var(--txh)] group-hover:translate-y-[var(--tyh)] group-hover:scale-[var(--s)]" : ""}
                 ${className}
-            `)}
+                `)}
             style={{
                 "--b": `${withStripes ? shiftStripes : shiftNoStripes}px`,
                 "--r": `${withStripes ? shiftStripes : shiftNoStripes}px`,
                 "--txh": `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
                 "--tyh": `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
                 "--s": hoverScale,
-            }}>
+            }}
+            {...props}
+        >
             <div className="relative flex justify-center items-center stroke-0">
                 <svg height={ribbonHeight} width={ribbonWidth} className={twMerge(`absolute z-2 fill-red-700 transition-colors duration-300 group-hover:fill-red-500 ${classNameRibbon}`)}>
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
