@@ -131,15 +131,25 @@ export default function App() {
     return (
         <div className="min-h-screen bg-gray-900 text-white p-4">
             <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
-                <div className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat
-                animate-[1s_ease-in_0s_1_show]`}
-                    style={{ backgroundImage: `url("/emblem_195x195.png")` }}>
-                </div>
-                <div className="text-orange-400 inline animate-[1s_ease-in_500ms_1_backwards_showSlide]">
-                    [CUPKY]
-                </div>
-                <div className="animate-[1s_ease-in_1000ms_1_backwards_showSlide]">
-                    KŘUPKA CREW
+                <a className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat cursor-pointer
+                                hover:scale-110 transition-transform duration-300
+                                animate-[1s_ease-in_0s_1_show]`}
+                    style={{ backgroundImage: `url("/emblem_195x195.png")` }}
+                    rel="noopener noreferrer"
+                    href="#" target="_self"
+                >
+                </a>
+                <div className="has-hover:scale-110 transition-transform duration-300">
+                    <a href="https://eu.wargaming.net/clans/wot/500196579/"
+                        target="_blank" rel="noopener noreferrer"
+                    >
+                        <div className="text-orange-400 cursor-pointer inline animate-[1s_ease-in_500ms_1_backwards_showSlide]">
+                            [CUPKY]
+                        </div>
+                        <div className="cursor-pointer animate-[1s_ease-in_1000ms_1_backwards_showSlide]">
+                            KŘUPKA CREW
+                        </div>
+                    </a>
                 </div>
             </h1>
 
@@ -163,7 +173,7 @@ export default function App() {
                 </button>
             </div>
 
-            {<div key="calendar-header" className="grid grid-cols-7 gap-2">
+            <div key="calendar-header" className="grid grid-cols-7 gap-2">
                 {weeks[0].map((date, di) => {
                     return (
                         <div key={di} className="rounded p-2 min-h-[20px] flex flex-col justify-between">
@@ -171,7 +181,7 @@ export default function App() {
                         </div>
                     );
                 })}
-            </div>}
+            </div>
 
             <div className="grid gap-6">
                 {weeks.map((week, wi) => (
