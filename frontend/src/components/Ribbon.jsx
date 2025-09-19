@@ -9,11 +9,9 @@ export const RibbonContainer = ({ children, className = "", ...props }) => {
 };
 
 export const RightCornerRibbon = ({ children, hidden = false, withStripes = false, animate = false, hoverScale = 1.2,
+    ribbonHeight = 31, ribbonWidth = 99, stripeHeight = 10,
     className = "", classNameRibbon = "", classNameStripe = "", ...props
 }) => {
-    const ribbonHeight = 31;
-    const ribbonWidth = 99;
-    const stripeHeight = 10;
     // Take centered coordinates -> Edge is [-w/2, h/2] without stripes, [-w/2, h/2 + stripeHeight] with stripes
     // Take rotation matrix for 45 degrees -> [x', y'] = 1/√2[1,-1; 1,1] and solve for y' = 0 -> your shift for both x, y
     const shiftNoStripes = Math.round((-ribbonHeight + ribbonWidth) / (2 * Math.sqrt(2)));

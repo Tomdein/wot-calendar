@@ -5,6 +5,8 @@ import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
 import { RibbonContainer, RightCornerRibbon } from "./components/Ribbon";
 
+import defaultTheme from 'tailwindcss/defaultTheme'
+
 import MarkdownEditor from "./components/MarkdownEditor";
 import Collapsible from "./components/Collapsible";
 import CollapsibleHorizontal from "./components/CollapsibleHorizontal";
@@ -283,6 +285,8 @@ export default function App() {
                                             <RightCornerRibbon hidden={!event?.discord_url} withStripes animate className="z-15"
                                                 classNameRibbon="fill-indigo-500 group-hover:fill-blue-500"
                                                 classNameStripe="fill-indigo-700 group-hover:fill-blue-700"
+                                                ribbonHeight={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 21 : undefined}
+                                                ribbonWidth={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 80 : undefined}
                                             // onClick={() => window.open(event?.discord_url, "_blank")}
                                             // onClick={() => window.open(event?.discord_url.replace("https://discord.com", "discord://"), "_blank")}
                                             >
