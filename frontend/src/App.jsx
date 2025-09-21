@@ -134,40 +134,48 @@ export default function App() {
 
     return (
         <div className="min-h-screen bg-gray-900 text-white p-4">
-            <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
-                <a className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat cursor-pointer
+            {/* TODO: md:items-center or not */}
+            <div className="flex flex-col md:flex-row justify-between items-center">
+
+                <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
+                    <a className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat cursor-pointer
                                 hover:scale-110 transition-transform duration-300
                                 animate-[1s_ease-in_0s_1_show]`}
-                    style={{ backgroundImage: `url("/emblem_195x195.png")` }}
-                    rel="noopener noreferrer"
-                    href="#calendar" target="_self"
-                >
-                </a>
-                <div className="has-hover:scale-110 transition-transform duration-300">
-                    <a href="https://eu.wargaming.net/clans/wot/500196579/"
-                        target="_blank" rel="noopener noreferrer"
+                        style={{ backgroundImage: `url("/emblem_195x195.png")` }}
+                        rel="noopener noreferrer"
+                        href="#calendar" target="_self"
                     >
-                        <div className="text-orange-400 cursor-pointer inline animate-[1s_ease-in_500ms_1_backwards_showSlide]">
-                            [CUPKY]
-                        </div>
-                        <div className="cursor-pointer animate-[1s_ease-in_1000ms_1_backwards_showSlide]">
-                            KŘUPKA CREW
-                        </div>
                     </a>
+                    <div className="has-hover:scale-110 transition-transform duration-300">
+                        <a href="https://eu.wargaming.net/clans/wot/500196579/"
+                            target="_blank" rel="noopener noreferrer"
+                        >
+                            <div className="text-orange-400 cursor-pointer inline animate-[1s_ease-in_500ms_1_backwards_showSlide]">
+                                [CUPKY]
+                            </div>
+                            <div className="cursor-pointer animate-[1s_ease-in_1000ms_1_backwards_showSlide]">
+                                KŘUPKA CREW
+                            </div>
+                        </a>
+                    </div>
+                </h1>
+
+                <div>
+                    <div>
+                        Přihlášen jako: <span className="font-mono">{nick || <i>nikdo</i>}</span> {isAdmin && <span className="text-sm text-yellow-400">(admin)</span>}
+                        {!nick && <span className="text-sm text-red-400"> - musíš zadat nick!</span>}
+                    </div>
+                    <div className="flex flex-col md:flex-row justify-center gap-2 mb-4">
+                        <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
+                        {isAdmin && <button onClick={() => setShowDefaultMessageModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
+                        {isAdmin && <button onClick={() => setShowEventModal(true)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
+                    </div>
                 </div>
-            </h1>
-
-            <div>
-                Přihlášen jako: <span className="font-mono">{nick || <i>nikdo</i>}</span> {isAdmin && <span className="text-sm text-yellow-400">(admin)</span>}
-                {!nick && <span className="text-sm text-red-400"> - musíš zadat nick!</span>}
-            </div>
-            <div className="flex gap-2 mb-4">
-                <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
-                {isAdmin && <button onClick={() => setShowDefaultMessageModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
-                {isAdmin && <button onClick={() => setShowEventModal(true)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
             </div>
 
-            <div id="calendar" className="mt-8">
+            <hr className="mt-8 mb-1 text-gray-700"></hr>
+
+            <div id="calendar">
                 <div className="sticky z-50 top-2 bg-gray-900/90 backdrop-blur-sm z-10 py-2">
                     <div className="flex flex-row justify-between items-center">
                         <div></div>
@@ -195,7 +203,7 @@ export default function App() {
 
                                 return (
                                     <div key={di}>
-                                        <div key={di} className={`${wi === 0 ? "" : "md:hidden"} rounded p-2 min-h-[20px] flex flex-col justify-between`}>
+                                        <div className={`${wi === 0 ? "" : "md:hidden"} rounded p-2 min-h-[20px] flex flex-col justify-between`}>
                                             <div className="text-sm text-gray-400">{format(date, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
                                         </div>
                                         <a
