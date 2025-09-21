@@ -220,9 +220,10 @@ export default function App() {
                                                 e.currentTarget.dataset.hrefAltTimeout = undefined;
                                             }}
                                         >
+
                                             <RibbonContainer
                                                 className={`${isFetchingEvents ? "animate-pulse pointer-events-none" : ""}
-                                        ${event?.discord_url ? "cursor-pointer transition-scale duration-300 hover:scale-105" : ""}`}
+                                                ${event?.discord_url ? "cursor-pointer transition-scale duration-300 hover:scale-105" : ""}`}
                                                 onTransitionStart={(e) => { if (e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = 16 } else { e.currentTarget.style.zIndex = 14 } }}
                                                 onTransitionEnd={(e) => { if (!e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = "" } }}
                                             >
@@ -239,10 +240,10 @@ export default function App() {
                                                                 className="absolute inset-0 pointer-events-none z-0"
                                                                 style={{
                                                                     background: `linear-gradient(to right,
-                                            rgba(0, 0, 0, 0.9) 0px,
-                                            rgba(10, 13, 17, 0) ${edgePercent}%,
-                                            rgba(10, 13, 17, 0) calc(100% - ${edgePercent}%),
-                                            rgba(0, 0, 0, 0.9) 100%)`
+                                                                    rgba(0, 0, 0, 0.9) 0px,
+                                                                    rgba(10, 13, 17, 0) ${edgePercent}%,
+                                                                    rgba(10, 13, 17, 0) calc(100% - ${edgePercent}%),
+                                                                    rgba(0, 0, 0, 0.9) 100%)`
                                                                     /* rgba(31,41,55) ≈ Tailwind gray-800; change alpha for strength */
                                                                 }}
                                                             />) : null}
@@ -251,8 +252,8 @@ export default function App() {
                                                                 className="absolute inset-0 pointer-events-none z-0"
                                                                 style={{
                                                                     background: `linear-gradient(to bottom,
-                                            rgba(0, 0, 0, 0.9) 0px,
-                                            rgba(10, 13, 17, 0) ${edgePercent}%)`
+                                                                    rgba(0, 0, 0, 0.9) 0px,
+                                                                    rgba(10, 13, 17, 0) ${edgePercent}%)`
                                                                     /* rgba(31,41,55) ≈ Tailwind gray-800; change alpha for strength */
                                                                 }}
                                                             />) : null}
@@ -284,8 +285,11 @@ export default function App() {
 
                                                     {
                                                         event ? (
-                                                            <div target="_blank" rel="noopener noreferrer" className="absolute w-full flex flex-col bottom-0 p-2 rounded p-1 text-sm text-center
-                                                bg-gradient-to-t from-gray-900/50 from-30% via-gray-900/30 via-80% to-transparent to-100%"
+                                                            <div
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="absolute w-full flex flex-col bottom-0 p-2 rounded p-1 text-sm text-center
+                                                                    bg-gradient-to-t from-gray-900/50 from-30% via-gray-900/30 via-80% to-transparent to-100%"
                                                             >
                                                                 <div>{event.type}</div>
                                                                 <div>{event.time}</div>
