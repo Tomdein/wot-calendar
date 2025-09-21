@@ -193,7 +193,7 @@ export default function App() {
 
                 <div className="grid gap-6">
                     {weeks.map((week, wi) => (
-                        <div key={wi} className="grid grid-cols-3 md:grid-cols-7 gap-2">
+                        <div key={wi} className="grid grid-cols-3 md:grid-cols-7 gap-2 items-stretch">
                             {week.map((date, di) => {
                                 const event = findEvent(date);
 
@@ -202,12 +202,12 @@ export default function App() {
                                 const edgePercent = 30; // how far from edges the fade begins (adjust as you like)
 
                                 return (
-                                    <div key={di}>
-                                        <div className={`${wi === 0 ? "" : "md:hidden"} rounded p-2 min-h-[20px] flex flex-col justify-between`}>
+                                    <div key={di} className="h-full flex flex-col">
+                                        <div className={`${wi === 0 ? "" : "md:hidden"} rounded p-2 min-h-[20px]`}>
                                             <div className="text-sm text-gray-400">{format(date, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
                                         </div>
                                         <a
-                                            className={`${event ? "cursor-pointer" : "pointer-events-none"}`}
+                                            className={`flex-1 ${event ? "cursor-pointer" : "pointer-events-none"}`}
                                             href={`${isAndroid ? event?.discord_url : event?.discord_url?.replace("https://discord.com", "discord://")}`}
                                             data-href-alt-timeout={undefined}
                                             onClick={(e) => {
@@ -222,18 +222,18 @@ export default function App() {
                                         >
 
                                             <RibbonContainer
-                                                className={`${isFetchingEvents ? "animate-pulse pointer-events-none" : ""}
+                                                className={`h-full ${isFetchingEvents ? "animate-pulse pointer-events-none" : ""}
                                                 ${event?.discord_url ? "cursor-pointer transition-scale duration-300 hover:scale-105" : ""}`}
                                                 onTransitionStart={(e) => { if (e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = 16 } else { e.currentTarget.style.zIndex = 14 } }}
                                                 onTransitionEnd={(e) => { if (!e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = "" } }}
                                             >
-                                                <div className="relative h-full">
-                                                    <div
-                                                        className={`relative h-full overflow-hidden border border-gray-700 rounded p-2 min-h-[100px] flex flex-col justify-between
+                                                <div
+                                                    className={`relative h-full overflow-hidden border border-gray-700 rounded min-h-[100px] flex flex-col justify-between
                                                         ${grayOut} ${highlightToday} bg-cover bg-center bg-no-repeat
                                                         animate-[1s ease-in 0s 1 show]`}
-                                                        style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
+                                                    style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
 
+                                                    <div className="p-2">
                                                         {/* Gradient overlay (on top of image). pointer-events-none so it doesn't block clicks */}
                                                         {event ? (
                                                             <div
@@ -288,7 +288,7 @@ export default function App() {
                                                             <div
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
-                                                                className="absolute w-full flex flex-col bottom-0 p-2 rounded p-1 text-sm text-center
+                                                                className="w-full flex flex-col bottom-0 p-2 rounded p-1 text-sm text-center
                                                                     bg-gradient-to-t from-gray-900/50 from-30% via-gray-900/30 via-80% to-transparent to-100%"
                                                             >
                                                                 <div>{event.type}</div>
@@ -298,8 +298,8 @@ export default function App() {
 
                                                         ) : (null)
                                                     }
-
                                                 </div>
+
                                                 <RightCornerRibbon hidden={!event?.discord_url} withStripes animate className="z-15"
                                                     classNameRibbon="fill-indigo-500 group-hover:fill-blue-500"
                                                     classNameStripe="fill-indigo-700 group-hover:fill-blue-700"
