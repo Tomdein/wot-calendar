@@ -198,7 +198,7 @@ export default function App() {
                                 const event = findEvent(date);
 
                                 const grayOut = isBeforeToday(date) ? "opacity-50" : null;
-                                const highlightToday = isSameDay(date, today) ? "border-2 border-blue-500" : null;
+                                const highlightToday = isSameDay(date, today) ? "border-2 border-blue-500" : "border border-gray-700";
                                 const edgePercent = 30; // how far from edges the fade begins (adjust as you like)
 
                                 return (
@@ -232,7 +232,7 @@ export default function App() {
                                                 onTransitionEnd={(e) => { if (!e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = "" } }}
                                             >
                                                 <div
-                                                    className={`relative h-full overflow-hidden border border-gray-700 rounded min-h-[100px] flex flex-col justify-between
+                                                    className={`relative h-full overflow-hidden rounded min-h-[100px] flex flex-col justify-between
                                                         ${grayOut} ${highlightToday} bg-cover bg-center bg-no-repeat
                                                         animate-[1s ease-in 0s 1 show]`}
                                                     style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
