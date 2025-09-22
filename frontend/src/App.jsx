@@ -207,13 +207,17 @@ export default function App() {
                                             <div className="text-sm text-gray-400">{format(date, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
                                         </div>
                                         <a
-                                            className={`flex-1 ${event ? "cursor-pointer" : "pointer-events-none"}`}
+                                            className={`flex-1 ${event ? "cursor-pointer" : "cursor-default"}`}
                                             href={`${isAndroid ? event?.discord_url : event?.discord_url?.replace("https://discord.com", "discord://")}`}
                                             data-href-alt-timeout={undefined}
                                             onClick={(e) => {
                                                 e.currentTarget.dataset.hrefAltTimeout = setTimeout(() => window.open(event?.discord_url, "_blank"), 2000);
                                                 // window.open(event?.discord_url?.replace("https://discord.com", "discord://"), "_self");
-                                                // e.preventDefault();
+
+                                                // For events without discord_url, prevent the whole event being clickable
+                                                if (!event?.discord_url) {
+                                                    e.preventDefault();
+                                                }
                                             }}
                                             onBlur={(e) => {
                                                 clearTimeout(e.currentTarget.dataset.hrefAltTimeout);
