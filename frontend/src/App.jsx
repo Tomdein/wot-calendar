@@ -179,7 +179,9 @@ export default function App() {
                 <div className="sticky z-50 top-2 bg-gray-900/90 backdrop-blur-sm z-10 py-2">
                     <div className="flex flex-row justify-between items-center">
                         <div></div>
-                        <h2 className="text-lg font-bold">Kalendář</h2>
+                        <a href="#calendar" className="text-sm text-gray-400 hover:text-gray-200 transition-colors duration-300">
+                            <h2 className="text-lg font-bold">Kalendář</h2>
+                        </a>
                         <button
                             className={`p-1 rounded-full hover:scale-105 transition-scale duration-300 hover:bg-gray-700 ${isFetchingEvents ? "animate-spin" : ""}`}
                             onClick={fetchEvents}
