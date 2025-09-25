@@ -71,7 +71,7 @@ export default function App() {
 
     function fetchEvents() {
         setIsFetchingEvents(true);
-        const start = format(new Date(), "yyyy-MM-dd");
+        const start = format(startOfWeek(new Date(), { weekStartsOn: 1 }), "yyyy-MM-dd"); // Monday start
         const end = format(addDays(new Date(), 28), "yyyy-MM-dd");
         fetch(`${API_URL}/events?start=${start}&end=${end}`)
             .then(r => r.json())
@@ -198,11 +198,12 @@ export default function App() {
                                 const event = findEvent(date);
 
                                 const grayOut = isBeforeToday(date) ? "opacity-50" : null;
+                                const disableOld = isBeforeToday(date) ? "pointer-events-none" : null;
                                 const highlightToday = isSameDay(date, today) ? "border-2 border-blue-500" : "border border-gray-700";
                                 const edgePercent = 30; // how far from edges the fade begins (adjust as you like)
 
                                 return (
-                                    <div key={di} className="h-full flex flex-col">
+                                    <div key={di} className={`h-full flex flex-col ${disableOld}`} aria-disabled={isBeforeToday(date)}>
                                         <div className={`${wi === 0 ? "" : "md:hidden"} rounded p-2 min-h-[20px]`}>
                                             <div className="text-sm text-gray-400">{format(date, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
                                         </div>
