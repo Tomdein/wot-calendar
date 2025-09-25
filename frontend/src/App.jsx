@@ -183,11 +183,11 @@ export default function App() {
                             <h2 className="text-lg font-bold">Kalendář</h2>
                         </a>
                         <button
-                            className={`p-1 rounded-full hover:scale-105 transition-scale duration-300 hover:bg-gray-700 ${isFetchingEvents ? "animate-spin" : ""}`}
+                            className={`p-1 rounded-full text-gray-400 hover:text-gray-200 hover:scale-105 transition-scale duration-300 hover:bg-gray-700 ${isFetchingEvents ? "animate-spin text-gray-200" : ""}`}
                             onClick={fetchEvents}
                         >
                             <div>
-                                <ArrowPathIcon className={`relative right-0 h-6 w-6 text-white rounded-full hover:scale-110 hover:bg-gray-700 transition duration-300 ${isFetchingEvents ? "animate-spin" : ""}`} />
+                                <ArrowPathIcon className={`relative right-0 h-6 w-6 rounded-full hover:scale-110 hover:bg-gray-700 transition duration-300 ${isFetchingEvents ? "animate-spin text-gray-200" : ""}`} />
                             </div>
                         </button>
                     </div>
