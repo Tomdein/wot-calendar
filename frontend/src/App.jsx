@@ -182,7 +182,7 @@ export default function App() {
 
             <div id="calendar" className="overflow-visible m-0 p-0">
                 <div className="sticky z-50 top-0">
-                    <div className="relative w-screen -left-4 z-10 py-2 px-4 bg-gray-900/90 backdrop-blur-sm">
+                    <div className="relative w-screen md:w-full -left-4 md:left-0 z-10 py-2 px-4 md:px-0 bg-gray-900/90 backdrop-blur-sm">
                         <div className="relative">
                             <div className="flex flex-row justify-center items-center">
 
