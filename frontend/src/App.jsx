@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons/react/24/solid'
-import { FaDiscord } from "react-icons/fa";
+import { FaDiscord, FaAngleDoubleUp, FaAngleDoubleDown } from "react-icons/fa";
 import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
 import { RibbonContainer, RightCornerRibbon } from "./components/Ribbon";
+import ButtonSlideOut from "./components/ButtonSlideOut";
 
 import defaultTheme from 'tailwindcss/defaultTheme'
 
@@ -27,6 +28,9 @@ export default function App() {
     const [showEditEventModal, setShowEditEventModal] = useState(false);
     const [eventTypes, setEventTypes] = useState([]);
     const [isFetchingEvents, setIsFetchingEvents] = useState(false);
+
+    const [startDate, setStartDate] = useState(new Date());
+    const [rerenderTrigger, setRerenderTrigger] = useState(0); // to force re-render when needed
 
     const [message, setMessage] = useState("");
     function handleSubmit() {
@@ -71,8 +75,8 @@ export default function App() {
 
     function fetchEvents() {
         setIsFetchingEvents(true);
-        const start = format(startOfWeek(new Date(), { weekStartsOn: 1 }), "yyyy-MM-dd"); // Monday start
-        const end = format(addDays(new Date(), 28), "yyyy-MM-dd");
+        const start = format(startOfWeek(startDate, { weekStartsOn: 1 }), "yyyy-MM-dd"); // Monday start
+        const end = format(addDays(startDate, 28), "yyyy-MM-dd");
         fetch(`${API_URL}/events?start=${start}&end=${end}`)
             .then(r => r.json())
             .then(setEvents)
@@ -84,7 +88,8 @@ export default function App() {
 
     useEffect(() => {
         fetchEvents();
-    }, []);
+        setRerenderTrigger(rerenderTrigger + 1);
+    }, [startDate]);
 
     const handleSetNick = async (nickInput) => {
         const resp = await fetch(`${API_URL}/setnick`, {
@@ -107,7 +112,7 @@ export default function App() {
 
     // Build weeks (4 weeks shown)
     const today = new Date();
-    const start = startOfWeek(today, { weekStartsOn: 1 }); // Monday start
+    const start = startOfWeek(startDate, { weekStartsOn: 1 }); // Monday start
     const weeks = Array.from({ length: 4 }, (_, w) =>
         Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d))
     );
@@ -182,14 +187,23 @@ export default function App() {
                         <a href="#calendar" className="text-sm text-gray-400 hover:text-gray-200 transition-colors duration-300">
                             <h2 className="text-lg font-bold">Kalendář</h2>
                         </a>
-                        <button
-                            className={`p-1 rounded-full text-gray-400 hover:text-gray-200 hover:scale-105 transition-scale duration-300 hover:bg-gray-700 ${isFetchingEvents ? "animate-spin text-gray-200" : ""}`}
-                            onClick={fetchEvents}
-                        >
-                            <div>
-                                <ArrowPathIcon className={`relative right-0 h-6 w-6 rounded-full hover:scale-110 hover:bg-gray-700 transition duration-300 ${isFetchingEvents ? "animate-spin text-gray-200" : ""}`} />
-                            </div>
-                        </button>
+                        <div className="flex gap-2 text-gray-400">
+                            <ButtonSlideOut direction={"up"} onClick={() => { setStartDate(addDays(startDate, -7)); }}>
+                                <FaAngleDoubleUp className={`relative right-0 h-6 w-6 rounded-full`} />
+                            </ButtonSlideOut>
+                            <ButtonSlideOut direction={"down"} onClick={() => { setStartDate(addDays(startDate, 7)); }}>
+                                <FaAngleDoubleDown className={`relative right-0 h-6 w-6 rounded-full`} />
+                            </ButtonSlideOut>
+
+                            <button
+                                className="p-1 hover:text-gray-200 rounded-full duration-300 hover:bg-gray-700"
+                                onClick={() => { fetchEvents(); setRerenderTrigger(rerenderTrigger + 1); }}
+                            >
+                                <div>
+                                    <ArrowPathIcon className={`relative right-0 h-6 w-6 rounded-full hover:scale-110 hover:bg-gray-700 transition duration-300 ${isFetchingEvents ? "animate-spin text-gray-200" : ""}`} />
+                                </div>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
