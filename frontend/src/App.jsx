@@ -221,13 +221,13 @@ export default function App() {
                                 const event = findEvent(date);
 
                                 const grayOut = isBeforeToday(date) ? "opacity-50" : null;
-                                const disableOld = isBeforeToday(date) && !ctrlHeld ? "pointer-events-none" : null;
+                                const disableOld = isBeforeToday(date) ? "pointer-events-none" : null;
                                 const highlightToday = isSameDay(date, today) ? "border-2 border-green-700 hover:border-green-500" : null;
-                                const highlightWeek = isSameDay(startOfWeek(date, { weekStartsOn: 1 }), startOfWeek(today, { weekStartsOn: 1 })) ? "border-2 border-blue-800 hover:border-blue-600" : "border border-gray-700";
+                                const highlightWeek = isSameDay(startOfWeek(date, { weekStartsOn: 1 }), startOfWeek(today, { weekStartsOn: 1 })) ? "border-2 border-blue-800 hover:border-blue-600" : "border border-gray-700 hover:border-gray-500";
                                 const edgePercent = 30; // how far from edges the fade begins (adjust as you like)
 
                                 return (
-                                    <div key={di} className={`h-full flex flex-col ${disableOld}`} aria-disabled={isBeforeToday(date)}>
+                                    <div key={di} className={`h-full flex flex-col ${((!ctrlHeld || !event?.discord_url)) && disableOld}`} aria-disabled={isBeforeToday(date)}>
                                         <div className={`${wi === 0 ? "" : "md:hidden"} rounded p-2 min-h-[20px]`}>
                                             <div className="text-sm text-gray-400">{format(date, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
                                         </div>
