@@ -182,27 +182,29 @@ export default function App() {
 
             <div id="calendar">
                 <div className="sticky z-50 top-2 bg-gray-900/90 backdrop-blur-sm z-10 py-2">
-                    <div className="flex flex-row justify-between items-center">
-                        <div></div>
-                        <a href="#calendar" className="text-sm text-gray-400 hover:text-gray-200 transition-colors duration-300">
-                            <h2 className="text-lg font-bold">Kalendář</h2>
-                        </a>
-                        <div className="flex gap-2 text-gray-400">
-                            <ButtonSlideOut direction={"up"} onClick={() => { setStartDate(addDays(startDate, -7)); }}>
-                                <FaAngleDoubleUp className={`relative right-0 h-6 w-6 rounded-full`} />
-                            </ButtonSlideOut>
-                            <ButtonSlideOut direction={"down"} onClick={() => { setStartDate(addDays(startDate, 7)); }}>
-                                <FaAngleDoubleDown className={`relative right-0 h-6 w-6 rounded-full`} />
-                            </ButtonSlideOut>
+                    <div className="relative">
+                        <div className="flex flex-row justify-center items-center">
 
-                            <button
-                                className="p-1 hover:text-gray-200 rounded-full duration-300 hover:bg-gray-700"
-                                onClick={() => { fetchEvents(); setRerenderTrigger(rerenderTrigger + 1); }}
-                            >
-                                <div>
-                                    <ArrowPathIcon className={`relative right-0 h-6 w-6 rounded-full hover:scale-110 hover:bg-gray-700 transition duration-300 ${isFetchingEvents ? "animate-spin text-gray-200" : ""}`} />
-                                </div>
-                            </button>
+                            <a href="#calendar" className="text-sm text-gray-400 hover:text-gray-200 transition-colors duration-300">
+                                <h2 className="text-lg font-bold">Kalendář</h2>
+                            </a>
+                            <div className="absolute right-0 flex gap-2 text-gray-400">
+                                <ButtonSlideOut direction={"up"} onClick={() => { setStartDate(addDays(startDate, -7)); }}>
+                                    <FaAngleDoubleUp className={`relative right-0 h-6 w-6 rounded-full`} />
+                                </ButtonSlideOut>
+                                <ButtonSlideOut direction={"down"} onClick={() => { setStartDate(addDays(startDate, 7)); }}>
+                                    <FaAngleDoubleDown className={`relative right-0 h-6 w-6 rounded-full`} />
+                                </ButtonSlideOut>
+
+                                <button
+                                    className="p-1 hover:text-gray-200 rounded-full duration-300 hover:bg-gray-700"
+                                    onClick={() => { fetchEvents(); setRerenderTrigger(rerenderTrigger + 1); }}
+                                >
+                                    <div>
+                                        <ArrowPathIcon className={`relative right-0 h-6 w-6 rounded-full hover:scale-110 hover:bg-gray-700 transition duration-300 ${isFetchingEvents ? "animate-spin text-gray-200" : ""}`} />
+                                    </div>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
