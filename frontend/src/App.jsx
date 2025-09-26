@@ -245,14 +245,14 @@ export default function App() {
                                         >
 
                                             <RibbonContainer
-                                                className={`h-full ${isFetchingEvents ? "animate-pulse pointer-events-none" : ""}
+                                                className={`h-full ${grayOut} ${isFetchingEvents ? "animate-pulse pointer-events-none" : ""}
                                                 ${event?.discord_url ? "cursor-pointer transition-scale duration-300 hover:scale-105" : ""}`}
                                                 onTransitionStart={(e) => { if (e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = 16 } else { e.currentTarget.style.zIndex = 14 } }}
                                                 onTransitionEnd={(e) => { if (!e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = "" } }}
                                             >
                                                 <div
                                                     className={`relative h-full overflow-hidden rounded min-h-[100px] flex flex-col justify-between
-                                                        ${grayOut} ${highlightToday} bg-cover bg-center bg-no-repeat
+                                                        ${highlightToday} bg-cover bg-center bg-no-repeat
                                                         animate-[1s ease-in 0s 1 show]`}
                                                     style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
 
