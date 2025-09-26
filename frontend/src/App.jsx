@@ -257,7 +257,7 @@ export default function App() {
                                                 onTransitionEnd={(e) => { if (!e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = "" } }}
                                             >
                                                 <div
-                                                    className={`relative h-full overflow-hidden rounded min-h-[100px] flex flex-col justify-between
+                                                    className={`relative h-full overflow-hidden rounded min-h-[120px] flex flex-col justify-between
                                                         ${highlightToday ? highlightToday : highlightWeek} bg-cover bg-center bg-no-repeat
                                                         animate-[1s ease-in 0s 1 show]`}
                                                     style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
