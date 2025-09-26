@@ -47,15 +47,24 @@ export default function App() {
 
     // ==================== Ctrl key handling ====================
     const [ctrlHeld, setCtrlHeld] = useState(false);
-    function downHandler({ ctrlKey }) {
+    const [ctrlShiftHeld, setCtrlShiftHeld] = useState(false);
+    function downHandler({ ctrlKey, shiftKey }) {
         if (ctrlKey === true) {
             setCtrlHeld(true);
+
+            if (shiftKey === true) {
+                setCtrlShiftHeld(true);
+            }
         }
     }
 
-    function upHandler({ ctrlKey }) {
+    function upHandler({ ctrlKey, shiftKey }) {
         if (ctrlKey === false) {
             setCtrlHeld(false);
+
+            if (shiftKey === false) {
+                setCtrlShiftHeld(false);
+            }
         }
     }
 
@@ -292,7 +301,7 @@ export default function App() {
                                                         <div className="relative z-10">
                                                             <div className="flex justify-between items-start">
                                                                 <div className="text-sm text-gray-200">{format(date, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
-                                                                {!grayOut && isAdmin ? (
+                                                                {(!grayOut || ctrlShiftHeld) && isAdmin ? (
                                                                     event ? (
                                                                         ctrlHeld ? (
                                                                             <TrashIcon className="h-4 w-4 text-red-600 hover:text-red-800 cursor-pointer" onClick={async () => {
