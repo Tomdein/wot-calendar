@@ -221,8 +221,9 @@ export default function App() {
                                 const event = findEvent(date);
 
                                 const grayOut = isBeforeToday(date) ? "opacity-50" : null;
-                                const disableOld = isBeforeToday(date) ? "pointer-events-none" : null;
-                                const highlightToday = isSameDay(date, today) ? "border-2 border-blue-500" : "border border-gray-700";
+                                const disableOld = isBeforeToday(date) && !ctrlHeld ? "pointer-events-none" : null;
+                                const highlightToday = isSameDay(date, today) ? "border-2 border-green-700 hover:border-green-500" : null;
+                                const highlightWeek = isSameDay(startOfWeek(date, { weekStartsOn: 1 }), startOfWeek(today, { weekStartsOn: 1 })) ? "border-2 border-blue-800 hover:border-blue-600" : "border border-gray-700";
                                 const edgePercent = 30; // how far from edges the fade begins (adjust as you like)
 
                                 return (
@@ -257,7 +258,7 @@ export default function App() {
                                             >
                                                 <div
                                                     className={`relative h-full overflow-hidden rounded min-h-[100px] flex flex-col justify-between
-                                                        ${highlightToday} bg-cover bg-center bg-no-repeat
+                                                        ${highlightToday ? highlightToday : highlightWeek} bg-cover bg-center bg-no-repeat
                                                         animate-[1s ease-in 0s 1 show]`}
                                                     style={event && event.image_url ? { backgroundImage: `url(${event.image_url})` } : {}}>
 
