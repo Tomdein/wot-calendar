@@ -4,7 +4,7 @@ import App from './App.jsx'
 import './index.css'
 
 // Apply Tailwind classes directly to the body element
-document.body.className = 'bg-gray-900 text-white min-h-screen'
+document.body.className = 'bg-gray-900 text-white min-h-screen overflow-x-hidden'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
