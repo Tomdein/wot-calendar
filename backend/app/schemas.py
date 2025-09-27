@@ -13,7 +13,7 @@ class EventBase(BaseModel):
     time: str # HH:MM
     type: str
     commander: str
-    message: str | None
+    message: str | None = Field(default=None)
 
 class EventCreate(EventBase):
     nick: str
@@ -32,8 +32,3 @@ class EventOut(EventBase):
     image_url: str | None
 
     model_config = ConfigDict(from_attributes=True)
-    
-class DiscordPayload(BaseModel):
-    content: str
-    # username: str | None
-    # avatar_url: str | None

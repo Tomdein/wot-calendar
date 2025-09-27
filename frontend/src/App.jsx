@@ -4,19 +4,17 @@ import { FaDiscord, FaAngleDoubleUp, FaAngleDoubleDown } from "react-icons/fa";
 import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
 import { RibbonContainer, RightCornerRibbon } from "./components/Ribbon";
-import ButtonSlideOut from "./components/ButtonSlideOut";
 
 import defaultTheme from 'tailwindcss/defaultTheme'
 
-import MarkdownEditor from "./components/MarkdownEditor";
-import Collapsible from "./components/Collapsible";
-import CollapsibleHorizontal from "./components/CollapsibleHorizontal";
 import EventModal from "./components/EventModal";
 import NickModal from "./components/NickModal";
 import DefaultMessageModal from "./components/DefaultMessageModal";
+import ButtonSlideOut from "./components/ButtonSlideOut";
 
-// Use relative API path (proxied by nginx to backend)
-const API_URL = "/api";
+import { handleDeleteEvent, sendToDiscord } from "./utils/handlersDiscord";
+
+import { API_URL } from "./utils/const";
 
 export default function App() {
     const [nick, setNick] = useState(localStorage.getItem("nick") || "");

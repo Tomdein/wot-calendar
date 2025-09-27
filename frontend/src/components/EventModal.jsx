@@ -7,7 +7,16 @@ import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
 import { is } from "date-fns/locale";
 
-export default function EventModal({ show, onClose, isEditEvent, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn, className = "", ...props }) {
+import { API_URL } from "../utils/const";
+
+import {
+    handleCreateEvent as handleCreateEventFunc,
+    handleUpdateEvent as handleUpdateEventFunc,
+    handleDeleteEvent as handleDeleteEventFunc,
+    sendToDiscord as sendToDiscordFunc
+} from "../utils/handlersDiscord";
+
+export default function EventModal({ show, onClose, isEditEvent, event, setEvent, nick, events, setEvents, eventTypes, fetchEventsFn, className = "", ...props }) {
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
 
     // For equal height columns in event modal
@@ -24,109 +33,32 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     }, [event, show, leftRef]);
     // re-measure when modal opens or left content changes
 
-    const handleCreateEvent = async () => {
-        var payload = { date: event.date, time: event.time, type: event.type, commander: event.commander, nick, timestamp: Math.floor(Date.now() / 1000) };
-        if (event.message) {
-            payload.message = event.message;
-        }
-        const resp = await fetch(`${API_URL}/events`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-        });
-
-        if (!resp.ok) {
-            const err = await resp.json();
-            alert(err.detail || "Error creating event");
-            return;
-        }
-
-        var newEvent = await resp.json();
-
-        if (createFormSendToDiscord) {
-            newEvent = await sendToDiscord(newEvent);
-        }
-
-        setEvents([...events, newEvent]);
+    const handleCreateEvent = () => {
+        handleCreateEventFunc(event, events, setEvents, createFormSendToDiscord, nick);
         onClose();
-    };
+    }
 
     // Update event (PUT or PATCH request to your API)
     const handleUpdateEvent = async () => {
-        if (!event) return;
-
-        const resp = await fetch(`${API_URL}/events/${event.id}`, {
-            method: "PUT", // or PATCH depending on your API
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                date: event.date,
-                time: event.time,
-                type: event.type,
-                commander: event.commander,
-                nick: nick,
-            }),
-        });
+        const resp = await handleUpdateEventFunc(event, events, setEvents, nick);
 
         if (resp.ok) {
-            // Optionally refresh events list
-
-            const updatedEvent = await resp.json();
-            var eventIdx = events.findIndex(e => e.id === updatedEvent.id);
-            events[eventIdx] = updatedEvent;
-            setEvents([...events]);
-
             onClose();
         }
     };
 
     // Delete event with confirmation
     const handleDeleteEvent = async () => {
-        if (!event) return;
-
-        const confirmed = window.confirm("Opravdu chcete tuto událost smazat?");
-        if (!confirmed) return;
-
-        const resp = await fetch(`${API_URL}/events/${event.id}?nick=${encodeURIComponent(nick)}`, {
-            method: "DELETE",
-            headers: { "Content-Type": "application/json" },
-        });
+        const resp = await handleDeleteEventFunc(event, events, setEvents, nick, fetchEventsFn);
 
         if (resp.ok) {
-            // Optionally refresh events list
-            fetchEventsFn();
             onClose();
         }
     };
 
-    async function sendToDiscord(event) {
-
-        const { unified } = await import('unified');
-        const remarkParse = (await import('remark-parse')).default;
-        const remarkStringify = (await import('remark-stringify')).default;
-        const remarkTemplates = (await import('../utils/remarkTemplates')).remarkTemplates;
-
-        const processor = unified()
-            .use(remarkParse)
-            .use(remarkTemplates, varsMarkdown)
-            .use(remarkStringify);
-
-        const processedMarkdown = await processor.process(event.message);
-        const processedMarkdownString = processedMarkdown.toString();
-
-        const payload = { content: processedMarkdownString };
-        const respDiscord = await fetch(`${API_URL}/events/${event.id}/post_to_discord`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-        });
-        if (!respDiscord.ok) {
-            const err = await respDiscord.json();
-            alert(err.detail || "Error posting to Discord");
-            return
-        }
-
-        return await respDiscord.json();
-    }
+    const sendToDiscord = async () => {
+        return await sendToDiscordFunc(event);
+    };
 
     async function sendToDiscordAndUpdate(event) {
         const newEvent = await sendToDiscord(event);
