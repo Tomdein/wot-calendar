@@ -229,13 +229,13 @@ export default function App() {
                                 const event = findEvent(date);
 
                                 const grayOut = isBeforeToday(date) ? "opacity-50" : null;
-                                const disableOldAndEmpty = isBeforeToday(date) && (!ctrlHeld || !event?.discord_url) ? "pointer-events-none" : !event ? "pointer-events-none" : null; // TODO: remove pointer-events on empty events too
+                                const disableOldAndEmpty = isBeforeToday(date) && (!ctrlHeld || !isAdmin) ? "pointer-events-none" : !event ? "" : null; // TODO: remove pointer-events on empty events too
 
                                 const hoverBorderEvent =
                                 {
-                                    blue: event ? "hover:border-blue-600" : "hover:has-not-hover:border-blue-600",
-                                    green: event ? "hover:border-green-500" : "hover:has-not-hover:border-green-500",
-                                    gray: event ? "hover:border-gray-500" : "hover:has-not-hover:border-gray-500",
+                                    blue: event ? "hover:border-blue-600" : "group-hover:border-blue-600",
+                                    green: event ? "hover:border-green-500" : "group-hover:border-green-500",
+                                    gray: event ? "hover:border-gray-500" : "group-hover:border-gray-500",
                                 }
                                 const highlightToday = isSameDay(date, today) ? `border-2 border-green-700 ${hoverBorderEvent["green"]}` : null;
                                 const highlightWeek = isSameDay(startOfWeek(date, { weekStartsOn: 1 }), startOfWeek(today, { weekStartsOn: 1 })) ? `border-2 border-blue-800 ${hoverBorderEvent["blue"]}` : `border border-gray-700 ${hoverBorderEvent["gray"]}`;
