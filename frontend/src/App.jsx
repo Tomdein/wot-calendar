@@ -99,20 +99,6 @@ export default function App() {
         setRerenderTrigger(rerenderTrigger + 1);
     }, [startDate]);
 
-    const handleSetNick = async (nickInput) => {
-        const resp = await fetch(`${API_URL}/setnick`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nick: nickInput }),
-        });
-        const data = await resp.json();
-        setNick(data.nick);
-        setIsAdmin(data.isAdmin);
-        localStorage.setItem("nick", data.nick);
-        localStorage.setItem("isAdmin", data.isAdmin);
-        setShowNickModal(false);
-    };
-
     const openEditModal = (event) => {
         setEditEvent(event);
         setShowEditEventModal(true);
