@@ -11,6 +11,7 @@ import EventModal from "./components/EventModal";
 import NickModal from "./components/NickModal";
 import DefaultMessageModal from "./components/DefaultMessageModal";
 import ButtonSlideOut from "./components/ButtonSlideOut";
+import ContextMenu from "./components/ContextMenu";
 
 import { handleDeleteEvent, sendToDiscord } from "./utils/handlersDiscord";
 
@@ -228,21 +229,40 @@ export default function App() {
                                 const event = findEvent(date);
 
                                 const grayOut = isBeforeToday(date) ? "opacity-50" : null;
-                                const disableOldAndEmpty = isBeforeToday(date) && (!ctrlHeld || !event?.discord_url) ? "pointer-events-none" : !event ? "pointer-events-none" : null;
-                                const highlightToday = isSameDay(date, today) ? "border-2 border-green-700 hover:border-green-500" : null;
-                                const highlightWeek = isSameDay(startOfWeek(date, { weekStartsOn: 1 }), startOfWeek(today, { weekStartsOn: 1 })) ? "border-2 border-blue-800 hover:border-blue-600" : "border border-gray-700 hover:border-gray-500";
+                                const disableOldAndEmpty = isBeforeToday(date) && (!ctrlHeld || !event?.discord_url) ? "pointer-events-none" : !event ? "pointer-events-none" : null; // TODO: remove pointer-events on empty events too
+
+                                const hoverBorderEvent =
+                                {
+                                    blue: event ? "hover:border-blue-600" : "hover:has-not-hover:border-blue-600",
+                                    green: event ? "hover:border-green-500" : "hover:has-not-hover:border-green-500",
+                                    gray: event ? "hover:border-gray-500" : "hover:has-not-hover:border-gray-500",
+                                }
+                                const highlightToday = isSameDay(date, today) ? `border-2 border-green-700 ${hoverBorderEvent["green"]}` : null;
+                                const highlightWeek = isSameDay(startOfWeek(date, { weekStartsOn: 1 }), startOfWeek(today, { weekStartsOn: 1 })) ? `border-2 border-blue-800 ${hoverBorderEvent["blue"]}` : `border border-gray-700 ${hoverBorderEvent["gray"]}`;
                                 const edgePercent = 30; // how far from edges the fade begins (adjust as you like)
 
                                 return (
-                                    <div key={di}
-                                        className={`h-full flex flex-col ${disableOldAndEmpty}`}
+                                    <ContextMenu
+                                        key={di}
+                                        enabled={true}
+                                        content={(
+                                            <div className="mt-2 flex flex-col gap-1 items-stretch">
+                                                {!event?.discord_url && (
+                                                    <div onClick={() => sendToDiscord(event, { ...event, nick: nick })} className="px-2 rounded-full bg-blue-600 hover:bg-blue-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Send</div>
+                                                )}
+                                                <div onClick={() => openEditModal(event)} className="px-2 rounded-full bg-green-600 hover:bg-green-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Edit</div>
+                                                <div onClick={() => handleDeleteEvent(event, events, setEvents, nick, fetchEvents, false)} className="px-2 rounded-full bg-red-800 hover:bg-red-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Delete</div>
+                                            </div>
+                                        )}
+                                        className={`${disableOldAndEmpty}`}
                                         aria-disabled={isBeforeToday(date)}
+
                                     >
                                         <div className={`${wi === 0 ? "" : "md:hidden"} rounded p-2 min-h-[20px]`}>
                                             <div className="text-sm text-gray-400">{format(date, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
                                         </div>
                                         <a
-                                            className={`flex-1 ${event ? "cursor-pointer" : "cursor-default"}`}
+                                            className={`flex-1 ${grayOut} ${event ? "cursor-pointer" : "cursor-default"}`}
                                             href={`${isAndroid ? event?.discord_url : event?.discord_url?.replace("https://discord.com", "discord://")}`}
                                             data-href-alt-timeout={undefined}
                                             onClick={(e) => {
@@ -261,7 +281,7 @@ export default function App() {
                                         >
 
                                             <RibbonContainer
-                                                className={`h-full ${grayOut} ${isFetchingEvents ? "animate-pulse pointer-events-none" : ""}
+                                                className={`h-full ${isFetchingEvents ? "animate-pulse pointer-events-none" : ""}
                                                 ${event?.discord_url ? "cursor-pointer transition-scale duration-300 hover:scale-105" : ""}`}
                                                 onTransitionStart={(e) => { if (e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = 16 } else { e.currentTarget.style.zIndex = 14 } }}
                                                 onTransitionEnd={(e) => { if (!e.currentTarget.matches(":hover")) { e.currentTarget.style.zIndex = "" } }}
@@ -305,15 +325,21 @@ export default function App() {
                                                                 {(!grayOut || ctrlShiftHeld) && isAdmin ? (
                                                                     event ? (
                                                                         ctrlHeld ? (
-                                                                            <TrashIcon className="h-4 w-4 text-red-600 hover:text-red-800 cursor-pointer" onClick={async () => {
+                                                                            <TrashIcon className="h-4 w-4 text-red-600 hover:text-red-800 cursor-pointer" onClick={async (e) => {
+                                                                                e.stopPropagation();
+                                                                                e.preventDefault();
                                                                                 await fetch(`${API_URL}/events/${event.id}?nick=${encodeURIComponent(nick)}`, { method: "DELETE", headers: { "Content-Type": "application/json" } });
                                                                                 fetchEvents();
                                                                             }} />
                                                                         ) : (
-                                                                            <PencilSquareIcon className="h-4 w-4 text-blue-600 hover:text-blue-800 cursor-pointer" onClick={() => openEditModal(event)} />
+                                                                            <PencilSquareIcon className="h-4 w-4 text-blue-600 hover:text-blue-800 cursor-pointer" onClick={(e) => {
+                                                                                openEditModal(event);
+                                                                                e.stopPropagation();
+                                                                                e.preventDefault();
+                                                                            }} />
                                                                         )
                                                                     ) : (
-                                                                        <PlusIcon className="h-4 w-4 text-green-600 hover:text-green-800 cursor-pointer" onClick={() => { setEditEvent({ ...editEvent, date: format(date, "yyyy-MM-dd") }); setShowEventModal(true) }} />
+                                                                        <PlusIcon className="h-4 w-4 text-green-600 hover:text-green-800 cursor-pointer pointer-events-auto" onClick={(e) => { setEditEvent({ ...editEvent, date: format(date, "yyyy-MM-dd") }); e.stopPropagation(); e.preventDefault(); setShowEventModal(true); }} />
                                                                     )) : null
                                                                 }
                                                             </div>
@@ -353,7 +379,7 @@ export default function App() {
                                                 </RightCornerRibbon>
                                             </RibbonContainer>
                                         </a>
-                                    </div>
+                                    </ContextMenu>
                                 );
                             })}
                         </div>
