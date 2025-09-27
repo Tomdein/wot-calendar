@@ -15,7 +15,7 @@ export default function ContextMenu({ children, content, enabled, ...props }) {
         <div
             {...props}
             className={twMerge(`relative inline-block ${props.className || ''} ${!enabled ? 'pointer-events-none' : ''}`)}
-            data-touchHeld-timeout={undefined}
+            data-touch-held-timeout={undefined}
             onContextMenu={(e) => {
                 if (enabled) {
                     e.preventDefault();
