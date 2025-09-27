@@ -21,7 +21,7 @@ export default function NickModal({ show, onClose, nick, setNick, setIsAdmin, AP
         setNick(data.nick);
         setIsAdmin(data.isAdmin);
         localStorage.setItem("nick", data.nick);
-        localStorage.setItem("isAdmin", data.isAdmin);
+        localStorage.setItem("isAdmin", JSON.stringify(data.isAdmin));
         onClose();
     };
 

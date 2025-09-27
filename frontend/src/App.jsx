@@ -19,7 +19,7 @@ import { API_URL } from "./utils/const";
 
 export default function App() {
     const [nick, setNick] = useState(localStorage.getItem("nick") || "");
-    const [isAdmin, setIsAdmin] = useState(localStorage.getItem("isAdmin") || false);
+    const [isAdmin, setIsAdmin] = useState(JSON.parse(localStorage.getItem("isAdmin")) || false);
     const [events, setEvents] = useState([]);
     const [showNickModal, setShowNickModal] = useState(false);
     const [showDefaultMessageModal, setShowDefaultMessageModal] = useState(false);
@@ -175,13 +175,13 @@ export default function App() {
 
                 <div>
                     <div>
-                        Přihlášen jako: <span className="font-mono">{nick || <i>nikdo</i>}</span> {isAdmin && <span className="text-sm text-yellow-400">(admin)</span>}
+                        Přihlášen jako: <span className="font-mono">{nick || <i>nikdo</i>}</span> {!!isAdmin && <span className="text-sm text-yellow-400">(admin)</span>}
                         {!nick && <span className="text-sm text-red-400"> - musíš zadat nick!</span>}
                     </div>
                     <div className="flex flex-col md:flex-row justify-center gap-2 mb-4">
                         <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
-                        {isAdmin && <button onClick={() => setShowDefaultMessageModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
-                        {isAdmin && <button onClick={() => setShowEventModal(true)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
+                        {!!isAdmin && <button onClick={() => setShowDefaultMessageModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
+                        {!!isAdmin && <button onClick={() => setShowEventModal(true)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
                     </div>
                 </div>
             </div>
