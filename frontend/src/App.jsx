@@ -238,6 +238,7 @@ export default function App() {
                                                 )}
                                                 <div onClick={() => openEditModal(event)} className="px-2 rounded-full bg-green-600 hover:bg-green-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Edit</div>
                                                 <div onClick={() => handleDeleteEvent(event, events, setEvents, nick, fetchEvents, false)} className="px-2 rounded-full bg-red-800 hover:bg-red-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Delete</div>
+                                                {disableOldAndEmpty && !ctrlHeld && (<div className="absolute bottom-full w-35 -translate-x-1/4 -translate-y-full rounded-md text-center opacity-80 bg-gray-600 hover:bg-gray-700 italic text-gray-300 shadow-lg border border-gray-700"> Press ctrl and click to close </div>)}
                                             </div>
                                         )}
                                         className={`${disableOldAndEmpty}`}
