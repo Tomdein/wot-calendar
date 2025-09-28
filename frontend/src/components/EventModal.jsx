@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, use } from "react";
 import { twMerge } from 'tailwind-merge';
 import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button, RadioGroup, Radio } from "@headlessui/react";
-import { CheckCircleIcon } from '@heroicons/react/24/solid'
+import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
@@ -23,6 +23,10 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     // const leftRef = useRef(null);
     const [leftHeight, setLeftHeight] = useState("auto");
     const [leftRef, setLeftRef] = useState(null);
+    const scrollRef = useRef(null);
+
+    const [canScrollUp, setCanScrollUp] = useState(false)
+    const [canScrollDown, setCanScrollDown] = useState(false)
 
     const varsMarkdown = { ...event, nick: nick };
 
@@ -32,6 +36,10 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         }
     }, [event, show, leftRef]);
     // re-measure when modal opens or left content changes
+
+    useEffect(() => {
+        updateScrollState();
+    }, [show]);
 
     const handleCreateEvent = () => {
         handleCreateEventFunc(event, events, setEvents, createFormSendToDiscord, nick);
@@ -73,16 +81,30 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         console.log("Sending Markdown:", { markdown, vars, processedMarkdown });
     }
 
+    const updateScrollState = () => {
+        if (!scrollRef.current) return;
+
+        const el = scrollRef.current;
+        setCanScrollUp(el.scrollTop > 0)
+        setCanScrollDown(el.scrollTop + el.clientHeight < el.scrollHeight)
+    };
+
     const isFilledAll = event.date && event.time && event.type && event.commander;
 
     return (
         <Dialog
             open={show}
             onClose={onClose}
+            onFocus={updateScrollState}
             className={twMerge(`fixed inset-0 z-10 flex items-center justify-center bg-black/70 ${className}`)}
             {...props}
         >
-            <DialogPanel className=" max-h-[80vh] overflow-y-auto flex items-start">
+            <DialogPanel
+                className=" max-h-[80vh] overflow-y-auto flex items-start"
+                ref={scrollRef}
+                onScroll={updateScrollState}
+                onResize={updateScrollState}
+            >
                 {/* LEFT panel - natural height */}
                 <div ref={(node) => setLeftRef(node)} className="bg-gray-800/70 p-4 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 ">
                     <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
@@ -243,6 +265,20 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         </CollapsibleHorizontal>
                     </div>
                 </div>
+
+                {/* Up arrow */}
+                {canScrollUp && (
+                    <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10">
+                        <ChevronUpIcon className="w-6 h-6 text-gray-500 animate-bounce" />
+                    </div>
+                )}
+
+                {/* Down arrow */}
+                {canScrollDown && (
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10">
+                        <ChevronDownIcon className="w-6 h-6 text-gray-500 animate-bounce" />
+                    </div>
+                )}
             </DialogPanel>
         </Dialog >
     );
