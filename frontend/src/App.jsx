@@ -41,7 +41,7 @@ export default function App() {
     const [editEvent, setEditEvent] = useState({
         id: "", date: "", time: "19:50", type: "",
         commander: nick, created_by: "", last_modified_by: "",
-        discord_url: "", message: localStorage.getItem("defaultMessage")
+        discord_url: "", message: localStorage.getItem("defaultMessage") || ""
     });
 
     // ==================== Ctrl key handling ====================
@@ -252,11 +252,14 @@ export default function App() {
                                             href={`${isAndroid ? event?.discord_url : event?.discord_url?.replace("https://discord.com", "discord://")}`}
                                             data-href-alt-timeout={undefined}
                                             onClick={(e) => {
-                                                e.currentTarget.dataset.hrefAltTimeout = setTimeout(() => window.open(event?.discord_url, "_blank"), 2000);
-                                                // window.open(event?.discord_url?.replace("https://discord.com", "discord://"), "_self");
+                                                if (event?.discord_url) {
+                                                    window.open(isAndroid ? event?.discord_url : event?.discord_url?.replace("https://discord.com", "discord://"), "_blank");
+                                                    e.currentTarget.dataset.hrefAltTimeout = setTimeout(() => window.open(event?.discord_url, "_blank"), 2000);
+                                                }
 
                                                 // For events without discord_url, prevent the whole event being clickable
                                                 if (!event?.discord_url) {
+                                                    // window.open(event?.discord_url?.replace("https://discord.com", "discord://"), "_self");
                                                     e.preventDefault();
                                                 }
                                             }}
