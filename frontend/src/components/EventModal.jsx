@@ -201,7 +201,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             <div className="text-xs text-gray-300 italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
                         </div>
 
-                        <div className="flex justify-between gap-2 mb-2">
+                        <div className="flex flex-col justify-between gap-2 mb-2">
                             <Button
                                 onClick={handleUpdateEvent}
                                 className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full flex-1"

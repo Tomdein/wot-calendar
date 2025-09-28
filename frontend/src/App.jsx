@@ -133,7 +133,7 @@ export default function App() {
 
     return (
         <div className="min-h-screen bg-gray-900 text-white p-4">
-            {/* TODO: md:items-center or not */}
+            {/* TODO: md:items-center instead of flex-col or not */}
             <div className="flex flex-col md:flex-row justify-between items-center">
 
                 <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
