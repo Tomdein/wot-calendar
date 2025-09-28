@@ -80,8 +80,9 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
             open={show}
             onClose={onClose}
             className={twMerge(`fixed inset-0 z-10 flex items-center justify-center bg-black/70 ${className}`)}
+            {...props}
         >
-            <DialogPanel className="flex items-start">
+            <DialogPanel className=" max-h-[80vh] overflow-y-auto flex items-start">
                 {/* LEFT panel - natural height */}
                 <div ref={(node) => setLeftRef(node)} className="bg-gray-800/70 p-4 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 ">
                     <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>

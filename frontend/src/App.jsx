@@ -406,9 +406,63 @@ export default function App() {
                 events={events}
                 setEvents={setEvents}
                 eventTypes={eventTypes}
-                API_URL={API_URL}
                 fetchEventsFn={fetchEvents}
                 className="z-100"
+                onTouchMove={(e) => {
+                    if (e.changedTouches.length === 1) {
+                        const touch = Array.from(e.changedTouches).find(t => t.identifier.toString() === e.currentTarget.dataset.touchID);
+                        if (touch) {
+                            const deltaX = touch.clientX - e.currentTarget.dataset.touchStartX;
+                            const deltaY = touch.clientY - e.currentTarget.dataset.touchStartY;
+                            // If outside +-20° = ~0.35rad (arctan(x)=x for "small" x :D) of horizontal, then scroll up/down instead of swiping
+                            if (Math.abs(deltaY) / Math.abs(deltaX) > 0.35) {
+                                e.currentTarget.firstChild.style = "";
+
+                                return;
+                            }
+                            else {
+
+                                if (Math.abs(deltaX) > 150) { // threshold
+                                    e.currentTarget.firstChild.style = "transition: transform 0.1s ease-in; transform: translateX(" + (deltaX > 0 ? "110%" : "-110%") + ");";
+                                }
+                                else {
+                                    if (Math.abs(e.currentTarget.dataset.touchDeltaXPrev) > 100) {
+                                        e.currentTarget.firstChild.style = "transition: transform 0.1s ease-out; transform: translateX(" + deltaX + "px);";
+                                    }
+                                    else {
+                                        e.currentTarget.firstChild.style = "transform: translateX(" + deltaX + "px);";
+                                    }
+                                }
+                            }
+                            e.currentTarget.dataset.touchDeltaXPrev = deltaX;
+                        }
+                    }
+                }}
+                onTouchStart={(e) => {
+                    if (e.changedTouches.length === 1) {
+                        e.currentTarget.dataset.touchStartX = e.changedTouches[0].clientX;
+                        e.currentTarget.dataset.touchStartY = e.changedTouches[0].clientY;
+                        e.currentTarget.dataset.touchID = e.changedTouches[0].identifier;
+                    }
+                }}
+                onTouchEnd={(e) => {
+                    if (e.changedTouches.length === 1) {
+                        const touch = Array.from(e.changedTouches).find(t => t.identifier.toString() === e.currentTarget.dataset.touchID);
+                        if (touch) {
+                            const deltaX = touch.clientX - e.currentTarget.dataset.touchStartX;
+                            const deltaY = touch.clientY - e.currentTarget.dataset.touchStartY;
+                            if (Math.abs(deltaY) < Math.abs(deltaX) && Math.abs(deltaX) > 150) { // threshold
+                                setTimeout(() => {
+                                    setShowEventModal(false);
+                                    setShowEditEventModal(false);
+                                }, 300);
+                            }
+                            else {
+                                e.currentTarget.firstChild.style = "";
+                            }
+                        }
+                    }
+                }}
             />
         </div >
     );
