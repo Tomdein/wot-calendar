@@ -233,11 +233,11 @@ export default function App() {
                                         enabled={!!isAdmin}
                                         content={(
                                             <div className="mt-2 flex flex-col gap-1 items-stretch">
-                                                {!event?.discord_url && (
+                                                {event && !event.discord_url && (
                                                     <div onClick={() => sendToDiscord(event, { ...event, nick: nick })} className="px-2 rounded-full bg-blue-600 hover:bg-blue-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Send</div>
                                                 )}
-                                                <div onClick={() => openEditModal(event)} className="px-2 rounded-full bg-green-600 hover:bg-green-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Edit</div>
-                                                <div onClick={() => handleDeleteEvent(event, events, setEvents, nick, fetchEvents, false)} className="px-2 rounded-full bg-red-800 hover:bg-red-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Delete</div>
+                                                <div onClick={(e) => { openEditModal(e); e.stopPropagation(); e.preventDefault(); }} className="px-2 rounded-full bg-green-600 hover:bg-green-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">{event ? "Edit" : "Create"}</div>
+                                                {event && (<div onClick={() => handleDeleteEvent(event, events, setEvents, nick, fetchEvents, false)} className="px-2 rounded-full bg-red-800 hover:bg-red-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Delete</div>)}
                                                 {disableOldAndEmpty && !ctrlHeld && (<div className="absolute bottom-full w-35 -translate-x-1/4 -translate-y-full rounded-md text-center opacity-80 bg-gray-600 hover:bg-gray-700 italic text-gray-300 shadow-lg border border-gray-700"> Press ctrl and click to close </div>)}
                                             </div>
                                         )}
