@@ -3,13 +3,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from datetime import date, datetime
 from typing import List, Optional
-
+import json
 
 from . import models, schemas
 from .database import Base, engine, get_db
 from .services.adminlist import AdminList
 from .services.discord import DiscordClient
 from .config import settings
+from .services.discord_pub import publisher
 
 
 Base.metadata.create_all(bind=engine)
@@ -20,7 +21,7 @@ app = FastAPI(title="Calendar Backend", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_allow_origins,
+    allow_origins=settings.get_cors_origins_list(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -34,6 +35,36 @@ discord_client = DiscordClient(
     channel_id=settings.discord_channel_id,
 )
 
+@app.on_event("startup")
+async def startup_event():
+    # Connect Redis when backend starts
+    await publisher.connect()
+
+@app.post("/discord/send")
+async def send_discord_message(payload: dict):
+    """
+    Publishes a message to Discord via Redis PubSub.
+    Example body: { "message": "Hello from backend 🚀" }
+    """
+    message = payload.get("message", "")
+    if not message:
+        return {"error": "Message cannot be empty"}
+
+    await publisher.publish_message(message)
+    return {"status": "Message published"}
+
+@app.post("/scheduler/create")
+async def create_scheduler_reserve(payload: dict):
+    """
+    Example body: { "type": "aaa" }
+    """
+    type = payload.get("type", "")
+    if not type:
+        return {"error": "Type cannot be empty"}
+
+    print("Publishing reserve", payload)
+    await publisher.publish_reserve(json.dumps(payload))
+    return {"status": "Reserve published"}
 
 @app.get("/health")
 def health():

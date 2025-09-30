@@ -1,30 +1,47 @@
+import os
+
 from pydantic import Field
 from pydantic_settings import BaseSettings
 from functools import lru_cache
 import json
 from pathlib import Path
+from typing import Union
+
+from dotenv import load_dotenv
+load_dotenv()
 
 
 class Settings(BaseSettings):
     # CORS
-    cors_allow_origins: list[str] = Field(default_factory=lambda: ["*"])
+    cors_allow_origins: Union[str, list[str]] = Field(default="*")
+    
+    model_config = {
+        "env_file": ".env",
+        "env_file_encoding": "utf-8",
+        "extra": "ignore"
+    }
+    
+    def get_cors_origins_list(self) -> list[str]:
+        """Convert CORS origins to list format"""
+        if isinstance(self.cors_allow_origins, str):
+            if self.cors_allow_origins == "*":
+                return ["*"]
+            return [origin.strip() for origin in self.cors_allow_origins.split(',') if origin.strip()]
+        return self.cors_allow_origins
 
     # SQLite file
-    sqlite_path: str = "./events.db"
+    sqlite_path: str = os.getenv("DATABASE_URL")
 
     # Admin list file
-    admins_file: str = "./admins.json"
+    admins_file: str = os.getenv("ADMINS_FILE")
 
     # Discord webhook configuration
-    discord_webhook_url: str | None = "https://discord.com/api/webhooks/1415484601517867018/FcR2jJTM-wXSbvN1UYOEFgA5VDJIHqs_2bTwSte1HH64kpV_eiygdtWLsrFd-wGg_k1S" # e.g. https://discord.com/api/webhooks/...
-    discord_guild_id: str | None = "1415483771557380158"
-    discord_channel_id: str | None = "1415485097716617286"
+    discord_webhook_url: str | None = os.getenv("DISCORD_WEBHOOK_URL")
+    discord_guild_id: str | None = os.getenv("DISCORD_GUILD_ID")
+    discord_channel_id: str | None = os.getenv("DISCORD_CHANNEL_ID")
 
     # Event types list file or default list
-    event_types_file: str | None = "./app/static/event_types.json"
-
-    class Config:
-        env_file = ".env"
+    event_types_file: str | None = os.getenv("EVENT_TYPES_FILE")
 
     @property
     def event_types(self) -> list[str]:
