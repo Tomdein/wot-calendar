@@ -1,22 +1,30 @@
 from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from datetime import date, datetime
+from datetime import date
 from typing import List, Optional
 import json
+from contextlib import asynccontextmanager
 
 from . import models, schemas
 from .database import Base, engine, get_db
-from .services.adminlist import AdminList
 from .services.discord import DiscordClient
 from .config import settings
 from .services.discord_pub import publisher
 
-
+# Create database tables if they don't exist
 Base.metadata.create_all(bind=engine)
 
+# Everything before yield is startup, after yield is shutdown: https://fastapi.tiangolo.com/advanced/events/#async-context-manager
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Connect Redis when backend starts
+    await publisher.connect()
+    yield
+    # Disconnect Redis when backend stops
+    await publisher.disconnect()
 
-app = FastAPI(title="Calendar Backend", version="1.0.0")
+app = FastAPI(title="Calendar Backend", version="1.0.0", lifespan=lifespan)
 
 
 app.add_middleware(
@@ -27,19 +35,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-admin_list = AdminList(settings.admins_file)
 discord_client = DiscordClient(
     webhook_url=settings.discord_webhook_url,
     guild_id=settings.discord_guild_id,
     channel_id=settings.discord_channel_id,
 )
-
-@app.on_event("startup")
-async def startup_event():
-    # Connect Redis when backend starts
-    await publisher.connect()
-
 @app.post("/discord/send")
 async def send_discord_message(payload: dict):
     """
@@ -119,34 +119,6 @@ async def reload_default_schedules(payload: dict):
         "force": force
     }))
     return {"status": "Reload request published"}
-
-@app.get("/health")
-def health():
-    return {"status": "ok", "time": datetime.utcnow().isoformat()}
-
-
-# ---- Users / pseudo login ----
-@app.post("/setnick", response_model=schemas.NickInfo)
-def set_nick(payload: schemas.SetNick, db: Session = Depends(get_db)):
-    nick = payload.nick.strip()
-    if not nick:
-        raise HTTPException(status_code=400, detail="Nickname cannot be empty")
-
-    user = db.query(models.User).filter(models.User.nick == nick).first()
-    if not user:
-        user = models.User(nick=nick)
-        db.add(user)
-        db.commit()
-        db.refresh(user)
-
-    is_admin = admin_list.is_admin(nick)
-    return schemas.NickInfo(nick=nick, isAdmin=is_admin)
-
-
-# ---- Event types ----
-@app.get("/types", response_model=List[str])
-def get_types():
-    return settings.event_types
 
 # ---- Post event to Discord ----
 @app.post("/events/{event_id}/post_to_discord", response_model=schemas.EventOut)

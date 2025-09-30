@@ -7,6 +7,7 @@ class SetNick(BaseModel):
 class NickInfo(BaseModel):
     nick: str
     isAdmin: bool
+    isSuperAdmin: bool
 
 class EventBase(BaseModel):
     date: date
