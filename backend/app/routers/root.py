@@ -14,7 +14,7 @@ def health():
     return {"status": "ok", "time": datetime.now().isoformat()}
 
 # ---- Users / pseudo login ----
-@router.post("/setNick", response_model=schemas.NickInfo, response_model_exclude_unset=True)
+@router.post("/set-nick", response_model=schemas.NickInfo, response_model_exclude_unset=True)
 def set_nick(payload: schemas.SetNick, db: Session = Depends(get_db)):
     nick = payload.nick.strip()
     if not nick:
