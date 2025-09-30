@@ -13,19 +13,23 @@ class DiscordPublisher:
         if self._redis is None:
             self._redis = await redis.Redis.from_url(REDIS_URL)
 
+    async def disconnect(self):
+        if self._redis is not None:
+            self._redis = None
+
     async def publish_message(self, message: str):
         """Publish a plain message to Discord via Redis."""
-        await self.connect()
+        # await self.connect()
         await self._redis.publish("discord:messages", message)
 
     async def publish_reserve(self, type: str):
         """Publish a reserve to scheduler via Redis."""
-        await self.connect()
+        # await self.connect()
         await self._redis.publish("scheduler:reserves", type)
 
     async def publish_admin_request(self, request: str):
         """Publish an admin request to scheduler via Redis."""
-        await self.connect()
+        # await self.connect()
         await self._redis.publish("scheduler:admin", request)
 
 

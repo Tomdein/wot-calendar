@@ -2,10 +2,10 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 
-
-from .. import models, schemas
-from ..services.adminlist import admin_list
-from ..database import get_db
+from app import models, schemas
+from app.services.adminlist import admin_list
+from app.services.token import token_store
+from app.database import get_db
 
 router = APIRouter()
 
@@ -14,7 +14,7 @@ def health():
     return {"status": "ok", "time": datetime.now().isoformat()}
 
 # ---- Users / pseudo login ----
-@router.post("/setnick", response_model=schemas.NickInfo)
+@router.post("/setNick", response_model=schemas.NickInfo, response_model_exclude_unset=True)
 def set_nick(payload: schemas.SetNick, db: Session = Depends(get_db)):
     nick = payload.nick.strip()
     if not nick:
@@ -35,3 +35,13 @@ def set_nick(payload: schemas.SetNick, db: Session = Depends(get_db)):
     else:
         # Hide isSuperAdmin field - less attack vectors
         return schemas.NickInfo(nick=nick, isAdmin=is_admin)
+
+@router.get("/ws-create-token", response_model=schemas.WSCreateToken)
+def create_ws_token(payload: schemas.SetNick, db: Session = Depends(get_db)):
+
+    nick = payload.nick.strip()
+    if not nick:
+        nick = "anonymous"
+        
+    token = token_store.generate_token(user_id=nick)
+    return schemas.WSCreateToken(token=token)

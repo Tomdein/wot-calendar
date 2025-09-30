@@ -1,7 +1,7 @@
 from typing import List
 from fastapi import APIRouter
 
-from ..config import settings
+from app.config import settings
 
 router = APIRouter(prefix="/events", tags=["events"])
 
