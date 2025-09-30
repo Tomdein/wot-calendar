@@ -27,8 +27,10 @@ app.include_router(routers.events.router)
 app.include_router(routers.dev.router)
 app.include_router(routers.management_events.router)
 app.include_router(routers.management_ws.router)
+app.include_router(routers.ws_root.router)
 app.include_router(routers.ws_events.router)
 app.include_router(routers.ws_schedule.router)
+# app.include_router(routers.ws_discord.router)
 
 app.add_middleware(
     CORSMiddleware,

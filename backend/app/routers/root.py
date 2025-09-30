@@ -1,5 +1,5 @@
 from datetime import datetime
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Query
 from sqlalchemy.orm import Session
 
 from app import models, schemas
@@ -30,20 +30,24 @@ def set_nick(payload: schemas.Auth, db: Session = Depends(get_db)):
     is_admin = admin_list.is_admin(nick)
     is_superadmin = admin_list.is_superadmin(nick)
 
-    if is_superadmin:
-        return schemas.AuthInfo(nick=nick, isAdmin=is_admin, isSuperAdmin=is_superadmin)
-    else:
-        # Hide isSuperAdmin field - less attack vectors
-        return schemas.AuthInfo(nick=nick, isAdmin=is_admin)
+    # Hide isAdmin & isSuperAdmin field - less attack vectors
+    if is_admin == False:
+        is_admin = None
+
+    if is_superadmin == False:
+        is_superadmin = None
+
+    return schemas.AuthInfo(nick=nick, isAdmin=is_admin, isSuperAdmin=is_superadmin)
 
 @router.get("/ws-create-token", response_model=schemas.WSCreateToken)
-def create_ws_token(payload: schemas.Auth, db: Session = Depends(get_db)):
+def create_ws_token(nick = Query(..., description="User nickname"), db: Session = Depends(get_db)):
 
-    nick = payload.nick.strip()
+    nick = nick.strip()
     if not nick:
         nick = "anonymous"
         
     token = token_store.generate_token(user_id=nick)
+    print(schemas.WSCreateToken(token=token))
     return schemas.WSCreateToken(token=token)
 
 @router.get("/ws-get-tokens", response_model=schemas.WSTokensDict)
@@ -56,3 +60,21 @@ def get_ws_tokens(payload: schemas.Auth, db: Session = Depends(get_db)):
 
     tokens = token_store.get_all_tokens()
     return schemas.WSTokensDict(tokens=tokens)
+
+@router.get("/auth-info", response_model=schemas.AuthInfo, response_model_exclude_none=True)
+def get_auth_info(nick = Query(..., description="User nickname"), db: Session = Depends(get_db)):
+    nick = nick.strip()
+    if not nick:
+        raise HTTPException(status_code=400, detail="Nickname cannot be empty")
+
+    is_admin = admin_list.is_admin(nick)
+    is_superadmin = admin_list.is_superadmin(nick)
+
+    # Hide isAdmin & isSuperAdmin field - less attack vectors
+    if is_admin == False:
+        is_admin = None
+
+    if is_superadmin == False:
+        is_superadmin = None
+
+    return schemas.AuthInfo(nick=nick, isAdmin=is_admin, isSuperAdmin=is_superadmin)

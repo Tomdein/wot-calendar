@@ -7,7 +7,7 @@ class Auth(BaseModel):
 
 class AuthInfo(BaseModel):
     nick: str
-    isAdmin: bool
+    isAdmin: Annotated[Optional[bool], Field(default=None)]
     isSuperAdmin: Annotated[Optional[bool], Field(default=None)]
 
 class WSCreateToken(BaseModel):
