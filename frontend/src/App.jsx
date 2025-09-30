@@ -78,14 +78,14 @@ export default function App() {
     // ============================================================
 
     useEffect(() => {
-        fetch(`${API_URL}/types`).then(r => r.json()).then(setEventTypes);
+        fetch(`${API_URL}/events/types`).then(r => r.json()).then(setEventTypes);
     }, []);
 
     function fetchEvents() {
         setIsFetchingEvents(true);
         const start = format(startOfWeek(startDate, { weekStartsOn: 1 }), "yyyy-MM-dd"); // Monday start
         const end = format(addDays(startDate, 28), "yyyy-MM-dd");
-        fetch(`${API_URL}/events?start=${start}&end=${end}`)
+        fetch(`${API_URL}/ws/events/?start=${start}&end=${end}`)
             .then(r => r.json())
             .then(setEvents)
             .then(

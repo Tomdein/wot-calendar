@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 
 export default function NickModal({ show, onClose, nick, setNick, setIsAdmin, API_URL, className = "", ...props }) {
     const handleSetNick = async (nickInput) => {
-        const resp = await fetch(`${API_URL}/setnick`, {
+        const resp = await fetch(`${API_URL}/set-nick`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ nick: nickInput }),

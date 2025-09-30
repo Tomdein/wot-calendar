@@ -25,6 +25,8 @@ app.include_router(routers.root.router)
 app.include_router(routers.legacy.router)
 app.include_router(routers.events.router)
 app.include_router(routers.dev.router)
+app.include_router(routers.management_events.router)
+app.include_router(routers.management_ws.router)
 app.include_router(routers.ws_events.router)
 app.include_router(routers.ws_schedule.router)
 
