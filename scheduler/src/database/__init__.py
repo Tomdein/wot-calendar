@@ -6,7 +6,7 @@ import asyncio
 
 from sqlalchemy.orm import Session
 
-from schemas import ReserveSchedule, ReservationRequest, ReservationMoveRequest, ReservationDeleteRequest
+from database.schemas import ReserveSchedule, ReservationRequest, ReservationMoveRequest, ReservationDeleteRequest
 from database.models import Reserve, ReserveWeekSchedule, Reservation
 
 # Reservation status constants
@@ -27,6 +27,83 @@ def create_default_reserves(db):
         reserve = Reserve(name=rt, exclusive_group=0)  # Default to group 0 (no exclusivity)
         db.add(reserve)
 
+def get_default_reserve_schedules_json():
+    """Load and return default reserve schedules from JSON file"""
+    import os
+    
+    json_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "..", "default_reserve_schedule.json")
+    
+    if not os.path.exists(json_path):
+        raise FileNotFoundError(f"Default schedule file not found: {json_path}")
+    
+    try:
+        with open(json_path, "r", encoding="utf-8") as f:
+            schedule_data = json.load(f)
+        return schedule_data
+    except Exception as e:
+        raise Exception(f"Failed to load default schedules JSON: {e}")
+
+def load_default_reserve_schedules(db: Session):
+    """Load default reserve schedules from JSON if reserves table is empty or on user request"""
+    
+    # Check if reserves already exist
+    existing_reserves = db.query(Reserve).count()
+    if existing_reserves > 0:
+        print("⏭️  Reserves already exist, skipping default schedule loading")
+        return
+    
+    try:
+        schedule_data = get_default_reserve_schedules_json()
+        
+        print("📅 Loading default reserve schedules...")
+        
+        for reserve_config in schedule_data["default_reserves"]:
+            # Create the reserve schedule using existing function
+            schedule = ReserveSchedule(**reserve_config)
+            reserve = create_reserve_with_schedule(db, schedule)
+            print(f"✅ Created reserve: {reserve.name} with {len(schedule.slots)} time slots")
+        
+        print("🎉 Default reserve schedules loaded successfully!")
+        
+    except Exception as e:
+        print(f"❌ Error loading default schedules: {e}")
+        db.rollback()
+        raise
+
+def reload_default_schedules(db: Session, force: bool = False):
+    """Reload default schedules, optionally forcing overwrite of existing data"""
+    
+    if not force:
+        existing_reserves = db.query(Reserve).count()
+        if existing_reserves > 0:
+            raise ValueError("Reserves already exist. Use force=True to overwrite existing data.")
+    
+    # Clear existing reserves and schedules if forcing reload
+    if force:
+        print("🗑️  Clearing existing reserves and schedules...")
+        db.query(ReserveWeekSchedule).delete()
+        db.query(Reserve).delete()
+        db.commit()
+    
+    # Load defaults using the separated function
+    try:
+        schedule_data = get_default_reserve_schedules_json()
+        
+        print("📅 Loading default reserve schedules...")
+        
+        for reserve_config in schedule_data["default_reserves"]:
+            # Create the reserve schedule using existing function
+            schedule = ReserveSchedule(**reserve_config)
+            reserve = create_reserve_with_schedule(db, schedule)
+            print(f"✅ Created reserve: {reserve.name} with {len(schedule.slots)} time slots")
+        
+        print("🎉 Default reserve schedules reloaded successfully!")
+        
+    except Exception as e:
+        print(f"❌ Error reloading default schedules: {e}")
+        db.rollback()
+        raise
+
 def create_reserve_with_schedule(db, schedule: ReserveSchedule):
     # Create reserve
     reserve = Reserve(
@@ -40,7 +117,7 @@ def create_reserve_with_schedule(db, schedule: ReserveSchedule):
     # Add slots
     for slot in schedule.slots:
         db.add(ReserveWeekSchedule(
-            reserve_type_id=reserve.id,
+            reserve_id=reserve.id,
             day_of_week=slot.day_of_week,
             start_time=time.fromisoformat(slot.start_time),
             end_time=time.fromisoformat(slot.end_time),
@@ -49,6 +126,20 @@ def create_reserve_with_schedule(db, schedule: ReserveSchedule):
     db.commit()
     db.refresh(reserve)
     return reserve
+
+def get_reserves_schedules(db: Session, reserves_name: str | None) -> list:
+    """Get the schedules for a specific reserve."""
+    if not reserves_name:
+        return db.query(ReserveWeekSchedule).join(Reserve).all()
+    else:
+        if isinstance(reserves_name, str):
+            reserves_name = [reserves_name]
+        return (
+            db.query(ReserveWeekSchedule)
+            .join(Reserve)
+            .filter(Reserve.name.in_(reserves_name))
+            .all()
+        )
 
 # def validate_reserve(db, reserve_name: str, weekday: int, request_time: str) -> bool:
 #     req_time = time.fromisoformat(request_time)
@@ -393,3 +484,21 @@ def get_reservation_by_job_id(db: Session, job_id: str):
 def get_reservations_with_jobs(db: Session):
     """Get all reservations that have scheduled jobs"""
     return db.query(Reservation).filter(Reservation.job_id.isnot(None)).all()
+
+def handle_reload_schedules_request(db: Session, force: bool = False):
+    """Handle reload schedules request from API"""
+    try:
+        reload_default_schedules(db, force=force)
+        return {"status": "success", "message": "Default schedules reloaded successfully"}
+    except ValueError as e:
+        return {"status": "error", "message": str(e)}
+    except Exception as e:
+        return {"status": "error", "message": f"Failed to reload schedules: {e}"}
+
+def get_default_schedules_for_api():
+    """Get default schedules JSON for API/frontend consumption"""
+    try:
+        schedule_data = get_default_reserve_schedules_json()
+        return {"status": "success", "data": schedule_data}
+    except Exception as e:
+        return {"status": "error", "message": f"Failed to get default schedules: {e}"}

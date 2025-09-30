@@ -40,4 +40,10 @@ class RedisPublisher:
             "url": url
         })
 
+    async def publish_admin_response(self, response: str):
+        await self.publish("scheduler:admin:response", {
+            "type": "admin_response",
+            "response": response
+        })
+
 publisher = RedisPublisher()

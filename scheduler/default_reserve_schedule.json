@@ -1,0 +1,116 @@
+{
+  "default_reserves": [
+    {
+      "reserve_name": "BATTLE_PAYMENTS",
+      "max_daily_capacity": 2,
+      "exclusive_group": 2,
+      "slots": [
+        {"day_of_week": 0, "start_time": "18:00", "end_time": "20:00"},
+        {"day_of_week": 1, "start_time": "18:00", "end_time": "20:00"},
+        {"day_of_week": 2, "start_time": "18:00", "end_time": "20:00"},
+        {"day_of_week": 3, "start_time": "18:00", "end_time": "20:00"},
+        {"day_of_week": 4, "start_time": "18:00", "end_time": "20:00"},
+        {"day_of_week": 5, "start_time": "14:00", "end_time": "22:00"},
+        {"day_of_week": 6, "start_time": "14:00", "end_time": "22:00"}
+      ]
+    },
+    {
+      "reserve_name": "ADDITIONAL_BRIEFING",
+      "max_daily_capacity": 2,
+      "exclusive_group": 1,
+      "slots": [
+        {"day_of_week": 0, "start_time": "19:00", "end_time": "21:00"},
+        {"day_of_week": 1, "start_time": "19:00", "end_time": "21:00"},
+        {"day_of_week": 2, "start_time": "19:00", "end_time": "21:00"},
+        {"day_of_week": 3, "start_time": "19:00", "end_time": "21:00"},
+        {"day_of_week": 4, "start_time": "19:00", "end_time": "21:00"},
+        {"day_of_week": 5, "start_time": "15:00", "end_time": "23:00"},
+        {"day_of_week": 6, "start_time": "15:00", "end_time": "23:00"}
+      ]
+    },
+    {
+      "reserve_name": "ARTILLERY_STRIKE",
+      "max_daily_capacity": -1,
+      "exclusive_group": 0,
+      "slots": [
+        {"day_of_week": 0, "start_time": "20:00", "end_time": "22:00"},
+        {"day_of_week": 1, "start_time": "20:00", "end_time": "22:00"},
+        {"day_of_week": 2, "start_time": "20:00", "end_time": "22:00"},
+        {"day_of_week": 3, "start_time": "20:00", "end_time": "22:00"},
+        {"day_of_week": 4, "start_time": "20:00", "end_time": "22:00"},
+        {"day_of_week": 5, "start_time": "16:00", "end_time": "22:00"},
+        {"day_of_week": 6, "start_time": "16:00", "end_time": "22:00"}
+      ]
+    },
+    {
+      "reserve_name": "HIGH_CAPACITY_TRANSPORT",
+      "max_daily_capacity": -1,
+      "exclusive_group": 0,
+      "slots": [
+        {"day_of_week": 0, "start_time": "17:00", "end_time": "21:00"},
+        {"day_of_week": 1, "start_time": "17:00", "end_time": "21:00"},
+        {"day_of_week": 2, "start_time": "17:00", "end_time": "21:00"},
+        {"day_of_week": 3, "start_time": "17:00", "end_time": "21:00"},
+        {"day_of_week": 4, "start_time": "17:00", "end_time": "21:00"},
+        {"day_of_week": 5, "start_time": "13:00", "end_time": "23:00"},
+        {"day_of_week": 6, "start_time": "13:00", "end_time": "23:00"}
+      ]
+    },
+    {
+      "reserve_name": "INSPIRATION",
+      "max_daily_capacity": -1,
+      "exclusive_group": 0,
+      "slots": [
+        {"day_of_week": 0, "start_time": "18:30", "end_time": "20:30"},
+        {"day_of_week": 1, "start_time": "18:30", "end_time": "20:30"},
+        {"day_of_week": 2, "start_time": "18:30", "end_time": "20:30"},
+        {"day_of_week": 3, "start_time": "18:30", "end_time": "20:30"},
+        {"day_of_week": 4, "start_time": "18:30", "end_time": "20:30"},
+        {"day_of_week": 5, "start_time": "14:30", "end_time": "22:30"},
+        {"day_of_week": 6, "start_time": "14:30", "end_time": "22:30"}
+      ]
+    },
+    {
+      "reserve_name": "MILITARY_MANEUVERS",
+      "max_daily_capacity": 2,
+      "exclusive_group": 2,
+      "slots": [
+        {"day_of_week": 0, "start_time": "19:30", "end_time": "21:30"},
+        {"day_of_week": 1, "start_time": "19:30", "end_time": "21:30"},
+        {"day_of_week": 2, "start_time": "19:30", "end_time": "21:30"},
+        {"day_of_week": 3, "start_time": "19:30", "end_time": "21:30"},
+        {"day_of_week": 4, "start_time": "19:30", "end_time": "21:30"},
+        {"day_of_week": 5, "start_time": "15:30", "end_time": "23:30"},
+        {"day_of_week": 6, "start_time": "15:30", "end_time": "23:30"}
+      ]
+    },
+    {
+      "reserve_name": "REQUISITION",
+      "max_daily_capacity": -1,
+      "exclusive_group": 0,
+      "slots": [
+        {"day_of_week": 0, "start_time": "17:30", "end_time": "19:30"},
+        {"day_of_week": 1, "start_time": "17:30", "end_time": "19:30"},
+        {"day_of_week": 2, "start_time": "17:30", "end_time": "19:30"},
+        {"day_of_week": 3, "start_time": "17:30", "end_time": "19:30"},
+        {"day_of_week": 4, "start_time": "17:30", "end_time": "19:30"},
+        {"day_of_week": 5, "start_time": "13:30", "end_time": "21:30"},
+        {"day_of_week": 6, "start_time": "13:30", "end_time": "21:30"}
+      ]
+    },
+    {
+      "reserve_name": "TACTICAL_TRAINING",
+      "max_daily_capacity": 2,
+      "exclusive_group": 2,
+      "slots": [
+        {"day_of_week": 0, "start_time": "20:30", "end_time": "22:30"},
+        {"day_of_week": 1, "start_time": "20:30", "end_time": "22:30"},
+        {"day_of_week": 2, "start_time": "20:30", "end_time": "22:30"},
+        {"day_of_week": 3, "start_time": "20:30", "end_time": "22:30"},
+        {"day_of_week": 4, "start_time": "20:30", "end_time": "22:30"},
+        {"day_of_week": 5, "start_time": "16:30", "end_time": "22:30"},
+        {"day_of_week": 6, "start_time": "16:30", "end_time": "22:30"}
+      ]
+    }
+  ]
+}

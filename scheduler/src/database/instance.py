@@ -16,6 +16,17 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 # Create tables if they don't exist
 Base.metadata.create_all(engine)
 
+# Initialize default reserve schedules if tables are empty
+def init_default_schedules():
+    from database import load_default_reserve_schedules
+    db = SessionLocal()
+    try:
+        load_default_reserve_schedules(db)
+    finally:
+        db.close()
+
+init_default_schedules()
+
 # Dependency
 from typing import Generator
 

@@ -24,6 +24,7 @@ class RedisSubscriber:
         pubsub = redis_client.pubsub()
         await pubsub.subscribe("wgapi:query")
         await pubsub.subscribe("scheduler:reserves")
+        await pubsub.subscribe("scheduler:admin")
 
         async for message in pubsub.listen():
             print("Received message:", message)
@@ -33,6 +34,9 @@ class RedisSubscriber:
 
                 if message["channel"] == b"scheduler:reserves":
                     await self._handle_schedule_reserve(message)
+                
+                if message["channel"] == b"scheduler:admin":
+                    await self._handle_admin_request(message)
 
     async def _handle_wgapi_query(self, message):
         data = json.loads(message["data"].decode('utf-8'))
@@ -78,13 +82,62 @@ class RedisSubscriber:
     async def _handle_schedule_reserve(self, message):
         data = json.loads(message["data"].decode('utf-8'))
         print("Handling schedule reserve with data:", data)
+
+        if data.get("type") == "get_schedules":
+            from database import get_reserves_schedules
+            from database.instance import get_db
+
+            schedules = get_reserves_schedules(get_db(), reserves_name=message.get("reserves"))
+            print("Fetched schedules:", schedules)
+
         if data.get("type") == "create_reserve":
             print("Received create_reserve request:", data)
             # Handle scheduling reserve activation
             try:
-                wgapi_request = ReserveActivateRequest.model_validate_json(message)
+                # This needs to be fixed - the message format is wrong for ReserveActivateRequest
+                message_data = message["data"].decode('utf-8')
+                wgapi_request = ReserveActivateRequest.model_validate_json(message_data)
             except ValueError as e:
-                publisher.publish_wgapi_response(wgapi_request.endpoint, json.dumps({"error": str(e)}))
+                print(f"Error parsing reserve activate request: {e}")
+                # Skip publishing response if we can't parse the request
+                return
+
+    async def _handle_admin_request(self, message):
+        """Handle admin requests like schedule reloading"""
+        data = json.loads(message["data"].decode('utf-8'))
+        print("Handling admin request with data:", data)
+
+        if data.get("type") == "get_default_schedules":
+            from database.instance import SessionLocal
+            from database import get_default_reserve_schedules_json
+            
+            db = SessionLocal()
+            try:
+                schedule_data = get_default_reserve_schedules_json()
+                await publisher.publish_message(f"Default schedules: {json.dumps(schedule_data)}")
+            except Exception as e:
+                await publisher.publish_message(f"Error fetching default schedules: {e}")
+            finally:
+                db.close()
+        
+        if data.get("type") == "reload_schedules":
+            from database.instance import SessionLocal
+            from database import handle_reload_schedules_request
+            
+            force = data.get("force", False)
+            
+            db = SessionLocal()
+            try:
+                result = handle_reload_schedules_request(db, force=force)
+                print(f"Schedule reload result: {result}")
+                # Optionally publish result back via Redis
+                await publisher.publish_admin_response(json.dumps(result))
+            except Exception as e:
+                error_result = {"status": "error", "message": f"Failed to reload schedules: {e}"}
+                print(f"Schedule reload error: {error_result}")
+                await publisher.publish_admin_response(json.dumps(error_result))
+            finally:
+                db.close()
 
 # # Function to be imported and called from main.py
 # async def redis_listener():

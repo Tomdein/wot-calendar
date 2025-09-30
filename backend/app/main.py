@@ -66,6 +66,60 @@ async def create_scheduler_reserve(payload: dict):
     await publisher.publish_reserve(json.dumps(payload))
     return {"status": "Reserve published"}
 
+@app.get("/scheduler/reserves-default-schedules")
+async def get_reserves_default_schedules():
+    """Get default reserve schedules JSON for frontend"""
+    import json
+    import os
+    
+    # Path to the scheduler default schedules file
+    scheduler_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "scheduler", "default_reserve_schedule.json")
+    
+    try:
+        if not os.path.exists(scheduler_path):
+            return {"error": f"Default schedule file not found: {scheduler_path}"}
+        
+        with open(scheduler_path, "r", encoding="utf-8") as f:
+            schedule_data = json.load(f)
+        
+        return {"status": "success", "data": schedule_data}
+    except Exception as e:
+        return {"status": "error", "message": f"Failed to load default schedules: {e}"}
+
+@app.get("/scheduler/reserves-schedules")
+async def get_reserves_schedules():
+    """Get default reserve schedules JSON for frontend"""
+    import json
+    import os
+    
+    # Path to the scheduler default schedules file
+    scheduler_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "scheduler", "default_reserve_schedule.json")
+    
+    try:
+        if not os.path.exists(scheduler_path):
+            return {"error": f"Default schedule file not found: {scheduler_path}"}
+        
+        with open(scheduler_path, "r", encoding="utf-8") as f:
+            schedule_data = json.load(f)
+        
+        return {"status": "success", "data": schedule_data}
+    except Exception as e:
+        return {"status": "error", "message": f"Failed to load default schedules: {e}"}
+
+@app.post("/scheduler/reload-schedules")
+async def reload_default_schedules(payload: dict):
+    """
+    Reload default schedules in scheduler
+    Example body: { "force": true }
+    """
+    force = payload.get("force", False)
+    
+    await publisher.publish_admin_request(json.dumps({
+        "type": "reload_schedules",
+        "force": force
+    }))
+    return {"status": "Reload request published"}
+
 @app.get("/health")
 def health():
     return {"status": "ok", "time": datetime.utcnow().isoformat()}

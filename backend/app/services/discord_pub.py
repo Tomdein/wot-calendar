@@ -23,6 +23,11 @@ class DiscordPublisher:
         await self.connect()
         await self._redis.publish("scheduler:reserves", type)
 
+    async def publish_admin_request(self, request: str):
+        """Publish an admin request to scheduler via Redis."""
+        await self.connect()
+        await self._redis.publish("scheduler:admin", request)
+
 
 # Global instance
 publisher = DiscordPublisher()
