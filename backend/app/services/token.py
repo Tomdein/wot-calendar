@@ -24,4 +24,8 @@ class TokenStore:
         with self._lock:
             return token in self._tokens
 
+    def get_all_tokens(self):
+        with self._lock:
+            return dict(self._tokens)
+
 token_store = TokenStore()  

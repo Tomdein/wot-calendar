@@ -2,18 +2,19 @@ from typing import Annotated, Optional
 from pydantic import BaseModel, Field, ConfigDict
 from datetime import date
 
-class SetNick(BaseModel):
+class Auth(BaseModel):
     nick: str = Field(..., min_length=1, max_length=64)
 
-class NickInfo(BaseModel):
-    model_config = ConfigDict(exclude_unset=True)
-
+class AuthInfo(BaseModel):
     nick: str
     isAdmin: bool
     isSuperAdmin: Annotated[Optional[bool], Field(default=None)]
 
 class WSCreateToken(BaseModel):
     token: str
+
+class WSTokensDict(BaseModel):
+    tokens: dict[str, Optional[str]]
 
 class EventBase(BaseModel):
     date: date

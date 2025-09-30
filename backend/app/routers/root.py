@@ -14,8 +14,8 @@ def health():
     return {"status": "ok", "time": datetime.now().isoformat()}
 
 # ---- Users / pseudo login ----
-@router.post("/set-nick", response_model=schemas.NickInfo, response_model_exclude_unset=True)
-def set_nick(payload: schemas.SetNick, db: Session = Depends(get_db)):
+@router.post("/set-nick", response_model=schemas.AuthInfo, response_model_exclude_unset=True)
+def set_nick(payload: schemas.Auth, db: Session = Depends(get_db)):
     nick = payload.nick.strip()
     if not nick:
         raise HTTPException(status_code=400, detail="Nickname cannot be empty")
@@ -31,13 +31,13 @@ def set_nick(payload: schemas.SetNick, db: Session = Depends(get_db)):
     is_superadmin = admin_list.is_superadmin(nick)
 
     if is_superadmin:
-        return schemas.NickInfo(nick=nick, isAdmin=is_admin, isSuperAdmin=is_superadmin)
+        return schemas.AuthInfo(nick=nick, isAdmin=is_admin, isSuperAdmin=is_superadmin)
     else:
         # Hide isSuperAdmin field - less attack vectors
-        return schemas.NickInfo(nick=nick, isAdmin=is_admin)
+        return schemas.AuthInfo(nick=nick, isAdmin=is_admin)
 
 @router.get("/ws-create-token", response_model=schemas.WSCreateToken)
-def create_ws_token(payload: schemas.SetNick, db: Session = Depends(get_db)):
+def create_ws_token(payload: schemas.Auth, db: Session = Depends(get_db)):
 
     nick = payload.nick.strip()
     if not nick:
@@ -45,3 +45,14 @@ def create_ws_token(payload: schemas.SetNick, db: Session = Depends(get_db)):
         
     token = token_store.generate_token(user_id=nick)
     return schemas.WSCreateToken(token=token)
+
+@router.get("/ws-get-tokens", response_model=schemas.WSTokensDict)
+def get_ws_tokens(payload: schemas.Auth, db: Session = Depends(get_db)):
+    nick = payload.nick.strip()
+    if not nick:
+        raise HTTPException(status_code=400, detail="Nickname cannot be empty")
+    if not admin_list.is_superadmin(nick):
+        raise HTTPException(status_code=403, detail="Only certain users can get tokens")
+
+    tokens = token_store.get_all_tokens()
+    return schemas.WSTokensDict(tokens=tokens)
