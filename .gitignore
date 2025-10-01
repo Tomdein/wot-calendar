@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 backend/events.db
 /.env
+redis/data/dump.rdb
