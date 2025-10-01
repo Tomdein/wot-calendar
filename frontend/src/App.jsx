@@ -23,6 +23,7 @@ export default function App() {
     const [nick, setNick] = useState(localStorage.getItem("nick") || "");
     const [isAdmin, setIsAdmin] = useState(JSON.parse(localStorage.getItem("isAdmin")) || false);
     const [isSuperAdmin, setIsSuperAdmin] = useState(JSON.parse(localStorage.getItem("isSuperAdmin")) || false);
+    const [isSuperAdminTab, setIsSuperAdminTab] = useState(true);
     const [usersOnline, setUsersOnline] = useState([]);
     const [events, setEvents] = useState([]);
     const [showNickModal, setShowNickModal] = useState(false);
@@ -205,7 +206,7 @@ export default function App() {
         setIsFetchingEvents(true);
         const start = format(startOfWeek(startDate, { weekStartsOn: 1 }), "yyyy-MM-dd"); // Monday start
         const end = format(addDays(startDate, 28), "yyyy-MM-dd");
-        fetch(`${API_URL}/ws/events/?start=${start}&end=${end}`)
+        fetch(`${API_URL}/legacy/events/?start=${start}&end=${end}`)
             .then(r => r.json())
             .then(setEvents)
             .then(
@@ -253,8 +254,11 @@ export default function App() {
 
     return (
         <>
-            {isSuperAdmin &&
-                <div className="px-4 flex flex-row justify-between text-xs italic text-gray-500 bg-gray-800">
+            {isSuperAdmin && isSuperAdminTab &&
+                <div
+                    className="px-4 flex flex-row justify-between text-xs italic text-gray-500 bg-gray-800"
+                    onClick={() => setIsSuperAdminTab(false)}
+                >
                     <div>
                         WebSocket Status: {connectionStatus} {readyState === ReadyState.OPEN && <span className="text-green-400">●</span>} {readyState === ReadyState.CLOSED && <span className="text-red-400">●</span>}
                     </div>
@@ -292,7 +296,7 @@ export default function App() {
 
                     <div>
                         <div>
-                            Přihlášen jako: <span className="font-mono">{nick || <i>nikdo</i>}</span> {!!isAdmin && <span className="text-sm text-yellow-400">(admin)</span>}
+                            Přihlášen jako: <span className="font-mono">{nick || <i>nikdo</i>}</span> {!!isAdmin && <span className="text-sm text-yellow-400">(admin)</span>} {!!isSuperAdmin && <span className="text-sm text-red-400">(superAdmin)</span>}
                             {!nick && <span className="text-sm text-red-400"> - musíš zadat nick!</span>}
                         </div>
                         <div className="flex flex-col md:flex-row justify-center gap-2 mb-4">
@@ -449,7 +453,7 @@ export default function App() {
                                                                                 <TrashIcon className="h-4 w-4 text-red-600 hover:text-red-800 cursor-pointer" onClick={async (e) => {
                                                                                     e.stopPropagation();
                                                                                     e.preventDefault();
-                                                                                    await fetch(`${API_URL}/events/${event.id}?nick=${encodeURIComponent(nick)}`, { method: "DELETE", headers: { "Content-Type": "application/json" } });
+                                                                                    await fetch(`${API_URL}/ws/events/${event.id}?nick=${encodeURIComponent(nick)}`, { method: "DELETE", headers: { "Content-Type": "application/json" } });
                                                                                     fetchEvents();
                                                                                 }} />
                                                                             ) : (

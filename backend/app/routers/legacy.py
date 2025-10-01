@@ -23,7 +23,7 @@ def post_event_to_discord(event_id: int, db: Session = Depends(get_db)):
     event = db.query(models.Event).filter(models.Event.id == event_id).first()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
-    
+
     if event.discord_url:
         raise HTTPException(status_code=400, detail="Event already posted to Discord")
 
@@ -37,3 +37,102 @@ def post_event_to_discord(event_id: int, db: Session = Depends(get_db)):
 
     # return schemas.DiscordPostResult(jump_url=jump_url)
     return schemas.EventOut.model_validate(event)
+
+# ---- Events ----
+@router.get("/events/", response_model=List[schemas.EventOut])
+def list_events(
+    start: date = Query(..., description="Start date inclusive (YYYY-MM-DD)"),
+    end: date = Query(..., description="End date inclusive (YYYY-MM-DD)"),
+    db: Session = Depends(get_db),
+):
+    if end < start:
+        raise HTTPException(status_code=400, detail="end must be >= start")
+
+    rows = (
+        db.query(models.Event)
+        .filter(models.Event.date >= start, models.Event.date <= end)
+        .order_by(models.Event.date.asc())
+        .all()
+    )
+    return [schemas.EventOut.model_validate(r) for r in rows]
+
+def get_image_url(event_type: str) -> Optional[str]:
+    if event_type == "Šarvátky (SH10)":
+        return "/bg-stronghold.jpg"
+    elif event_type == "Šarvátky (SH8)":
+        return "/bg-stronghold.jpg"
+    elif event_type == "Ofenzívy":
+        return "/bg-advances.png"
+    return None
+
+@router.post("/events/", response_model=schemas.EventOut, status_code=201)
+def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
+    print(payload)
+    # Authorization
+    if not admin_list.is_admin(payload.nick):
+        raise HTTPException(status_code=403, detail="Only admins can create events")
+
+    # Validate type
+    if payload.type not in settings.event_types:
+        raise HTTPException(status_code=400, detail="Unknown event type")
+
+    # Enforce at most 1 event per date
+    existing = db.query(models.Event).filter(models.Event.date == payload.date).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="There is already an event for this date")
+
+    # Persist event without discord_url first
+    event = models.Event(
+        date=payload.date,
+        time=payload.time,
+        type=payload.type,
+        commander=payload.commander,
+        created_by=payload.nick,
+        created_at=payload.timestamp,
+        message=payload.message,
+        discord_url=None,
+        image_url=None,
+    )
+    event.image_url = get_image_url(payload.type)
+
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+
+    return schemas.EventOut.model_validate(event)
+
+@router.put("/events/{event_id}", response_model=schemas.EventOut)
+def update_event(event_id: int, event_update: schemas.EventUpdate, db: Session = Depends(get_db)):
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    # Update only fields that are provided
+    update_data = event_update.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(event, field, value)
+
+    event.last_modified_by = event_update.nick
+    event.last_modified_at = event_update.timestamp
+
+    event.image_url = get_image_url(event.type)
+
+    db.commit()
+    db.refresh(event)
+    return schemas.EventOut.model_validate(event)
+
+
+@router.delete("/events/{event_id}", status_code=204)
+def delete_event(event_id: int, nick: str, db: Session = Depends(get_db)):
+    if not admin_list.is_admin(nick):
+        raise HTTPException(status_code=403, detail="Only admins can delete events")
+
+
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+
+    db.delete(event)
+    db.commit()
+    return None
