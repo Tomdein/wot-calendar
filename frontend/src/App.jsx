@@ -1,13 +1,21 @@
+// Core
 import { useEffect, useState, useRef, use } from "react";
+import useWebSocket, { ReadyState } from 'react-use-websocket';
+import { useSelector, useDispatch } from 'react-redux'
+
+// Slices
+import { mergeEvents, removeEvent, selectEventByDate } from './components/event/EventSlice'
+
+// UI
 import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons/react/24/solid'
 import { FaDiscord, FaAngleDoubleUp, FaAngleDoubleDown } from "react-icons/fa";
 import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
 import { RibbonContainer, RightCornerRibbon } from "./components/Ribbon";
-import useWebSocket, { ReadyState } from 'react-use-websocket';
 
 import defaultTheme from 'tailwindcss/defaultTheme'
 
+// Components
 import EventModal from "./components/EventModal";
 import NickModal from "./components/NickModal";
 import DefaultMessageModal from "./components/DefaultMessageModal";
@@ -215,6 +223,31 @@ export default function App() {
 
     }
 
+    function fakeAddEvent() {
+        const newEvent = {
+            id: Math.random().toString(36).substr(2, 9),
+            title: "Fake Event",
+            date: format(addDays(new Date(), 7), "yyyy-MM-dd"),
+        };
+        dispatch_redux(mergeEvents([newEvent]));
+        const newEvent2 = { ...newEvent, date: format(new Date(), "yyyy-MM-dd") };
+        dispatch_redux(mergeEvents([newEvent2]));
+    }
+
+    const events_redux = useSelector((state) => state.events);
+    const dispatch_redux = useDispatch();
+    useEffect(() => {
+        async function fetchEventsToRedux() {
+            const start = format(startOfWeek(startDate, { weekStartsOn: 1 }), "yyyy-MM-dd"); // Monday start
+            const end = format(addDays(startDate, 28), "yyyy-MM-dd");
+            const response = await fetch(`${API_URL}/legacy/events/?start=${start}&end=${end}`);
+            const data = await response.json();
+            dispatch_redux(mergeEvents(data));
+        }
+
+        fetchEventsToRedux();
+    }, []);
+
     useEffect(() => {
         fetchEvents();
         setRerenderTrigger(rerenderTrigger + 1);
@@ -265,9 +298,20 @@ export default function App() {
                     <div>
                         Users online ({usersOnline.length}): {usersOnline.map((u, i) => (<span key={i} className="font-mono">{u}{usersOnline.length - i > 1 && ", "}</span>))}
                     </div>
-                </div>}
+                </div>
+            }
             <div className="min-h-screen bg-gray-900 text-white px-4 pb-4">
-
+                {isSuperAdmin &&
+                    <>
+                        <div>
+                            events_redux: {events_redux.events.length}
+                        </div>
+                        <div>
+                            Redux events on {format(startDate, "d.M.yyyy")}: {selectEventByDate({ events: events_redux.events }, format(startDate, "yyyy-MM-dd")).length}
+                        </div>
+                        <button onClick={fakeAddEvent} className="px-3 py-2 rounded bg-purple-600 hover:bg-purple-700">Fake add event to Redux</button>
+                    </>
+                }
                 {/* TODO: md:items-center instead of flex-col or not */}
                 <div className="flex flex-col md:flex-row justify-between items-center">
 
