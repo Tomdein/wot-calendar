@@ -183,10 +183,6 @@ export default function App() {
     const todayStart = startOfDay(new Date());
     const isBeforeToday = (d) => startOfDay(d) < todayStart;
 
-    function handleSendMarkdown({ markdown, vars, processedMarkdown }) {
-        console.log("Sending Markdown:", { markdown, vars, processedMarkdown });
-    }
-
     var isAndroid = /(android)/i.test(navigator.userAgent);
 
     return (

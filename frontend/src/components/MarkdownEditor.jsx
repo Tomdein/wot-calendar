@@ -6,7 +6,7 @@ import remarkEmoji from 'remark-emoji';
 import { remarkTemplates } from "../utils/remarkTemplates";
 import { EmojiPicker } from '@ferrucc-io/emoji-picker';
 
-export default function MarkdownEditor({ onSend, vars, markdown, setMarkdown }) {
+export default function MarkdownEditor({ vars, markdown, setMarkdown }) {
     if (markdown === null || setMarkdown === null) {
         return (<div className="text-red-500">Missing markdown or setMarkdown prop!!!</div>);
     }
@@ -14,25 +14,6 @@ export default function MarkdownEditor({ onSend, vars, markdown, setMarkdown }) 
     const [showEmojiPopover, setShowEmojiPopover] = useState(false);
     const [showPopover, setShowPopover] = useState(false);
     const emojiCursorPos = useRef(0);
-
-    const handleSend = async () => {
-        // Process markdown with variables substituted using unified processor
-        const { unified } = await import('unified');
-        const remarkParse = (await import('remark-parse')).default;
-        const remarkStringify = (await import('remark-stringify')).default;
-
-        const processor = unified()
-            .use(remarkParse)
-            .use(remarkTemplates, vars)
-            .use(remarkStringify);
-
-        const processedMarkdown = await processor.process(markdown);
-        const processedMarkdownString = processedMarkdown.toString();
-
-        if (!!onSend) {
-            onSend({ markdown, vars, processedMarkdown: processedMarkdownString });
-        }
-    };
 
     const handleEmojiSelect = (emoji) => {
         const textBefore = markdown.substring(0, emojiCursorPos.current);
@@ -155,32 +136,6 @@ export default function MarkdownEditor({ onSend, vars, markdown, setMarkdown }) 
                         </div>
                     </div>
                 </div>
-
-                {!onSend && (<div className="flex flex-row justify-center">
-                    <button
-                        className="max-w-xs px-4 py-2 rounded-full bg-green-600 hover:bg-green-700 text-white"
-                        onClick={() => setMarkdown(localStorage.getItem("defaultMessage") || "")}
-                    >
-                        Load Default Message
-                    </button>
-                </div>)}
-
-                {!!onSend && (
-                    <div className="flex flex-row max-md:flex-col justify-center gap-4">
-                        <button
-                            className="max-w-xs px-4 py-2 rounded-full bg-green-600 hover:bg-green-700 text-white"
-                            onClick={() => setMarkdown(localStorage.getItem("defaultMessage") || "")}
-                        >
-                            Load Default Message
-                        </button>
-                        <button
-                            className="max-w-xs px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white"
-                            onClick={handleSend}
-                        >
-                            Send to Discord
-                        </button>
-                    </div>
-                )}
             </div>
 
 

@@ -84,10 +84,6 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         return await sendToDiscordFunc(event, nick, { ...event, nick: nick });
     };
 
-    function handleSendMarkdown({ markdown, vars, processedMarkdown }) {
-        console.log("Sending Markdown:", { markdown, vars, processedMarkdown });
-    }
-
     const updateScrollState = () => {
         if (!scrollRef.current) return;
 
@@ -199,7 +195,6 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         <div className={`${(!isFilledAll ? "mb-4" : "mb-10")} md:hidden`}>
                             <Collapsible title="Zpráva">
                                 <MarkdownEditor
-                                    onSend={handleSendMarkdown}
                                     vars={varsMarkdown}
                                     markdown={event.message || ""}
                                     setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
@@ -266,7 +261,6 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         <div className="flex-1 overflow-auto">
                             <CollapsibleHorizontal title="Zpráva">
                                 <MarkdownEditor
-                                    onSend={handleSendMarkdown}
                                     vars={varsMarkdown}
                                     markdown={event.message || ""}
                                     setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
