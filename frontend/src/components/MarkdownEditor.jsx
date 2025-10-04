@@ -25,21 +25,14 @@ export default function MarkdownEditor({ vars, markdown, setMarkdown }) {
     return (
         <div>
 
-            <div className="flex flex-col md:flex-col gap-4">
-                <div className="flex flex-col md:flex-row gap-4">
-                    {/* Editor Panel */}
-                    <div className="flex-1 flex flex-col">
+            <div className="flex flex-col gap-4">
+                {/* Editor Panel */}
+                <div className="flex-1 flex flex-col">
+                    <div className="flex justify-between items-center mb-2">
 
-                        <div className="relative w-full">
-                            <textarea
-                                className="w-full h-48 field-sizing-content p-2 rounded border bg-gray-800 text-white pr-10"
-                                value={markdown}
-                                onChange={(e) => setMarkdown(e.target.value)}
-                                onSelect={(event) => { emojiCursorPos.current = event.target.selectionStart; }}
-                            />
-
+                        <div className="flex flex-row gap-2">
                             {/* Icon Emoji Trigger in Top-Right */}
-                            <div className="absolute top-2 right-5">
+                            <div className="relative">
 
                                 {/* Info Icon (can replace with your own PNG/SVG) */}
                                 <svg
@@ -61,14 +54,14 @@ export default function MarkdownEditor({ vars, markdown, setMarkdown }) {
 
 
                                 {/* Hover Tooltip */}
-                                <div className="absolute right-0 mt-1 hidden peer-hover:block bg-black text-white text-xs rounded px-2 py-1 whitespace-pre z-20">
+                                <div className="absolute left-0 -translate-x-2 px-2 py-1 mt-1 hidden peer-hover:block bg-black text-white text-xs rounded whitespace-pre z-20">
                                     Emoji
                                 </div>
                             </div>
 
 
                             {/* Icon Trigger in Top-Right */}
-                            <div className="absolute top-10 right-5">
+                            <div className="relative">
 
                                 {/* Info Icon (can replace with your own PNG/SVG) */}
                                 <svg
@@ -87,16 +80,31 @@ export default function MarkdownEditor({ vars, markdown, setMarkdown }) {
 
 
                                 {/* Hover Tooltip */}
-                                <div className="absolute mt-1 hidden peer-hover:block bg-black text-white text-xs rounded px-2 py-1 whitespace-pre max-w-[12rem] overflow-x-hidden z-20">
+                                <div className="absolute left-0 -translate-x-2 px-2 py-1 mt-1 hidden peer-hover:block bg-black text-white text-xs rounded whitespace-pre max-w-[12rem] overflow-x-visible z-20">
                                     {Object.entries(vars)
-                                        .map(([k, v]) => `${k}: ${v}`)
+                                        .map(([k, v]) => {
+                                            if (k !== "message") return `${k}: ${v}`;
+                                            return null;
+                                        })
+                                        .filter((line) => line !== null)
                                         .join("\n")}
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <div className="relative w-full">
+                        <textarea
+                            className="w-full field-sizing-content p-2 rounded border bg-gray-800 text-white pr-10"
+                            value={markdown}
+                            onChange={(e) => setMarkdown(e.target.value)}
+                            onSelect={(event) => { emojiCursorPos.current = event.target.selectionStart; }}
+                        />
 
 
-                            {/* Click Popover */}
-                            {/* {showPopover && (
+
+                        {/* Click Popover */}
+                        {/* {showPopover && (
                         <div className="absolute top-12 right-4 w-56 bg-gray-900 text-white rounded shadow-lg p-3 z-30">
                             <div className="flex justify-between items-center mb-2">
                                 <span className="font-semibold">Variables</span>
@@ -117,12 +125,10 @@ export default function MarkdownEditor({ vars, markdown, setMarkdown }) {
                             </ul>
                         </div>
                     )} */}
-                        </div>
-
                     </div>
 
                     {/* Preview Panel */}
-                    <div className="flex-1 p-4 bg-gray-900 rounded border overflow-auto">
+                    <div className="flex-1 p-4 bg-gray-900 rounded border overflow-visible">
                         <div className="prose prose-invert max-w-none">
                             <ReactMarkdown
                                 remarkPlugins={[
