@@ -26,7 +26,7 @@ const handleCreateEvent = async (event, nick, sendMessageToDiscord) => {
 
     if (!resp.ok) {
         const err = await resp.json();
-        alert(err.detail || "Error creating event");
+        alertFastapiError(err, "Error creating event: ");
         return resp;
     }
 
@@ -65,7 +65,7 @@ const handleUpdateEvent = async (event, nick) => {
 
     if (!resp.ok) {
         const err = await resp.json();
-        alert(err.detail || "Error updating event");
+        alertFastapiError(err, "Error updating event: ");
         return resp;
     }
 
@@ -88,41 +88,65 @@ const handleDeleteEvent = async (event, nick, needsConfirmation = true) => {
 
     if (!resp.ok) {
         const err = await resp.json();
-        alert(err.detail || "Error deleting event");
+        alertFastapiError(err, "Error deleting event: ");
         return resp;
     }
 
     return resp;
 };
 
-async function sendToDiscord(event, varsMarkdown) {
+async function sendToDiscord(event, nick, varsMarkdown) {
 
-    // const { unified } = await import('unified');
-    // const remarkParse = (await import('remark-parse')).default;
-    // const remarkStringify = (await import('remark-stringify')).default;
-    // const remarkTemplates = (await import('../utils/remarkTemplates')).remarkTemplates;
+    const { unified } = await import('unified');
+    const remarkParse = (await import('remark-parse')).default;
+    const remarkStringify = (await import('remark-stringify')).default;
+    const remarkTemplates = (await import('../utils/remarkTemplates')).remarkTemplates;
 
-    // const processor = unified()
-    //     .use(remarkParse)
-    //     .use(remarkTemplates, varsMarkdown)
-    //     .use(remarkStringify);
+    const processor = unified()
+        .use(remarkParse)
+        .use(remarkTemplates, varsMarkdown)
+        .use(remarkStringify);
 
-    // const processedMarkdown = await processor.process(event.message);
-    // const processedMarkdownString = processedMarkdown.toString();
+    const processedMarkdown = await processor.process(event.message);
+    const processedMarkdownString = processedMarkdown.toString();
 
-    // var editedEvent = event;
-    // editedEvent.message = processedMarkdownString;
+    var editedEvent = structuredClone(event);
+    editedEvent.message = processedMarkdownString;
 
-    // await handleUpdateEvent(editedEvent, [], () => { }, varsMarkdown.nick);
-    // const respDiscord = await fetch(`${API_URL}/legacy/events/${event.id}/post_to_discord`, {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    // });
-    // if (!respDiscord.ok) {
-    //     const err = await respDiscord.json();
-    //     alert(err.detail || "Error posting to Discord");
-    //     return
-    // }
+    await handleUpdateEvent(editedEvent, varsMarkdown.nick);
 
-    // return await respDiscord.json();
+    const respDiscord = await fetch(`${API_URL}/legacy/events/${event.id}/post_to_discord?nick=${encodeURIComponent(nick)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick: nick }),
+    });
+    if (!respDiscord.ok) {
+        const err = await respDiscord.json();
+        alertFastapiError(err, "Error posting to Discord: ");
+        return
+    }
+
+    return await respDiscord.json();
+}
+
+function alertFastapiError(err, info) {
+    if (!err) {
+        alert(info + "Unknown error occurred");
+        return;
+    }
+    else if (err.detail && Array.isArray(err.detail)) {
+        const messages = err.detail.map(e => e.msg || JSON.stringify(e)).join("\n");
+        alert(info + "\n" + messages);
+        return;
+    }
+    else if (err.detail) {
+        alert(info + err.detail);
+        return;
+    }
+    else if (typeof err === "string") {
+        alert(info + err);
+        return;
+    }
+
+    alert(info + JSON.stringify(err));
 }

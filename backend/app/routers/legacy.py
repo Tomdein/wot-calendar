@@ -21,13 +21,25 @@ discord_client = DiscordClient(
 
 # ---- Post event to Discord ----
 @router.post("/events/{event_id}/post_to_discord", response_model=schemas.EventOut)
-def post_event_to_discord(event_id: int, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+def post_event_to_discord(
+        event_id: int,
+        background_tasks: BackgroundTasks,
+        nick: str = Query(..., description="Nickname of the user performing the action"),
+        db: Session = Depends(get_db)
+    ):
+    # Authorization
+    if not admin_list.is_admin(nick):
+        raise HTTPException(status_code=403, detail="Only admins can create events")
+
     event = db.query(models.Event).filter(models.Event.id == event_id).first()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
 
     if event.discord_url:
         raise HTTPException(status_code=400, detail="Event already posted to Discord")
+
+    if not event.message:
+        raise HTTPException(status_code=400, detail="Event message is empty, cannot post to Discord")
 
     jump_url = discord_client.post_event(event, content=event.message)
     if not jump_url:
@@ -79,7 +91,6 @@ def create_event(
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
-    print(payload)
     # Authorization
     if not admin_list.is_admin(payload.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")

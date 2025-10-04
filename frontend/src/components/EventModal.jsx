@@ -81,16 +81,8 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     };
 
     const sendToDiscord = async () => {
-        return await sendToDiscordFunc(event);
+        return await sendToDiscordFunc(event, nick, { ...event, nick: nick });
     };
-
-    async function sendToDiscordAndUpdate(event) {
-        const newEvent = await sendToDiscord(event);
-        if (!newEvent) return;
-
-        // Update event in state
-        setEditEvent(newEvent);
-    }
 
     function handleSendMarkdown({ markdown, vars, processedMarkdown }) {
         console.log("Sending Markdown:", { markdown, vars, processedMarkdown });
@@ -243,21 +235,21 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                             <div className="flex flex-col justify-between gap-2 mb-2">
                                 <Button
-                                    onClick={handleUpdateEvent}
+                                    onClick={() => handleUpdateEvent(event, nick)}
                                     className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full flex-1"
                                 >
                                     Update
                                 </Button>
 
                                 <Button
-                                    onClick={handleDeleteEvent}
+                                    onClick={() => handleDeleteEvent(event, nick)}
                                     className="px-3 py-2 bg-red-600 hover:bg-red-700 rounded-full flex-1"
                                 >
                                     Delete
                                 </Button>
                                 <Button
                                     disabled={!!(event.discord_url)}
-                                    onClick={() => { sendToDiscordAndUpdate(event) }}
+                                    onClick={() => { sendToDiscord() }}
                                     className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded-full flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     Send to Discord
