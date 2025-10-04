@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, use } from "react";
 import { twMerge } from 'tailwind-merge';
+import { useSelector } from "react-redux";
 import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button, RadioGroup, Radio } from "@headlessui/react";
 import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
@@ -16,7 +17,8 @@ import {
     sendToDiscord as sendToDiscordFunc
 } from "../utils/handlersDiscord";
 
-export default function EventModal({ show, onClose, isEditEvent, event, setEvent, nick, events, setEvents, eventTypes, fetchEventsFn, className = "", ...props }) {
+export default function EventModal({ show, onClose, isEditEvent, event, setEvent, eventTypes, className = "", ...props }) {
+    const nick = useSelector(state => state.auth.nick);
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
 
     // For equal height columns in event modal
@@ -56,13 +58,13 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     }
 
     const handleCreateEvent = () => {
-        handleCreateEventFunc(event, events, setEvents, createFormSendToDiscord, nick);
+        handleCreateEventFunc(event, nick, createFormSendToDiscord);
         onClose();
     }
 
     // Update event (PUT or PATCH request to your API)
     const handleUpdateEvent = async () => {
-        const resp = await handleUpdateEventFunc(event, events, setEvents, nick);
+        const resp = await handleUpdateEventFunc(event, nick);
 
         if (resp.ok) {
             onClose();
@@ -71,7 +73,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
     // Delete event with confirmation
     const handleDeleteEvent = async () => {
-        const resp = await handleDeleteEventFunc(event, events, setEvents, nick, fetchEventsFn);
+        const resp = await handleDeleteEventFunc(event, nick);
 
         if (resp.ok) {
             onClose();
@@ -88,7 +90,6 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
         // Update event in state
         setEditEvent(newEvent);
-        setEvents(e => e.map(ev => ev.id === newEvent.id ? newEvent : ev));
     }
 
     function handleSendMarkdown({ markdown, vars, processedMarkdown }) {

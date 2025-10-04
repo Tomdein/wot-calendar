@@ -39,16 +39,15 @@ def set_nick(payload: schemas.Auth, db: Session = Depends(get_db)):
 
     return schemas.AuthInfo(nick=nick, isAdmin=is_admin, isSuperAdmin=is_superadmin)
 
-@router.get("/ws-create-token", response_model=schemas.WSCreateToken)
-def create_ws_token(nick = Query(..., description="User nickname"), db: Session = Depends(get_db)):
+@router.post("/ws-pair-token-nick", response_model=schemas.WSPairTokenOut)
+def pair_ws_token(payload: schemas.WSPairToken, db: Session = Depends(get_db)):
 
-    nick = nick.strip()
+    nick = payload.nick.strip()
     if not nick:
         nick = "anonymous"
-        
-    token = token_store.generate_token(user_id=nick)
-    print(schemas.WSCreateToken(token=token))
-    return schemas.WSCreateToken(token=token)
+
+    token = token_store.pair_nick_to_token(payload.token, nick)
+    return schemas.WSPairTokenOut(success=True)
 
 @router.get("/ws-get-tokens", response_model=schemas.WSTokensDict)
 def get_ws_tokens(payload: schemas.Auth, db: Session = Depends(get_db)):

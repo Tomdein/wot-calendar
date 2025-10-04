@@ -8,16 +8,24 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
 # from app.database import get_db
 # from app.services.adminlist import admin_list
 
-from app.services.websocket_manager import ws_manager
+from app.services.websocket_manager import ws_manager_general
 
 router = APIRouter(prefix="/ws", tags=["WebSocket Info"])
 
 @router.websocket("/general")
 async def online_users(websocket: WebSocket, token = Query(..., description="User token"), nick = Query(..., description="User nickname")):
-    await ws_manager.connect(websocket, token, nick)
+    if not token:
+        await websocket.close(code=1008)  # Policy Violation
+        return
+
+    if nick is None or nick.strip() == "" or nick.lower() == "null":
+        nick = "Anonymous"
+
+    print("WebSocket connection attempt", nick)
+
+    await ws_manager_general.connect(websocket, token, nick)
     try:
         while True:
             data = await websocket.receive_text()
-            # await ws_manager._broadcast_online_users()
     except WebSocketDisconnect:
-        await ws_manager.disconnect(websocket)
+        await ws_manager_general.disconnect(websocket)

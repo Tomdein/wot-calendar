@@ -6,11 +6,9 @@ class TokenStore:
         self._tokens = {}
         self._lock = threading.Lock()
 
-    def generate_token(self, user_id=None):
-        token = uuid.uuid4().hex
+    def pair_nick_to_token(self, token, nick):
         with self._lock:
-            self._tokens[token] = user_id
-        return token
+            self._tokens[token] = nick
 
     def remove_token(self, token):
         with self._lock:
@@ -28,4 +26,4 @@ class TokenStore:
         with self._lock:
             return dict(self._tokens)
 
-token_store = TokenStore()  
+token_store = TokenStore()

@@ -10,8 +10,12 @@ class AuthInfo(BaseModel):
     isAdmin: Annotated[Optional[bool], Field(default=None)]
     isSuperAdmin: Annotated[Optional[bool], Field(default=None)]
 
-class WSCreateToken(BaseModel):
+class WSPairToken(BaseModel):
     token: str
+    nick: str
+
+class WSPairTokenOut(BaseModel):
+    success: bool
 
 class WSTokensDict(BaseModel):
     tokens: dict[str, Optional[str]]

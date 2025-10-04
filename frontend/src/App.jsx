@@ -1,10 +1,16 @@
 // Core
 import { useEffect, useState, useRef, use } from "react";
-import useWebSocket, { ReadyState } from 'react-use-websocket';
+import { ReadyState } from 'react-use-websocket';
 import { useSelector, useDispatch } from 'react-redux'
 
 // Slices
-import { mergeEvents, removeEvent, selectEventByDate } from './components/event/EventSlice'
+import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
+import { setNick, setIsAdmin, setIsSuperAdmin } from './components/nick/authSlice'
+
+// RTK Query
+import WebSocketGeneralInfoManager from "./components/general-info/wsGeneralInfoManager";
+import WebSocketEventManager from "./components/event/wsEventManager";
+import { useGetEventsQuery, useGetEventTypesQuery } from "./store/api";
 
 // UI
 import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons/react/24/solid'
@@ -21,6 +27,7 @@ import NickModal from "./components/NickModal";
 import DefaultMessageModal from "./components/DefaultMessageModal";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import ContextMenu from "./components/ContextMenu";
+import TokenSender from "./components/token/tokenSender";
 
 import { handleDeleteEvent, sendToDiscord } from "./utils/handlersDiscord";
 
@@ -28,27 +35,17 @@ import { API_URL } from "./utils/const";
 import { API_WS_URL } from "./utils/const";
 
 export default function App() {
-    const [nick, setNick] = useState(localStorage.getItem("nick") || "");
-    const [isAdmin, setIsAdmin] = useState(JSON.parse(localStorage.getItem("isAdmin")) || false);
-    const [isSuperAdmin, setIsSuperAdmin] = useState(JSON.parse(localStorage.getItem("isSuperAdmin")) || false);
-    const [isSuperAdminTab, setIsSuperAdminTab] = useState(true);
-    const [usersOnline, setUsersOnline] = useState([]);
-    const [events, setEvents] = useState([]);
+    const [showSuperAdminTab, setShowSuperAdminTab] = useState(true);
     const [showNickModal, setShowNickModal] = useState(false);
     const [showDefaultMessageModal, setShowDefaultMessageModal] = useState(false);
     const [showEventModal, setShowEventModal] = useState(false);
     const [showEditEventModal, setShowEditEventModal] = useState(false);
-    const [eventTypes, setEventTypes] = useState([]);
-    const [isFetchingEvents, setIsFetchingEvents] = useState(false);
 
     const [startDate, setStartDate] = useState(new Date());
-    const [rerenderTrigger, setRerenderTrigger] = useState(0); // to force re-render when needed
 
-    const [message, setMessage] = useState("");
-    function handleSubmit() {
-        console.log("Raw message:", message);
-        // Optionally send to backend, which can replace {commander}, etc.
-    }
+    const nick = useSelector(state => state.auth.nick);
+    const isAdmin = useSelector(state => state.auth.isAdmin);
+    const isSuperAdmin = useSelector(state => state.auth.isSuperAdmin);
 
     // Event form state
     const [editEvent, setEditEvent] = useState({
@@ -91,12 +88,6 @@ export default function App() {
     // ============================================================
 
     // ==================== LocalStorage sync =====================
-    useEffect(() => {
-        localStorage.setItem("nick", nick);
-        localStorage.removeItem("isAdmin");
-        localStorage.removeItem("isSuperAdmin");
-        console.log("Nick changed", nick);
-    }, [nick]);
 
     const isLoggingPending = useRef(false); // If too many nick changes happen too quickly, avoid spamming login requests
     const isLoggingIn = useRef(false);
@@ -112,7 +103,6 @@ export default function App() {
         });
 
         const data = await resp.json();
-        console.log(data)
 
         // If during the fetch, the nick changed again, re-login
         if (isLoggingPending.current) {
@@ -121,22 +111,21 @@ export default function App() {
         }
 
         if ("isAdmin" in data) {
-            setIsAdmin(data.isAdmin);
-            localStorage.setItem("isAdmin", data.isAdmin);
+            dispatch(setIsAdmin(data.isAdmin));
         } else {
-            setIsAdmin(false);
+            dispatch(setIsAdmin(false));
         }
 
         if ("isSuperAdmin" in data) {
-            setIsSuperAdmin(data.isSuperAdmin);
-            localStorage.setItem("isSuperAdmin", data.isSuperAdmin);
+            dispatch(setIsSuperAdmin(data.isSuperAdmin));
         }
         else {
-            setIsSuperAdmin(false);
+            dispatch(setIsSuperAdmin(false));
         }
 
         isLoggingPending.current = false;
         isLoggingIn.current = false;
+        localStorage.setItem("nick", nick);
     }
 
     useEffect(() => {
@@ -149,109 +138,24 @@ export default function App() {
             isLoggingPending.current = true;
         }
     }, [nick,]);
-
-    // ========================= WebSocket ========================
-    const isFetchingToken = useRef(false);
-    useEffect(() => {
-        async function fetchToken() {
-            if (!localStorage.getItem("token")) {
-
-                const params = new URLSearchParams();
-                params.append("nick", nick || "anonymous");
-                const resp = await fetch(`${API_URL}/ws-create-token?${params}`, {
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                });
-
-                const data = await resp.json();
-                localStorage.setItem("token", data.token);
-
-                isFetchingToken.current = false;
-            }
-        }
-
-        if (!isFetchingToken.current) {
-            isFetchingToken.current = true;
-            fetchToken();
-        }
-    }, []);
-    const token = localStorage.getItem("token");
-
-    var tabID = useRef(sessionStorage.tabID ? sessionStorage.tabID : Math.random());
-    const params = new URLSearchParams();
-    const [socketUrl, setSocketUrl] = useState(`${API_WS_URL}/ws/general`);
-    const { sendJsonMessage, readyState } = useWebSocket(socketUrl, {
-        queryParams: { token: token + tabID.current, nick: nick },
-        onOpen: () => console.log('WebSocket connection established'),
-        onClose: () => console.log('WebSocket connection closed'),
-        onMessage: (message) => {
-            console.log('Received message:', message);
-            const users = JSON.parse(message.data).users;
-            setUsersOnline(users);
-        },
-        onError: (error) => console.error('WebSocket error:', error),
-        share: true,
-        reconnectAttempts: 10,
-        reconnectInterval: 3000,
-    });
-
-    const connectionStatus = {
-        [ReadyState.CONNECTING]: 'Connecting',
-        [ReadyState.OPEN]: 'Open',
-        [ReadyState.CLOSING]: 'Closing',
-        [ReadyState.CLOSED]: 'Closed',
-        [ReadyState.UNINSTANTIATED]: 'Uninstantiated',
-    }[readyState];
     // ============================================================
 
-    useEffect(() => {
-        fetch(`${API_URL}/events/types`).then(r => r.json()).then(setEventTypes);
-    }, []);
+    // =================== Fetch RTK Query data ===================
+    const start_rtk_query = format(startOfWeek(startDate, { weekStartsOn: 1 }), "yyyy-MM-dd"); // Monday start
+    const end_rtk_query = format(addDays(startDate, 28), "yyyy-MM-dd");
+    const { data: events = [], error: eventsError, isLoading: isFetchingEvents } = useGetEventsQuery({ start: start_rtk_query, end: end_rtk_query });
+    const { data: eventTypes = [], error: eventTypesError, isLoading: eventTypesLoading } = useGetEventTypesQuery();
+    // ============================================================
 
-    function fetchEvents() {
-        setIsFetchingEvents(true);
-        const start = format(startOfWeek(startDate, { weekStartsOn: 1 }), "yyyy-MM-dd"); // Monday start
-        const end = format(addDays(startDate, 28), "yyyy-MM-dd");
-        fetch(`${API_URL}/legacy/events/?start=${start}&end=${end}`)
-            .then(r => r.json())
-            .then(setEvents)
-            .then(
-                setTimeout(() => setIsFetchingEvents(false), 500) // fake loading indicator for 500ms
-            );
+    // ========================= WebSocket ========================
+    TokenSender();  // Keep token in backend in sync
+    const { connectionStatus, readyState } = WebSocketGeneralInfoManager();
+    const usersOnline = useSelector(state => state.general.users_online);
+    const { connectionStatus: connectionStatusEvents, readyState: readyStateEvents } = WebSocketEventManager();
+    // ============================================================
 
-    }
 
-    function fakeAddEvent() {
-        const newEvent = {
-            id: Math.random().toString(36).substr(2, 9),
-            title: "Fake Event",
-            date: format(addDays(new Date(), 7), "yyyy-MM-dd"),
-        };
-        dispatch_redux(mergeEvents([newEvent]));
-        const newEvent2 = { ...newEvent, date: format(new Date(), "yyyy-MM-dd") };
-        dispatch_redux(mergeEvents([newEvent2]));
-    }
-
-    const events_redux = useSelector((state) => state.events);
-    const dispatch_redux = useDispatch();
-    useEffect(() => {
-        async function fetchEventsToRedux() {
-            const start = format(startOfWeek(startDate, { weekStartsOn: 1 }), "yyyy-MM-dd"); // Monday start
-            const end = format(addDays(startDate, 28), "yyyy-MM-dd");
-            const response = await fetch(`${API_URL}/legacy/events/?start=${start}&end=${end}`);
-            const data = await response.json();
-            dispatch_redux(mergeEvents(data));
-        }
-
-        fetchEventsToRedux();
-    }, []);
-
-    useEffect(() => {
-        fetchEvents();
-        setRerenderTrigger(rerenderTrigger + 1);
-    }, [startDate]);
+    const dispatch = useDispatch();
 
     const openEditModal = (event) => {
         setEditEvent(event);
@@ -287,10 +191,10 @@ export default function App() {
 
     return (
         <>
-            {isSuperAdmin && isSuperAdminTab &&
+            {isSuperAdmin && showSuperAdminTab &&
                 <div
                     className="px-4 flex flex-row justify-between text-xs italic text-gray-500 bg-gray-800"
-                    onClick={() => setIsSuperAdminTab(false)}
+                    onClick={() => setShowSuperAdminTab(false)}
                 >
                     <div>
                         WebSocket Status: {connectionStatus} {readyState === ReadyState.OPEN && <span className="text-green-400">●</span>} {readyState === ReadyState.CLOSED && <span className="text-red-400">●</span>}
@@ -303,13 +207,23 @@ export default function App() {
             <div className="min-h-screen bg-gray-900 text-white px-4 pb-4">
                 {isSuperAdmin &&
                     <>
-                        <div>
+                        {/* <div>
                             events_redux: {events_redux.events.length}
                         </div>
                         <div>
                             Redux events on {format(startDate, "d.M.yyyy")}: {selectEventByDate({ events: events_redux.events }, format(startDate, "yyyy-MM-dd")).length}
                         </div>
-                        <button onClick={fakeAddEvent} className="px-3 py-2 rounded bg-purple-600 hover:bg-purple-700">Fake add event to Redux</button>
+                        <button onClick={fakeAddEvent} className="px-3 py-2 rounded bg-purple-600 hover:bg-purple-700">Fake add event to Redux</button> */}
+                        <div>
+                            events_redux_query: {events?.length}
+                        </div>
+                        <div>
+                            events_redux_query_loading: {isFetchingEvents.toString()}
+                        </div>
+                        <div>
+                            Redux Query events on {format(startDate, "d.M.yyyy")}: {selectEventByDate({ events: events }, format(startDate, "yyyy-MM-dd")).length}
+                        </div>
+                        {/* <button onClick={fakeAddEvent} className="px-3 py-2 rounded bg-purple-600 hover:bg-purple-700">Fake add event to Redux</button> */}
                     </>
                 }
                 {/* TODO: md:items-center instead of flex-col or not */}
@@ -373,14 +287,14 @@ export default function App() {
                                             <FaAngleDoubleDown className={`relative right-0 h-6 w-6 rounded-full`} />
                                         </ButtonSlideOut>
 
-                                        <button
+                                        {/* <button
                                             className="p-1 hover:text-gray-200 rounded-full duration-300 hover:bg-gray-700"
                                             onClick={() => { fetchEvents(); setRerenderTrigger(rerenderTrigger + 1); }}
                                         >
                                             <div>
                                                 <ArrowPathIcon className={`relative right-0 h-6 w-6 rounded-full hover:scale-110 hover:bg-gray-700 transition duration-300 ${isFetchingEvents ? "animate-spin text-gray-200" : ""}`} />
                                             </div>
-                                        </button>
+                                        </button> */}
                                     </div>
                                 </div>
                             </div>
@@ -416,7 +330,7 @@ export default function App() {
                                                         <div onClick={() => sendToDiscord(event, { ...event, nick: nick })} className="px-2 rounded-full bg-blue-600 hover:bg-blue-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Send</div>
                                                     )}
                                                     <div onClick={(e) => { openEditModal(e); e.stopPropagation(); e.preventDefault(); }} className="px-2 rounded-full bg-green-600 hover:bg-green-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">{event ? "Edit" : "Create"}</div>
-                                                    {event && (<div onClick={() => handleDeleteEvent(event, events, setEvents, nick, fetchEvents, false)} className="px-2 rounded-full bg-red-800 hover:bg-red-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Delete</div>)}
+                                                    {event && (<div onClick={() => handleDeleteEvent(event, nick)} className="px-2 rounded-full bg-red-800 hover:bg-red-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Delete</div>)}
                                                     {disableOldAndEmpty && !ctrlHeld && (<div className="absolute bottom-full w-35 -translate-x-1/4 -translate-y-full rounded-md text-center opacity-80 bg-gray-600 hover:bg-gray-700 italic text-gray-300 shadow-lg border border-gray-700"> Press ctrl and click to close </div>)}
                                                 </div>
                                             )}
@@ -497,8 +411,7 @@ export default function App() {
                                                                                 <TrashIcon className="h-4 w-4 text-red-600 hover:text-red-800 cursor-pointer" onClick={async (e) => {
                                                                                     e.stopPropagation();
                                                                                     e.preventDefault();
-                                                                                    await fetch(`${API_URL}/ws/events/${event.id}?nick=${encodeURIComponent(nick)}`, { method: "DELETE", headers: { "Content-Type": "application/json" } });
-                                                                                    fetchEvents();
+                                                                                    handleDeleteEvent(event, nick, false);
                                                                                 }} />
                                                                             ) : (
                                                                                 <PencilSquareIcon className="h-4 w-4 text-blue-600 hover:text-blue-800 cursor-pointer" onClick={(e) => {
@@ -562,7 +475,7 @@ export default function App() {
                     show={showNickModal}
                     onClose={() => { setShowNickModal(false); }}
                     nick={nick}
-                    setNick={setNick}
+                    setNick={(nick) => { dispatch(setNick(nick)); }}
                     className="z-100"
                 />
 
@@ -581,9 +494,7 @@ export default function App() {
                     setEvent={setEditEvent}
                     nick={nick}
                     events={events}
-                    setEvents={setEvents}
                     eventTypes={eventTypes}
-                    fetchEventsFn={fetchEvents}
                     className="z-100"
                     onTouchMove={(e) => {
                         if (e.changedTouches.length === 1) {

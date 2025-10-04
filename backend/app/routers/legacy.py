@@ -1,6 +1,6 @@
 from datetime import date
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app import schemas, models
@@ -8,6 +8,8 @@ from app.database import get_db
 from app.services.adminlist import admin_list
 from app.services.discord import DiscordClient
 from app.config import settings
+
+from app.services.websocket_manager import ws_manager_events
 
 router = APIRouter(prefix="/legacy", tags=["Legacy Events"])
 
@@ -19,7 +21,7 @@ discord_client = DiscordClient(
 
 # ---- Post event to Discord ----
 @router.post("/events/{event_id}/post_to_discord", response_model=schemas.EventOut)
-def post_event_to_discord(event_id: int, db: Session = Depends(get_db)):
+def post_event_to_discord(event_id: int, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     event = db.query(models.Event).filter(models.Event.id == event_id).first()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -34,6 +36,12 @@ def post_event_to_discord(event_id: int, db: Session = Depends(get_db)):
     event.discord_url = jump_url
     db.commit()
     db.refresh(event)
+
+
+    background_tasks.add_task(
+        ws_manager_events.broadcast_events_update,
+        schemas.EventOut.model_validate(event).model_dump()
+    )
 
     # return schemas.DiscordPostResult(jump_url=jump_url)
     return schemas.EventOut.model_validate(event)
@@ -66,7 +74,11 @@ def get_image_url(event_type: str) -> Optional[str]:
     return None
 
 @router.post("/events/", response_model=schemas.EventOut, status_code=201)
-def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
+def create_event(
+    payload: schemas.EventCreate,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db)
+):
     print(payload)
     # Authorization
     if not admin_list.is_admin(payload.nick):
@@ -99,10 +111,21 @@ def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(event)
 
+    # Add background task to broadcast the update
+    background_tasks.add_task(
+        ws_manager_events.broadcast_events_update,
+        schemas.EventOut.model_validate(event).model_dump()
+    )
+
     return schemas.EventOut.model_validate(event)
 
 @router.put("/events/{event_id}", response_model=schemas.EventOut)
-def update_event(event_id: int, event_update: schemas.EventUpdate, db: Session = Depends(get_db)):
+def update_event(
+    event_id: int,
+    event_update: schemas.EventUpdate,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db)
+):
     event = db.query(models.Event).filter(models.Event.id == event_id).first()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -119,20 +142,37 @@ def update_event(event_id: int, event_update: schemas.EventUpdate, db: Session =
 
     db.commit()
     db.refresh(event)
+
+    # Add background task to broadcast the update
+    background_tasks.add_task(
+        ws_manager_events.broadcast_events_update,
+        schemas.EventOut.model_validate(event).model_dump()
+    )
+
     return schemas.EventOut.model_validate(event)
 
 
 @router.delete("/events/{event_id}", status_code=204)
-def delete_event(event_id: int, nick: str, db: Session = Depends(get_db)):
+def delete_event(
+    event_id: int,
+    nick: str,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db)
+):
     if not admin_list.is_admin(nick):
         raise HTTPException(status_code=403, detail="Only admins can delete events")
-
 
     event = db.query(models.Event).filter(models.Event.id == event_id).first()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
 
-
     db.delete(event)
     db.commit()
+
+    # Add background task to broadcast the deletion
+    background_tasks.add_task(
+        ws_manager_events.broadcast_events_delete,
+        event_id
+    )
+
     return None

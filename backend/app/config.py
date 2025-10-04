@@ -14,13 +14,13 @@ load_dotenv()
 class Settings(BaseSettings):
     # CORS
     cors_allow_origins: Union[str, list[str]] = Field(default="*")
-    
+
     model_config = {
         "env_file": ".env",
         "env_file_encoding": "utf-8",
         "extra": "ignore"
     }
-    
+
     def get_cors_origins_list(self) -> list[str]:
         """Convert CORS origins to list format"""
         if isinstance(self.cors_allow_origins, str):
