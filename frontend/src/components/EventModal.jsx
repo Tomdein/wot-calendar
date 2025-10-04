@@ -201,7 +201,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 <MarkdownEditor
                                     onSend={handleSendMarkdown}
                                     vars={varsMarkdown}
-                                    markdown={event.message}
+                                    markdown={event.message || ""}
                                     setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
                                 />
                             </Collapsible>
@@ -268,7 +268,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 <MarkdownEditor
                                     onSend={handleSendMarkdown}
                                     vars={varsMarkdown}
-                                    markdown={event.message}
+                                    markdown={event.message || ""}
                                     setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
                                 />
                             </CollapsibleHorizontal>

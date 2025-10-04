@@ -29,7 +29,7 @@ export default function MarkdownEditor({ onSend, vars, markdown, setMarkdown }) 
         const processedMarkdown = await processor.process(markdown);
         const processedMarkdownString = processedMarkdown.toString();
 
-        if (onSend) {
+        if (!!onSend) {
             onSend({ markdown, vars, processedMarkdown: processedMarkdownString });
         }
     };
@@ -165,7 +165,7 @@ export default function MarkdownEditor({ onSend, vars, markdown, setMarkdown }) 
                     </button>
                 </div>)}
 
-                {onSend && (
+                {!!onSend && (
                     <div className="flex flex-row max-md:flex-col justify-center gap-4">
                         <button
                             className="max-w-xs px-4 py-2 rounded-full bg-green-600 hover:bg-green-700 text-white"
