@@ -35,6 +35,9 @@ Dojdu 👍🏼  **x**  👎🏼  Nedojdu
                     <Button onClick={handleResetMessage} className="gap-2 max-w-xs rounded-full px-3 py-1.5 bg-red-600 hover:bg-red-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Reset</Button>
                 </div>
                 <div className="flex flex-row justify-center">
+                    <Button onClick={handleResetMessage} className="gap-2 max-w-xs rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">reLoad default</Button>
+                </div>
+                <div className="flex flex-row justify-center">
                     <Button onClick={handleSetMessage} className="gap-2 max-w-xs rounded-full px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Save</Button>
                 </div>
             </DialogPanel>
