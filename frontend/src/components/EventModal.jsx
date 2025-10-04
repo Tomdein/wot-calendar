@@ -92,6 +92,12 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         setCanScrollDown(el.scrollTop + el.clientHeight < el.scrollHeight)
     };
 
+    const handleLoadDefaultMessage = async () => {
+        console.log("Loading default message from localStorage");
+        const defaultMsg = localStorage.getItem("defaultMessage") || "";
+        setEvent(e => ({ ...e, message: defaultMsg }))
+    }
+
     const isFilledAll = event.date && event.time && event.type && event.commander;
 
     return (
@@ -194,11 +200,17 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                         <div className={`${(!isFilledAll ? "mb-4" : "mb-10")} md:hidden`}>
                             <Collapsible title="Zpráva">
-                                <MarkdownEditor
-                                    vars={varsMarkdown}
-                                    markdown={event.message || ""}
-                                    setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
-                                />
+                                <div className="flex flex-col">
+                                    <MarkdownEditor
+                                        vars={varsMarkdown}
+                                        markdown={event.message || ""}
+                                        setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
+                                    />
+
+                                    <div className="cursor-pointer mt-2">
+                                        <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
+                                    </div>
+                                </div>
                             </Collapsible>
                         </div>
 
@@ -265,6 +277,10 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                     markdown={event.message || ""}
                                     setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
                                 />
+
+                                <div className="cursor-pointer mt-2">
+                                    <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
+                                </div>
                             </CollapsibleHorizontal>
                         </div>
                     </div>
