@@ -34,7 +34,7 @@ const handleCreateEvent = async (event, nick, sendMessageToDiscord) => {
 
     const varsMarkdown = { ...event, nick: nick };
     if (sendMessageToDiscord) {
-        newEvent = await sendToDiscord(newEvent, varsMarkdown);
+        newEvent = await sendToDiscord(newEvent, nick, varsMarkdown);
     }
 
     return resp;
@@ -113,7 +113,7 @@ async function sendToDiscord(event, nick, varsMarkdown) {
     var editedEvent = structuredClone(event);
     editedEvent.message = processedMarkdownString;
 
-    await handleUpdateEvent(editedEvent, varsMarkdown.nick);
+    await handleUpdateEvent(editedEvent, nick);
 
     const respDiscord = await fetch(`${API_URL}/legacy/events/${event.id}/post_to_discord?nick=${encodeURIComponent(nick)}`, {
         method: "POST",
