@@ -196,32 +196,14 @@ export default function App() {
                         WebSocket Status: {connectionStatus} {readyState === ReadyState.OPEN && <span className="text-green-400">●</span>} {readyState === ReadyState.CLOSED && <span className="text-red-400">●</span>}
                     </div>
                     <div>
+                        Discord Bot Heartbeat: {discord_bot_heartbeat ? "Online" : "Offline"} {discord_bot_heartbeat && <span className="text-green-400">●</span>} {discord_bot_heartbeat === false && <span className="text-red-400">●</span>}
+                    </div>
+                    <div>
                         Users online ({usersOnline.length}): {usersOnline.map((u, i) => (<span key={i} className="font-mono">{u}{usersOnline.length - i > 1 && ", "}</span>))}
                     </div>
                 </div>
             }
             <div className="min-h-screen bg-gray-900 text-white px-4 pb-4">
-                {isSuperAdmin &&
-                    <>
-                        {/* <div>
-                            events_redux: {events_redux.events.length}
-                        </div>
-                        <div>
-                            Redux events on {format(startDate, "d.M.yyyy")}: {selectEventByDate({ events: events_redux.events }, format(startDate, "yyyy-MM-dd")).length}
-                        </div>
-                        <button onClick={fakeAddEvent} className="px-3 py-2 rounded bg-purple-600 hover:bg-purple-700">Fake add event to Redux</button> */}
-                        <div>
-                            events_redux_query: {events?.length}
-                        </div>
-                        <div>
-                            events_redux_query_loading: {isFetchingEvents.toString()}
-                        </div>
-                        <div>
-                            Redux Query events on {format(startDate, "d.M.yyyy")}: {selectEventByDate({ events: events }, format(startDate, "yyyy-MM-dd")).length}
-                        </div>
-                        {/* <button onClick={fakeAddEvent} className="px-3 py-2 rounded bg-purple-600 hover:bg-purple-700">Fake add event to Redux</button> */}
-                    </>
-                }
                 {/* TODO: md:items-center instead of flex-col or not */}
                 <div className="flex flex-col md:flex-row justify-between items-center">
 
