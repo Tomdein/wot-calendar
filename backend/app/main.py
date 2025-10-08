@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from .config import settings
 from .services.discord_pubsub import discord_pubsub
+from .services.scheduler_pubsub import scheduler_pubsub
 from .services.services_availability import services_availability
 
 # All the endpoints are here
@@ -13,6 +14,8 @@ import app.routers as routers
 async def lifespan(app: FastAPI):
     # Before backend starts
     await discord_pubsub.async_init()
+    await scheduler_pubsub.async_init()
+    await services_availability.async_init()
 
     yield
 
