@@ -1,22 +1,22 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-import json
 from contextlib import asynccontextmanager
 
 from .config import settings
-from .services.discord_pub import publisher
+from .services.discord_pubsub import discord_pubsub
+from .services.services_availability import services_availability
 
 # All the endpoints are here
 import app.routers as routers
 
-# Everything before yield is startup, after yield is shutdown: https://fastapi.tiangolo.com/advanced/events/#async-context-manager
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Connect Redis when backend starts
-    await publisher.connect()
+    # Before backend starts
+    await discord_pubsub.async_init()
+
     yield
-    # Disconnect Redis when backend stops
-    await publisher.disconnect()
+
+    # After backend stops
 
 app = FastAPI(title="Calendar Backend", version="1.0.0", lifespan=lifespan)
 
