@@ -9,7 +9,7 @@ from .scheduler_pubsub import scheduler_pubsub
 class ServicesAvailability:
     def __init__(self):
         self.discord_bot_heartbeat: str | None = None
-        self.scheduler_bot_heartbeat: str | None = None
+        self.scheduler_heartbeat: str | None = None
 
     async def async_init(self):
         """Initialize the service with async operations."""
@@ -31,11 +31,11 @@ class ServicesAvailability:
             await ws_manager_general.broadcast(json.dumps({
                 "type": "service_status",
                 "discord_bot_heartbeat": self.discord_bot_heartbeat,
-                "scheduler_bot_heartbeat": self.scheduler_bot_heartbeat
+                "scheduler_heartbeat": self.scheduler_heartbeat
             }))
 
             self.discord_bot_heartbeat = None  # Reset heartbeat every 30 seconds
-            self.scheduler_bot_heartbeat = None  # Reset heartbeat every 30 seconds
+            self.scheduler_heartbeat = None  # Reset heartbeat every 30 seconds
             await discord_pubsub.publish("discord:ping", {
                 "timestamp": datetime.now().isoformat()
             })
@@ -50,11 +50,11 @@ class ServicesAvailability:
     def is_discord_bot_heartbeat(self) -> str | None:
         return self.discord_bot_heartbeat
 
-    def _set_scheduler_bot_heartbeat(self, status: str | None):
-        self.scheduler_bot_heartbeat = status
+    def _set_scheduler_heartbeat(self, status: str | None):
+        self.scheduler_heartbeat = status
 
-    def is_scheduler_bot_heartbeat(self) -> str | None:
-        return self.scheduler_bot_heartbeat
+    def is_scheduler_heartbeat(self) -> str | None:
+        return self.scheduler_heartbeat
 
     async def _handle_discord_pong(self, message):
         data = json.loads(message["data"])
@@ -62,6 +62,6 @@ class ServicesAvailability:
 
     async def _handle_scheduler_pong(self, message):
         data = json.loads(message["data"])
-        self._set_scheduler_bot_heartbeat(data["timestamp"])
+        self._set_scheduler_heartbeat(data["timestamp"])
 
 services_availability = ServicesAvailability()
