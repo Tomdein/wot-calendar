@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import useWebSocket, { ReadyState } from "react-use-websocket";
 import { API_WS_URL } from "../utils/const";
 
-export default function WebSocketManager(wsUrlEnd = "/ws/general", onMessageCallback = null) {
+export default function WebSocketManager(wsUrlEnd = "/ws/general", onMessageCallback = null, options = {}) {
     // Read token & nick from Redux
     const token = useSelector(state => state.token);
     const nick = useSelector(state => state.auth.nick);
@@ -14,9 +14,7 @@ export default function WebSocketManager(wsUrlEnd = "/ws/general", onMessageCall
     // useWebSocket hook
     const { lastMessage, readyState } = useWebSocket(wsUrl, {
         shouldReconnect: () => true,
-        onOpen: () => console.log("WebSocket connected"),
-        onClose: () => console.log("WebSocket closed"),
-        onError: (event) => console.error("WebSocket error observed:", event),
+        ...options
     });
 
     // Keep latest callback in a ref
