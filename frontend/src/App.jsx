@@ -153,6 +153,8 @@ export default function App() {
     const usersOnline = useSelector(state => state.general.users_online);
     const { connectionStatus: connectionStatusEvents, readyState: readyStateEvents } = WebSocketEventManager();
     // ============================================================
+    const discord_bot_heartbeat = useSelector(state => state.general.heartbeats.discord_bot);
+    const scheduler_heartbeat = useSelector(state => state.general.heartbeats.scheduler);
 
 
     const dispatch = useDispatch();
@@ -192,13 +194,25 @@ export default function App() {
                     className="px-4 flex flex-row justify-between text-xs italic text-gray-500 bg-gray-800"
                     onClick={() => setShowSuperAdminTab(false)}
                 >
-                    <div>
-                        WebSocket Status: {connectionStatus} {readyState === ReadyState.OPEN && <span className="text-green-400">●</span>} {readyState === ReadyState.CLOSED && <span className="text-red-400">●</span>}
+                    <div className="flex-1 flex flex-row gap-2 items-center">
+                        <div>
+                            WebSocket Status:
+                        </div>
+                        <div className="flex flex-col">
+                            <div>
+                                General: {connectionStatus} {readyState === ReadyState.OPEN && <span className="text-green-400">●</span>} {readyState === ReadyState.CLOSED && <span className="text-red-400">●</span>}
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        Discord Bot Heartbeat: {discord_bot_heartbeat ? "Online" : "Offline"} {discord_bot_heartbeat && <span className="text-green-400">●</span>} {discord_bot_heartbeat === false && <span className="text-red-400">●</span>}
+                    <div className="flex-1 flex flex-col justify-center items-center">
+                        <div>
+                            Discord Bot Heartbeat: {discord_bot_heartbeat ? "Online" : "Offline"} {discord_bot_heartbeat && <span className="text-green-400">●</span>} {!discord_bot_heartbeat && <span className="text-red-400">●</span>}
+                        </div>
+                        <div>
+                            Scheduler Heartbeat: {scheduler_heartbeat ? "Online" : "Offline"} {scheduler_heartbeat && <span className="text-green-400">●</span>} {!scheduler_heartbeat && <span className="text-red-400">●</span>}
+                        </div>
                     </div>
-                    <div>
+                    <div className="flex-1 flex-grow items-right text-right">
                         Users online ({usersOnline.length}): {usersOnline.map((u, i) => (<span key={i} className="font-mono">{u}{usersOnline.length - i > 1 && ", "}</span>))}
                     </div>
                 </div>
