@@ -1,9 +1,9 @@
 from datetime import datetime
 
-from scheduler.src.services.redis_pubsub import RedisPubSub
+from services.redis_pubsub import RedisPubSub
 
 class SchedulerPubSub(RedisPubSub):
-    from src.services.redis_sub import _handle_wgapi_query, _handle_schedule_reserve, _handle_admin_request
+    from services.redis_sub import _handle_wgapi_query, _handle_schedule_reserve, _handle_admin_request
 
     def __init__(self):
         super().__init__()

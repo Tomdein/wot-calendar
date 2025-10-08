@@ -3,7 +3,7 @@ import asyncio
 
 from scheduler import scheduler
 from jobs import example, wot_events
-from scheduler.src.services.scheduler_pubsub import scheduler_pubsub
+from services.scheduler_pubsub import scheduler_pubsub
 
 async def main():
     await scheduler_pubsub.async_init()
