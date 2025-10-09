@@ -6,14 +6,14 @@ load_dotenv()
 
 class Settings():
     # # SQLite file
-    # sqlite_path: str = os.getenv("DATABASE_URL")
+    sqlite_path: str = os.getenv("DATABASE_DISCORD_URL")
 
     # Discord webhook configuration
     discord_token: str | None = os.getenv("DISCORD_TOKEN")
-    discord_app_id: str | None = os.getenv("DISCORD_APP_ID")
+    discord_app_id: int | None = int(os.getenv("DISCORD_APP_ID"))
 
-    discord_guild_id: str | None = os.getenv("DISCORD_GUILD_ID")
-    discord_channel_id: str | None = os.getenv("DISCORD_CHANNEL_ID")
+    discord_guild_id: int | None = int(os.getenv("DISCORD_GUILD_ID"))
+    discord_channel_id: int | None = int(os.getenv("DISCORD_CHANNEL_ID"))
 
     redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
