@@ -11,7 +11,8 @@ from handlers import commands as cmd_handlers, events as event_handlers, slash_c
 from bot_instance import bot
 
 TOKEN = os.getenv("DISCORD_TOKEN")
-print("Using Discord token:", TOKEN)
+guild_id = int(os.getenv("DISCORD_GUILD_ID"))
+print(f"Using Discord token: {TOKEN}\nUsing guild ID: {guild_id}")
 
 @bot.event
 async def on_ready():
@@ -21,7 +22,7 @@ async def on_ready():
     await discord_pubsub.async_init()
 
     try:
-        synced = await bot.tree.sync(guild=discord.Object(id=1415483771557380158))
+        synced = await bot.tree.sync(guild=discord.Object(id=guild_id))
         print(f"Synced {len(synced)} commands to the guild.")
     except Exception as e:
         print(f"Failed to sync commands: {e}")

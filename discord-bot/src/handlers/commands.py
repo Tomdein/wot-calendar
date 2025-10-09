@@ -1,11 +1,17 @@
+import os
 import discord
 from discord.ext import commands
+
+from dotenv import load_dotenv
+load_dotenv()
+
+guild_id = int(os.getenv("DISCORD_GUILD_ID"))
 
 def register(bot: commands.Bot):
     """Register bot commands here."""
 
 
-    @bot.command(name="pingos", guild=discord.Object(id=1415483771557380158))
+    @bot.command(name="pingos", guild=discord.Object(id=guild_id))
     async def ping(ctx):
         await ctx.send("Pongos!")
 
