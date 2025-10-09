@@ -1,5 +1,5 @@
-from datetime import datetime
 import json
+from datetime import date, datetime
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -7,13 +7,29 @@ load_dotenv()
 from .redis_pubsub import RedisPubSub
 from .websocket_manager import ws_manager_general
 
+def json_serialize_date(obj):
+    """JSON serializer for objects not serializable by default json code"""
+
+    if isinstance(obj, (datetime, date)):
+        return obj.isoformat()
+    raise TypeError ("Type %s not serializable" % type(obj))
+
 class DiscordPubSub(RedisPubSub):
     def __init__(self):
         super().__init__()
 
-    async def publish(self, channel: str, payload: dict):
-        # await self.connect()
-        await self._redis_client.publish(channel, json.dumps(payload))
+    async def publish_discord_message(self, message: str):
+        await self.publish("discord:messages", {
+            "type": "message",
+            "message": message
+        })
+
+    async def publish_discord_event(self, event: dict):
+        print("Publishing event to Discord:", event)
+        await self.publish("discord:messages", {
+            "type": "event",
+            "event": json.dumps(event, default=json_serialize_date)
+        })
 
     async def publish_ping(self):
         await self.publish("discord:ping", {
