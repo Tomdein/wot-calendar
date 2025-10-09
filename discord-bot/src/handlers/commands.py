@@ -1,11 +1,9 @@
-import os
 import discord
 from discord.ext import commands
 
-from dotenv import load_dotenv
-load_dotenv()
+from config import settings
 
-guild_id = int(os.getenv("DISCORD_GUILD_ID"))
+guild_id = settings.discord_guild_id
 
 def register(bot: commands.Bot):
     """Register bot commands here."""

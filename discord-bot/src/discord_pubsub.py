@@ -1,4 +1,3 @@
-import os
 import json
 from math import ceil
 from datetime import date, datetime, time, timedelta
@@ -8,9 +7,8 @@ import discord
 from redis_pubsub import RedisPubSub
 from bot_instance import bot
 
-from dotenv import load_dotenv
-load_dotenv()
-channel_id = int(os.getenv("DISCORD_CHANNEL_ID"))
+from config import settings
+channel_id = settings.discord_channel_id
 
 class DiscordPubSub(RedisPubSub):
     def __init__(self):

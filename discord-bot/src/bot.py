@@ -1,17 +1,17 @@
-import os
-import redis.asyncio as redis
 import discord
-
-from dotenv import load_dotenv
-load_dotenv()
 
 from discord_pubsub import discord_pubsub
 from handlers import commands as cmd_handlers, events as event_handlers, slash_commands as cmd_slash_handlers
 
 from bot_instance import bot
+from generate_invite import print_oauth_url
+from config import settings
 
-TOKEN = os.getenv("DISCORD_TOKEN")
-guild_id = int(os.getenv("DISCORD_GUILD_ID"))
+print("Starting bot...")
+print_oauth_url()
+
+TOKEN = settings.discord_token
+guild_id = settings.discord_guild_id
 print(f"Using Discord token: {TOKEN}\nUsing guild ID: {guild_id}")
 
 @bot.event
