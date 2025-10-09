@@ -5,9 +5,11 @@ import tokenReducer from "../components/token/tokenSlice";
 import authReducer from "../components/nick/authSlice";
 import eventReducer from "../components/event/eventSlice";
 import usersOnlineReducer from "../components/users/usersOnlineSlice";
+import heartbeatsReducer from "../components/general-info/heartbeatsSlice";
 
 const generalReducer = combineReducers({
     users_online: usersOnlineReducer,
+    heartbeats: heartbeatsReducer,
 });
 
 export const store = configureStore({

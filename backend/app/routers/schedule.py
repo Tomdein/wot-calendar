@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 # from app import schemas, models
 # from app.database import get_db
 # from app.services.adminlist import admin_list
-from app.services.discord_pub import publisher
+from app.services.scheduler_pubsub import scheduler_pubsub
 
 router = APIRouter(prefix="/schedule", tags=["Scheduler"])
 
@@ -37,7 +37,7 @@ async def reload_default_schedules(payload: dict):
     """
     force = payload.get("force", False)
 
-    await publisher.publish_admin_request(json.dumps({
+    await scheduler_pubsub.publish_admin_request(json.dumps({
         "type": "reload_schedules",
         "force": force
     }))

@@ -1,3 +1,4 @@
+import asyncio
 from datetime import date
 from typing import List, Optional
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
@@ -6,22 +7,16 @@ from sqlalchemy.orm import Session
 from app import schemas, models
 from app.database import get_db
 from app.services.adminlist import admin_list
-from app.services.discord import DiscordClient
 from app.config import settings
 
 from app.services.websocket_manager import ws_manager_events
+from app.services.discord_pubsub import discord_pubsub
 
 router = APIRouter(prefix="/legacy", tags=["Legacy Events"])
 
-discord_client = DiscordClient(
-    webhook_url=settings.discord_webhook_url,
-    guild_id=settings.discord_guild_id,
-    channel_id=settings.discord_channel_id,
-)
-
 # ---- Post event to Discord ----
 @router.post("/events/{event_id}/post_to_discord", response_model=schemas.EventOut)
-def post_event_to_discord(
+async def post_event_to_discord(
         event_id: int,
         background_tasks: BackgroundTasks,
         nick: str = Query(..., description="Nickname of the user performing the action"),
@@ -41,19 +36,20 @@ def post_event_to_discord(
     if not event.message:
         raise HTTPException(status_code=400, detail="Event message is empty, cannot post to Discord")
 
-    jump_url = discord_client.post_event(event, content=event.message)
-    if not jump_url:
-        raise HTTPException(status_code=500, detail="Failed to post event to Discord")
+    asyncio.create_task(discord_pubsub.publish_discord_event(schemas.EventOut.model_validate(event).model_dump()))
+    # print("Discord jump URL:", jump_url)
+    # if not jump_url:
+    #     raise HTTPException(status_code=500, detail="Failed to post event to Discord")
 
-    event.discord_url = jump_url
-    db.commit()
-    db.refresh(event)
+    # event.discord_url = jump_url
+    # db.commit()
+    # db.refresh(event)
 
 
-    background_tasks.add_task(
-        ws_manager_events.broadcast_events_update,
-        schemas.EventOut.model_validate(event).model_dump()
-    )
+    # background_tasks.add_task(
+    #     ws_manager_events.broadcast_events_update,
+    #     schemas.EventOut.model_validate(event).model_dump()
+    # )
 
     # return schemas.DiscordPostResult(jump_url=jump_url)
     return schemas.EventOut.model_validate(event)
