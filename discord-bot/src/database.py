@@ -512,16 +512,18 @@ class DiscordBotDatabase:
                 event = result.scalar_one_or_none()
 
                 if event:
-                    await session.delete(event)
-                    await session.commit()
-
+                    # Delete poll votes first (to avoid foreign key constraint issues)
                     selected_votes_stmt = select(PollVoteHistory).where(PollVoteHistory.discord_message_id == discord_message_id)
                     votes_result = await session.execute(selected_votes_stmt)
                     selected_votes = votes_result.scalars().all()
                     for vote in selected_votes:
                         await session.delete(vote)
-                        await session.commit()
 
+                    # Then delete the event
+                    await session.delete(event)
+
+                    # Commit all deletions at once
+                    await session.commit()
                     return True
                 return False
         except Exception as e:
