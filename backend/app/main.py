@@ -1,3 +1,4 @@
+import json
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
@@ -10,10 +11,15 @@ from .services.services_availability import services_availability
 # All the endpoints are here
 import app.routers as routers
 
+async def handle_discord_event_update(message):
+    print("Handling discord event update")
+    print("Received event update:", json.loads(json.loads(message["data"])["event"])["votes"])
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Before backend starts
     await discord_pubsub.async_init()
+    await discord_pubsub.subscribe("discord_event_update", "discord:event_update", handle_discord_event_update)
     await scheduler_pubsub.async_init()
     await services_availability.async_init()
 

@@ -20,6 +20,11 @@ class DiscordPubSub(RedisPubSub):
         await self.subscribe("discord_heartbeat", "discord:ping", self._handle_discord_ping)
         await self.subscribe("discord_send_message", "discord:messages", self._handle_discord_message)
 
+    async def publish_event_update(self, event: dict):
+        await self.publish("discord:event_update", {
+            "event": json.dumps(event)
+        })
+
     async def publish_pong(self):
         await self.publish("discord:pong", {
             "timestamp": datetime.now().isoformat()
@@ -76,6 +81,13 @@ class DiscordPubSub(RedisPubSub):
                     discord_message_id=message.id,
                     discord_event_id=None
                 )
+
+                await self.publish_event_update({
+                    "event_id": event["id"],
+                    "channel_id": channel.id,
+                    "message_id": message.id,
+                    "discord_message_id": message.id,
+                })
 
 
 # Global instance
