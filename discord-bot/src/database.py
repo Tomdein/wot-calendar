@@ -297,10 +297,92 @@ class DiscordBotDatabase:
                     'username': vote.username,
                     'vote_action': vote.vote_action,
                     'voted_at': vote.voted_at.isoformat() if vote.voted_at else None,
-                    'answer_text': vote.answer_text
+                    'answer_text': vote.answer_text,
+                    # 'answer_emoji': vote.answer_emoji
                 } for vote in votes]
         except Exception as e:
             logger.error(f"Error getting poll votes for event: {e}")
+            return []
+
+    async def get_poll_votes_for_event_grouped(self, wot_event_id: int) -> List[Dict[str, Any]]:
+        """Get all poll votes for a specific WoT event, grouped by poll answer."""
+        try:
+            async with self.SessionLocal() as session:
+                all_answers_subq = (
+                    select(
+                        PollVoteHistory.poll_answer_id,
+                        PollVoteHistory.answer_text
+                    )
+                    .where(PollVoteHistory.wot_event_id == wot_event_id)
+                    .distinct()
+                    .subquery()
+                )
+
+                # Step 1: Subquery – add window function to rank votes per user
+                latest_vote_subq = (
+                    select(
+                        PollVoteHistory.id,
+                        PollVoteHistory.user_id,
+                        PollVoteHistory.username,
+                        PollVoteHistory.poll_answer_id,
+                        PollVoteHistory.answer_text,
+                        # PollVoteHistory.answer_emoji,
+                        PollVoteHistory.wot_event_id,
+                        PollVoteHistory.voted_at,
+                        PollVoteHistory.vote_action,
+                        func.row_number()
+                            .over(partition_by=PollVoteHistory.user_id, order_by=PollVoteHistory.voted_at.desc())
+                            .label("row_number")
+                    )
+                    .where(PollVoteHistory.wot_event_id == wot_event_id)
+                    .subquery()
+                )
+
+                # Step 2: Filter only newest vote per user and it must be a "add" not "remove" vote
+                latest_only = (
+                    select(latest_vote_subq)
+                    .where(latest_vote_subq.c.row_number == 1, latest_vote_subq.c.vote_action == "add")
+                    .subquery()
+                )
+
+                # Step 3: Aggregate results
+                aggregated_votes = (
+                    select(
+                        latest_only.c.poll_answer_id,
+                        latest_only.c.answer_text,
+                        # latest_only.c.answer_emoji,
+                        func.count(latest_only.c.user_id).label("vote_count"),
+                        func.group_concat(latest_only.c.username, ',').label("usernames"),
+                        func.group_concat(latest_only.c.user_id, ',').label("user_ids"),
+                    )
+                    .group_by(latest_only.c.poll_answer_id, latest_only.c.answer_text)
+                    .order_by(desc("vote_count"))
+                )
+
+                stmt = (
+                    select(
+                        all_answers_subq.c.poll_answer_id,
+                        all_answers_subq.c.answer_text,
+                        # all_answers_subq.c.answer_emoji,
+                        func.coalesce(aggregated_votes.c.vote_count, 0).label("vote_count"),
+                        aggregated_votes.c.usernames,
+                        aggregated_votes.c.user_ids
+                    )
+                    .select_from(
+                        all_answers_subq.outerjoin(
+                            aggregated_votes,
+                            aggregated_votes.c.poll_answer_id == all_answers_subq.c.poll_answer_id
+                        )
+                    )
+                    .order_by(desc("vote_count"))
+                )
+
+                result = await session.execute(stmt)
+                grouped_votes = result.all()
+                return [row._asdict() for row in grouped_votes]
+
+        except Exception as e:
+            logger.error(f"Error getting grouped poll votes for event: {e}")
             return []
 
     async def get_poll_votes_for_message(self, discord_message_id: int) -> List[Dict[str, Any]]:
