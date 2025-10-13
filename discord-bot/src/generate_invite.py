@@ -1,6 +1,6 @@
 import discord
 
-from config import settings
+from config.discord_bot import settings_discord_bot
 
 perm = discord.permissions.Permissions(
     create_events=True,
@@ -16,4 +16,4 @@ perm = discord.permissions.Permissions(
 def print_oauth_url():
     print("Permissions integer:", perm.value)
     print("Invite URL:")
-    print(discord.utils.oauth_url(client_id=settings.discord_app_id, permissions=perm, scopes=("bot", "applications.commands")))
+    print(discord.utils.oauth_url(client_id=settings_discord_bot.discord_app_id, permissions=perm, scopes=("bot", "applications.commands")))

@@ -6,7 +6,7 @@ from datetime import datetime, date, timedelta
 from typing import Optional, List, Dict, Any
 import logging
 
-from config import settings
+from config.discord_bot import settings_discord_bot
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +52,7 @@ Index('idx_poll_history_composite', PollVoteHistory.wot_event_id, PollVoteHistor
 
 class DiscordBotDatabase:
     def __init__(self):
-        self.db_url = settings.database_url
+        self.db_url = settings_discord_bot.database_url
         self.engine = None
         self.SessionLocal = None
 

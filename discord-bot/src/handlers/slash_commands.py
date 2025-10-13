@@ -3,10 +3,10 @@ from datetime import date, timedelta
 import discord
 from discord.ext import commands
 
-from config import settings
+from config.discord_bot import settings_discord_bot
 from database import db
 
-guild_id = settings.discord_guild_id
+guild_id = settings_discord_bot.discord_guild_id
 
 def register(bot: commands.Bot):
     """Register bot commands here."""

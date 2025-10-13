@@ -3,12 +3,8 @@ load_dotenv()
 
 import os
 
-from pydantic import Field
-from pydantic_settings import BaseSettings
-from functools import lru_cache
 import json
 from pathlib import Path
-from typing import Union
 
 
 class SettingsCommon():

@@ -8,8 +8,10 @@ from redis_pubsub import RedisPubSub
 from bot_instance import bot
 from database import db
 
-from config import settings
-channel_id = settings.discord_channel_id
+from config.discord_bot import settings_discord_bot
+
+channel_id = settings_discord_bot.discord_channel_id
+
 
 class DiscordPubSub(RedisPubSub):
     def __init__(self):
