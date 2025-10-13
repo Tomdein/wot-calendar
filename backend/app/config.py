@@ -29,8 +29,8 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in self.cors_allow_origins.split(',') if origin.strip()]
         return self.cors_allow_origins
 
-    # SQLite file
-    sqlite_path: str = os.getenv("DATABASE_URL")
+    # PostgreSQL Database URL
+    database_url: str = os.getenv("DATABASE_URL")
 
     # Admin list file
     admins_file: str = os.getenv("ADMINS_FILE")

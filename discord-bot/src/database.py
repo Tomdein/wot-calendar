@@ -52,7 +52,7 @@ Index('idx_poll_history_composite', PollVoteHistory.wot_event_id, PollVoteHistor
 
 class DiscordBotDatabase:
     def __init__(self):
-        self.db_url = f"sqlite+aiosqlite:///{settings.sqlite_path}"
+        self.db_url = settings.database_url
         self.engine = None
         self.SessionLocal = None
 

@@ -5,8 +5,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Settings():
-    # # SQLite file
-    sqlite_path: str = os.getenv("DATABASE_DISCORD_URL")
+    # PostgreSQL Database URL
+    database_url: str = os.getenv("DATABASE_URL")
 
     # Discord webhook configuration
     discord_token: str | None = os.getenv("DISCORD_TOKEN")
