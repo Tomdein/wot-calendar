@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 from typing import Set
 
-from ..config import settings
+from config.backend import settings_backend
 
 class AdminList:
     def __init__(self, admins_file: str):
@@ -29,7 +29,7 @@ class AdminList:
                     raise ValueError("Unsupported admins file format")
             except Exception:
                 raise ValueError("Failed to load admins file")
-            
+
         self._admins = admins
         self._superadmins = superadmins
 
@@ -45,4 +45,4 @@ class AdminList:
     def admins(self) -> set[str]:
         return set(self._admins)
 
-admin_list = AdminList(settings.admins_file)
+admin_list = AdminList(settings_backend.admins_file)

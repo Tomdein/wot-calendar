@@ -1,14 +1,10 @@
-from dotenv import load_dotenv
-load_dotenv()
-
 import asyncio
 import json
 import uuid
 import redis.asyncio as redis
 from typing import Optional, Any
-import os
 
-REDIS_URL = os.getenv("REDIS_URL")
+from config.backend import settings_backend
 
 
 class RedisRequestResponse:
@@ -19,7 +15,7 @@ class RedisRequestResponse:
     async def connect(self):
         """Connect to Redis"""
         if not self.redis_client:
-            self.redis_client = redis.Redis.from_url(REDIS_URL)
+            self.redis_client = redis.Redis.from_url(settings_backend.redis_url)
             # Start listening for responses
             asyncio.create_task(self._response_listener())
 

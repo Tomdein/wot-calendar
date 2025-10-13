@@ -4,10 +4,11 @@ from typing import List, Optional
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+from config.backend import settings_backend
+
 from app import schemas, models
 from app.database import get_db
 from app.services.adminlist import admin_list
-from app.config import settings
 
 from app.services.websocket_manager import ws_manager_events
 from app.services.discord_pubsub import discord_pubsub
@@ -92,7 +93,7 @@ def create_event(
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     # Validate type
-    if payload.type not in settings.event_types:
+    if payload.type not in settings_backend.event_types:
         raise HTTPException(status_code=400, detail="Unknown event type")
 
     # Enforce at most 1 event per date

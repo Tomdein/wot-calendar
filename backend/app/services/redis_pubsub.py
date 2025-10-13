@@ -1,14 +1,10 @@
-from dotenv import load_dotenv
-load_dotenv()
-
-import os
 import asyncio
 import redis.asyncio as redis
 import json
 
-from .websocket_manager import ws_manager_general
+from config.backend import settings_backend
 
-REDIS_URL = os.getenv("REDIS_URL")
+from .websocket_manager import ws_manager_general
 
 
 class RedisPubSub:
@@ -16,7 +12,7 @@ class RedisPubSub:
     _redis_client = None
     _pubsub = None
 
-    def __init__(self, redis_url: str = REDIS_URL):
+    def __init__(self, redis_url: str = settings_backend.redis_url):
         self._redis_url = redis_url
         self._subscribers = {}
 

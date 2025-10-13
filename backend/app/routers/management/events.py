@@ -3,8 +3,9 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+from config.backend import settings_backend
+
 from app import schemas, models
-from app.config import settings
 from app.database import get_db
 from app.services.adminlist import admin_list
 
@@ -44,7 +45,7 @@ def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     # Validate type
-    if payload.type not in settings.event_types:
+    if payload.type not in settings_backend.event_types:
         raise HTTPException(status_code=400, detail="Unknown event type")
 
     # Enforce at most 1 event per date
@@ -69,7 +70,7 @@ def create_event(payload: schemas.EventCreate, db: Session = Depends(get_db)):
     db.add(event)
     db.commit()
     db.refresh(event)
-    
+
     return schemas.EventOut.model_validate(event)
 
 @router.put("/{event_id}", response_model=schemas.EventOut)
@@ -85,7 +86,7 @@ def update_event(event_id: int, event_update: schemas.EventUpdate, db: Session =
 
     event.last_modified_by = event_update.nick
     event.last_modified_at = event_update.timestamp
-        
+
     event.image_url = get_image_url(event.type)
 
     db.commit()

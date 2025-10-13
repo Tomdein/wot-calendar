@@ -11,34 +11,13 @@ from pathlib import Path
 from typing import Union
 
 
-class Settings(BaseSettings):
-    # CORS
-    cors_allow_origins: Union[str, list[str]] = Field(default="*")
-
-    model_config = {
-        "env_file": ".env",
-        "env_file_encoding": "utf-8",
-        "extra": "ignore"
-    }
-
-    def get_cors_origins_list(self) -> list[str]:
-        """Convert CORS origins to list format"""
-        if isinstance(self.cors_allow_origins, str):
-            if self.cors_allow_origins == "*":
-                return ["*"]
-            return [origin.strip() for origin in self.cors_allow_origins.split(',') if origin.strip()]
-        return self.cors_allow_origins
+class SettingsCommon():
 
     # PostgreSQL Database URL
     database_url: str = os.getenv("DATABASE_URL")
 
-    # Admin list file
-    admins_file: str = os.getenv("ADMINS_FILE")
-
-    # Discord webhook configuration
-    discord_webhook_url: str | None = os.getenv("DISCORD_WEBHOOK_URL")
-    discord_guild_id: str | None = os.getenv("DISCORD_GUILD_ID")
-    discord_channel_id: str | None = os.getenv("DISCORD_CHANNEL_ID")
+    # Redis URL
+    redis_url: str = os.getenv("REDIS_URL")
 
     # Event types list file or default list
     event_types_file: str | None = os.getenv("EVENT_TYPES_FILE")
@@ -65,9 +44,9 @@ class Settings(BaseSettings):
         ]
 
 
-@lru_cache()
-def get_settings() -> Settings:
-    return Settings()
+## Example usage with caching
+# @lru_cache()
+# def get_settings() -> SettingsCommon:
+#     return SettingsCommon()
 
-
-settings = get_settings()
+# settings = get_settings()

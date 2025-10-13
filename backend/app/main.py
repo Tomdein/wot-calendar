@@ -1,9 +1,18 @@
+# Set PYTHONPATH from .env file
+from dotenv import load_dotenv
+load_dotenv(override=True)
+
+import os
+import sys
+sys.path.append(os.getenv("PYTHONPATH"))
+
+
 import json
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
-from .config import settings
+from config.backend import settings_backend
 from .services.discord_pubsub import discord_pubsub
 from .services.scheduler_pubsub import scheduler_pubsub
 from .services.services_availability import services_availability
@@ -42,7 +51,7 @@ app.include_router(routers.schedule.router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.get_cors_origins_list(),
+    allow_origins=settings_backend.get_cors_origins_list(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
