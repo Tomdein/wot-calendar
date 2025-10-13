@@ -1,3 +1,6 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 import os
 
 from pydantic import Field
@@ -6,9 +9,6 @@ from functools import lru_cache
 import json
 from pathlib import Path
 from typing import Union
-
-from dotenv import load_dotenv
-load_dotenv()
 
 
 class Settings(BaseSettings):

@@ -1,14 +1,15 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 import os
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from dotenv import load_dotenv
-load_dotenv()
-
 from models import Base
 
 DATABASE_SCHEDULER_URL = os.getenv("DATABASE_SCHEDULER_URL")
+
 
 engine = create_engine(DATABASE_SCHEDULER_URL, echo=True, future=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)

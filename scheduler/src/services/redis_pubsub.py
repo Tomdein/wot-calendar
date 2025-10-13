@@ -1,12 +1,13 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 import os
 import asyncio
 import redis.asyncio as redis
 import json
 
-from dotenv import load_dotenv
-load_dotenv()
-
 REDIS_URL = os.getenv("REDIS_URL")
+
 
 class RedisPubSub:
     _listener_task = None

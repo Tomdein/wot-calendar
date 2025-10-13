@@ -1,10 +1,10 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 import os
 import aiohttp
 import redis.asyncio as redis
 import json
-
-from dotenv import load_dotenv
-load_dotenv()
 
 from schemas import WGAPIRequest, ReserveActivateRequest
 
@@ -15,6 +15,7 @@ WOT_API_URL_BASE = "https://api.worldoftanks.com/wot/"
 WOT_API_STRONGHOLD_URL = WOT_API_URL_BASE + "stronghold/claninfo/"
 WOT_API_RESERVES_URL = WOT_API_URL_BASE + "stronghold/clanreserves/"
 WOT_API_ACTIVATE_RESERVE_URL = WOT_API_URL_BASE + "stronghold/activateclanreserve/"
+
 
 async def _handle_wgapi_query(self, message):
     data = json.loads(message["data"].decode('utf-8'))
