@@ -64,9 +64,10 @@ async def _handle_schedule_reserve(self, message):
 
     if data.get("type") == "get_schedules":
         from database import get_reserves_schedules
-        from database.instance import get_db
+        from database.database import get_db
 
-        schedules = get_reserves_schedules(get_db(), reserves_name=message.get("reserves"))
+        async with get_db() as db:
+            schedules = await get_reserves_schedules(db, reserves_name=message.get("reserves"))
         print("Fetched schedules:", schedules)
 
     if data.get("type") == "create_reserve":
@@ -87,33 +88,29 @@ async def _handle_admin_request(self, message):
     print("Handling admin request with data:", data)
 
     if data.get("type") == "get_default_schedules":
-        from database.instance import SessionLocal
+        from database.database import get_db
         from database import get_default_reserve_schedules_json
 
-        db = SessionLocal()
-        try:
-            schedule_data = get_default_reserve_schedules_json()
-            await self.publish_discord_message(f"Default schedules: {json.dumps(schedule_data)}")
-        except Exception as e:
-            await self.publish_discord_message(f"Error fetching default schedules: {e}")
-        finally:
-            db.close()
+        async with get_db() as db:
+            try:
+                schedule_data = get_default_reserve_schedules_json()
+                await self.publish_discord_message(f"Default schedules: {json.dumps(schedule_data)}")
+            except Exception as e:
+                await self.publish_discord_message(f"Error fetching default schedules: {e}")
 
     if data.get("type") == "reload_schedules":
-        from database.instance import SessionLocal
+        from database.database import get_db
         from database import handle_reload_schedules_request
 
         force = data.get("force", False)
 
-        db = SessionLocal()
-        try:
-            result = handle_reload_schedules_request(db, force=force)
-            print(f"Schedule reload result: {result}")
-            # Optionally publish result back via Redis
-            await self.publish_admin_response(json.dumps(result))
-        except Exception as e:
-            error_result = {"status": "error", "message": f"Failed to reload schedules: {e}"}
-            print(f"Schedule reload error: {error_result}")
-            await self.publish_admin_response(json.dumps(error_result))
-        finally:
-            db.close()
+        async with get_db() as db:
+            try:
+                result = await handle_reload_schedules_request(db, force=force)
+                print(f"Schedule reload result: {result}")
+                # Optionally publish result back via Redis
+                await self.publish_admin_response(json.dumps(result))
+            except Exception as e:
+                error_result = {"status": "error", "message": f"Failed to reload schedules: {e}"}
+                print(f"Schedule reload error: {error_result}")
+                await self.publish_admin_response(json.dumps(error_result))
