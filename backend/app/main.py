@@ -1,9 +1,20 @@
+# Set PYTHONPATH from .env file
+from dotenv import load_dotenv
+load_dotenv(override=True)
+
+import os
+import sys
+sys.path.append(os.getenv("PYTHONPATH"))
+
+
 import json
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
-from .config import settings
+from database.database import init_db, reinit_db
+from config.backend import settings_backend
+
 from .services.discord_pubsub import discord_pubsub
 from .services.scheduler_pubsub import scheduler_pubsub
 from .services.services_availability import services_availability
@@ -18,6 +29,8 @@ async def handle_discord_event_update(message):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Before backend starts
+    await reinit_db()
+    # await init_db()
     await discord_pubsub.async_init()
     await discord_pubsub.subscribe("discord_event_update", "discord:event_update", handle_discord_event_update)
     await scheduler_pubsub.async_init()
@@ -42,7 +55,7 @@ app.include_router(routers.schedule.router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.get_cors_origins_list(),
+    allow_origins=settings_backend.get_cors_origins_list(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

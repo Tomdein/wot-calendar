@@ -6,10 +6,12 @@ import discord
 
 from redis_pubsub import RedisPubSub
 from bot_instance import bot
-from database import db
+from database.database import get_db
 
-from config import settings
-channel_id = settings.discord_channel_id
+from config.discord_bot import settings_discord_bot
+
+channel_id = settings_discord_bot.discord_channel_id
+
 
 class DiscordPubSub(RedisPubSub):
     def __init__(self):
@@ -70,17 +72,18 @@ class DiscordPubSub(RedisPubSub):
                 poll.add_answer(text="IDK", emoji="🤷")
                 message = await channel.send(content=event["message"], poll=poll)
 
-                await db.add_event(
-                    wot_event_id=event["id"],
-                    date=date.fromisoformat(event["date"]),
-                    time=event["time"],
-                    type=event["type"],
-                    commander=event["commander"],
-                    channel_id=channel.id,
-                    guild_id=channel.guild.id if channel.guild else None,
-                    discord_message_id=message.id,
-                    discord_event_id=None
-                )
+                async with get_db() as db:
+                    await db.add_event(
+                        wot_event_id=event["id"],
+                        date=date.fromisoformat(event["date"]),
+                        time=event["time"],
+                        type=event["type"],
+                        commander=event["commander"],
+                        channel_id=channel.id,
+                        guild_id=channel.guild.id if channel.guild else None,
+                        discord_message_id=message.id,
+                        discord_event_id=None
+                    )
 
                 await self.publish_event_update({
                     "event_id": event["id"],

@@ -2,13 +2,16 @@ import asyncio
 from datetime import date
 from typing import List, Optional
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 
-from app import schemas, models
-from app.database import get_db
+from config.backend import settings_backend
+
+from database.database import get_db
+from database import models
+import database.schemas.backend as schemas
+
 from app.services.adminlist import admin_list
-from app.config import settings
-
 from app.services.websocket_manager import ws_manager_events
 from app.services.discord_pubsub import discord_pubsub
 
@@ -20,13 +23,14 @@ async def post_event_to_discord(
         event_id: int,
         background_tasks: BackgroundTasks,
         nick: str = Query(..., description="Nickname of the user performing the action"),
-        db: Session = Depends(get_db)
+        db: AsyncSession = Depends(get_db)
     ):
     # Authorization
     if not admin_list.is_admin(nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
-    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    result = await db.execute(select(models.Event).filter(models.Event.id == event_id))
+    event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
 
@@ -56,20 +60,20 @@ async def post_event_to_discord(
 
 # ---- Events ----
 @router.get("/events/", response_model=List[schemas.EventOut])
-def list_events(
+async def list_events(
     start: date = Query(..., description="Start date inclusive (YYYY-MM-DD)"),
     end: date = Query(..., description="End date inclusive (YYYY-MM-DD)"),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     if end < start:
         raise HTTPException(status_code=400, detail="end must be >= start")
 
-    rows = (
-        db.query(models.Event)
+    result = await db.execute(
+        select(models.Event)
         .filter(models.Event.date >= start, models.Event.date <= end)
         .order_by(models.Event.date.asc())
-        .all()
     )
+    rows = result.scalars().all()
     return [schemas.EventOut.model_validate(r) for r in rows]
 
 def get_image_url(event_type: str) -> Optional[str]:
@@ -82,21 +86,22 @@ def get_image_url(event_type: str) -> Optional[str]:
     return None
 
 @router.post("/events/", response_model=schemas.EventOut, status_code=201)
-def create_event(
+async def create_event(
     payload: schemas.EventCreate,
     background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     # Authorization
     if not admin_list.is_admin(payload.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     # Validate type
-    if payload.type not in settings.event_types:
+    if payload.type not in settings_backend.event_types:
         raise HTTPException(status_code=400, detail="Unknown event type")
 
     # Enforce at most 1 event per date
-    existing = db.query(models.Event).filter(models.Event.date == payload.date).first()
+    result = await db.execute(select(models.Event).filter(models.Event.date == payload.date))
+    existing = result.scalar_one_or_none()
     if existing:
         raise HTTPException(status_code=409, detail="There is already an event for this date")
 
@@ -115,8 +120,8 @@ def create_event(
     event.image_url = get_image_url(payload.type)
 
     db.add(event)
-    db.commit()
-    db.refresh(event)
+    await db.commit()
+    await db.refresh(event)
 
     # Add background task to broadcast the update
     background_tasks.add_task(
@@ -127,13 +132,14 @@ def create_event(
     return schemas.EventOut.model_validate(event)
 
 @router.put("/events/{event_id}", response_model=schemas.EventOut)
-def update_event(
+async def update_event(
     event_id: int,
     event_update: schemas.EventUpdate,
     background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
-    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    result = await db.execute(select(models.Event).filter(models.Event.id == event_id))
+    event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
 
@@ -147,8 +153,8 @@ def update_event(
 
     event.image_url = get_image_url(event.type)
 
-    db.commit()
-    db.refresh(event)
+    await db.commit()
+    await db.refresh(event)
 
     # Add background task to broadcast the update
     background_tasks.add_task(
@@ -160,21 +166,22 @@ def update_event(
 
 
 @router.delete("/events/{event_id}", status_code=204)
-def delete_event(
+async def delete_event(
     event_id: int,
     nick: str,
     background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     if not admin_list.is_admin(nick):
         raise HTTPException(status_code=403, detail="Only admins can delete events")
 
-    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    result = await db.execute(select(models.Event).filter(models.Event.id == event_id))
+    event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
 
-    db.delete(event)
-    db.commit()
+    await db.delete(event)
+    await db.commit()
 
     # Add background task to broadcast the deletion
     background_tasks.add_task(

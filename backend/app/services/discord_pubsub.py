@@ -1,11 +1,9 @@
 import json
 from datetime import date, datetime
 
-from dotenv import load_dotenv
-load_dotenv()
-
 from .redis_pubsub import RedisPubSub
 from .websocket_manager import ws_manager_general
+
 
 def json_serialize_date(obj):
     """JSON serializer for objects not serializable by default json code"""

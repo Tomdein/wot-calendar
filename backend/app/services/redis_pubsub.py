@@ -1,21 +1,18 @@
-import os
 import asyncio
 import redis.asyncio as redis
 import json
 
-from dotenv import load_dotenv
-load_dotenv()
+from config.backend import settings_backend
 
 from .websocket_manager import ws_manager_general
 
-REDIS_URL = os.getenv("REDIS_URL")
 
 class RedisPubSub:
     _listener_task = None
     _redis_client = None
     _pubsub = None
 
-    def __init__(self, redis_url: str = REDIS_URL):
+    def __init__(self, redis_url: str = settings_backend.redis_url):
         self._redis_url = redis_url
         self._subscribers = {}
 

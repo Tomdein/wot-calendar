@@ -1,15 +1,16 @@
 from fastapi import APIRouter, HTTPException, Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import models, schemas
+from database.database import get_db
+import database.schemas.backend as schemas
+
 from app.services.adminlist import admin_list
 from app.services.token import token_store
-from app.database import get_db
 
 router = APIRouter(prefix="/management/ws", tags=["WebSocket Management"])
 
 @router.get("/ws-get-tokens", response_model=schemas.WSTokensDict)
-def get_ws_tokens(payload: schemas.Auth, db: Session = Depends(get_db)):
+async def get_ws_tokens(payload: schemas.Auth, db: AsyncSession = Depends(get_db)):
     nick = payload.nick.strip()
     if not nick:
         raise HTTPException(status_code=400, detail="Nickname cannot be empty")

@@ -2,16 +2,15 @@ import asyncio
 import redis.asyncio as redis
 import json
 
-from config import settings
+from config.discord_bot import settings_discord_bot
 
-REDIS_URL = settings.redis_url
 
 class RedisPubSub:
     _listener_task = None
     _redis_client = None
     _pubsub = None
 
-    def __init__(self, redis_url: str = REDIS_URL):
+    def __init__(self, redis_url: str = settings_discord_bot.redis_url):
         self._redis_url = redis_url
         self._subscribers = {}
 
