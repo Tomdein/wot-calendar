@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from database.database import get_db
 import database.schemas.backend as schemas
@@ -10,7 +10,7 @@ from app.services.token import token_store
 router = APIRouter(prefix="/management/ws", tags=["WebSocket Management"])
 
 @router.get("/ws-get-tokens", response_model=schemas.WSTokensDict)
-def get_ws_tokens(payload: schemas.Auth, db: Session = Depends(get_db)):
+async def get_ws_tokens(payload: schemas.Auth, db: AsyncSession = Depends(get_db)):
     nick = payload.nick.strip()
     if not nick:
         raise HTTPException(status_code=400, detail="Nickname cannot be empty")
