@@ -19,7 +19,7 @@ class Event(Base):
 
     __table_args__ = (
         CheckConstraint('date >= CURRENT_DATE', name='chk_event_date_future'),
-        CheckConstraint("NOT((type IS NULL OR type = '') OR (type_id IS NULL))", name='chk_event_type_valid')
+        CheckConstraint("NOT((type IS NULL OR type = '') AND (type_id IS NULL))", name='chk_event_type_valid')
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
