@@ -3,8 +3,9 @@ from fastapi import APIRouter, HTTPException, Depends, Query
 from sqlalchemy.orm import Session
 
 from database.database import get_db
+from database import models
+import database.schemas.backend as schemas
 
-from app import models, schemas
 from app.services.adminlist import admin_list
 from app.services.token import token_store
 

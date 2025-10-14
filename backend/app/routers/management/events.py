@@ -4,9 +4,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from config.backend import settings_backend
-from database.database import get_db
 
-from app import schemas, models
+from database.database import get_db
+from database import models
+import database.schemas.backend as schemas
+
 from app.services.adminlist import admin_list
 
 router = APIRouter(prefix="/management/events", tags=["Events Management"])

@@ -5,11 +5,12 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from config.backend import settings_backend
+
 from database.database import get_db
+from database import models
+import database.schemas.backend as schemas
 
-from app import schemas, models
 from app.services.adminlist import admin_list
-
 from app.services.websocket_manager import ws_manager_events
 from app.services.discord_pubsub import discord_pubsub
 
