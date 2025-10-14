@@ -46,3 +46,10 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             yield db
         finally:
             await db.close()
+
+## Example usage:
+# async def main():
+#     await init_db()
+#     async with get_db() as db:
+#         user = await create_user(db, {"name": "John", "email": "john@example.com"})
+#         print(user)
