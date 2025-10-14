@@ -1,0 +1,7 @@
+services:  
+  redis:
+    image: redis:7
+    volumes:
+      - ./redis/data:/data
+    ports:
+      - "6379:6379"

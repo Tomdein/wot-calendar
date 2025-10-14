@@ -6,17 +6,42 @@ services:
     container_name: wot-calendar-backend
     ports:
       - "8000:8000"
-    env_file:
-      - .env
+    # env_file:
+    #   - .env
     volumes:
       - ./backend/admins.json:/app/admins.json:ro
       # - ./backend/.env:/app/.env:ro
       - ./backend/app/static:/app/app/static:ro
       # Persist SQLite database on host (optional)
-      - ./wot-calendar-backend/data:/app/data
+      - ./db/data:/app/data
     environment:
+      - DATABASE_URL=sqlite:////app/db/app.sqlite3
+      - REDIS_URL=redis://redis:6379
       - TZ=UTC
     command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    depends_on:
+      - redis
+
+  discord-bot:
+    build: ./discord-bot
+    container_name: discord-bot-wot
+    # env_file:
+    #   - ./backend/.env
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - DISCORD_TOKEN=${DISCORD_TOKEN}
+    depends_on:
+      - backend
+      - redis
+
+  scheduler:
+    build: ./scheduler
+    container_name: wot-api-scheduler
+    environment:
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - backend
+      - redis
 
   frontend:
     build: ./frontend
@@ -25,6 +50,13 @@ services:
       - "3000:80"
     depends_on:
       - backend
+      
+  redis:
+    image: redis:7
+    volumes:
+      - ./redis/data:/data
+    ports:
+      - "6379:6379"
 
 networks:
   default:

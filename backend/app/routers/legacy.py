@@ -1,0 +1,185 @@
+import asyncio
+from datetime import date
+from typing import List, Optional
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from app import schemas, models
+from app.database import get_db
+from app.services.adminlist import admin_list
+from app.config import settings
+
+from app.services.websocket_manager import ws_manager_events
+from app.services.discord_pubsub import discord_pubsub
+
+router = APIRouter(prefix="/legacy", tags=["Legacy Events"])
+
+# ---- Post event to Discord ----
+@router.post("/events/{event_id}/post_to_discord", response_model=schemas.EventOut)
+async def post_event_to_discord(
+        event_id: int,
+        background_tasks: BackgroundTasks,
+        nick: str = Query(..., description="Nickname of the user performing the action"),
+        db: Session = Depends(get_db)
+    ):
+    # Authorization
+    if not admin_list.is_admin(nick):
+        raise HTTPException(status_code=403, detail="Only admins can create events")
+
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    if event.discord_url:
+        raise HTTPException(status_code=400, detail="Event already posted to Discord")
+
+    if not event.message:
+        raise HTTPException(status_code=400, detail="Event message is empty, cannot post to Discord")
+
+    asyncio.create_task(discord_pubsub.publish_discord_event(schemas.EventOut.model_validate(event).model_dump()))
+    # print("Discord jump URL:", jump_url)
+    # if not jump_url:
+    #     raise HTTPException(status_code=500, detail="Failed to post event to Discord")
+
+    # event.discord_url = jump_url
+    # db.commit()
+    # db.refresh(event)
+
+
+    # background_tasks.add_task(
+    #     ws_manager_events.broadcast_events_update,
+    #     schemas.EventOut.model_validate(event).model_dump()
+    # )
+
+    # return schemas.DiscordPostResult(jump_url=jump_url)
+    return schemas.EventOut.model_validate(event)
+
+# ---- Events ----
+@router.get("/events/", response_model=List[schemas.EventOut])
+def list_events(
+    start: date = Query(..., description="Start date inclusive (YYYY-MM-DD)"),
+    end: date = Query(..., description="End date inclusive (YYYY-MM-DD)"),
+    db: Session = Depends(get_db),
+):
+    if end < start:
+        raise HTTPException(status_code=400, detail="end must be >= start")
+
+    rows = (
+        db.query(models.Event)
+        .filter(models.Event.date >= start, models.Event.date <= end)
+        .order_by(models.Event.date.asc())
+        .all()
+    )
+    return [schemas.EventOut.model_validate(r) for r in rows]
+
+def get_image_url(event_type: str) -> Optional[str]:
+    if event_type == "Šarvátky (SH10)":
+        return "/bg-stronghold.jpg"
+    elif event_type == "Šarvátky (SH8)":
+        return "/bg-stronghold.jpg"
+    elif event_type == "Ofenzívy":
+        return "/bg-advances.png"
+    return None
+
+@router.post("/events/", response_model=schemas.EventOut, status_code=201)
+def create_event(
+    payload: schemas.EventCreate,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db)
+):
+    # Authorization
+    if not admin_list.is_admin(payload.nick):
+        raise HTTPException(status_code=403, detail="Only admins can create events")
+
+    # Validate type
+    if payload.type not in settings.event_types:
+        raise HTTPException(status_code=400, detail="Unknown event type")
+
+    # Enforce at most 1 event per date
+    existing = db.query(models.Event).filter(models.Event.date == payload.date).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="There is already an event for this date")
+
+    # Persist event without discord_url first
+    event = models.Event(
+        date=payload.date,
+        time=payload.time,
+        type=payload.type,
+        commander=payload.commander,
+        created_by=payload.nick,
+        created_at=payload.timestamp,
+        message=payload.message,
+        discord_url=None,
+        image_url=None,
+    )
+    event.image_url = get_image_url(payload.type)
+
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+
+    # Add background task to broadcast the update
+    background_tasks.add_task(
+        ws_manager_events.broadcast_events_update,
+        schemas.EventOut.model_validate(event).model_dump()
+    )
+
+    return schemas.EventOut.model_validate(event)
+
+@router.put("/events/{event_id}", response_model=schemas.EventOut)
+def update_event(
+    event_id: int,
+    event_update: schemas.EventUpdate,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db)
+):
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    # Update only fields that are provided
+    update_data = event_update.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(event, field, value)
+
+    event.last_modified_by = event_update.nick
+    event.last_modified_at = event_update.timestamp
+
+    event.image_url = get_image_url(event.type)
+
+    db.commit()
+    db.refresh(event)
+
+    # Add background task to broadcast the update
+    background_tasks.add_task(
+        ws_manager_events.broadcast_events_update,
+        schemas.EventOut.model_validate(event).model_dump()
+    )
+
+    return schemas.EventOut.model_validate(event)
+
+
+@router.delete("/events/{event_id}", status_code=204)
+def delete_event(
+    event_id: int,
+    nick: str,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db)
+):
+    if not admin_list.is_admin(nick):
+        raise HTTPException(status_code=403, detail="Only admins can delete events")
+
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    db.delete(event)
+    db.commit()
+
+    # Add background task to broadcast the deletion
+    background_tasks.add_task(
+        ws_manager_events.broadcast_events_delete,
+        event_id
+    )
+
+    return None

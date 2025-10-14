@@ -1,22 +1,24 @@
+import { useSelector } from 'react-redux';
+
 import { API_URL } from './const';
 
 export { handleCreateEvent, handleUpdateEvent, handleDeleteEvent, sendToDiscord };
 
-const handleCreateEvent = async (event, events, setEvents, sendMessageToDiscord, nick) => {
-    var payload = { 
-        date: event.date, 
-        time: event.time, 
-        type: event.type, 
-        commander: event.commander, 
-        nick, 
-        timestamp: Math.floor(Date.now() / 1000) 
+const handleCreateEvent = async (event, nick, sendMessageToDiscord) => {
+    var payload = {
+        date: event.date,
+        time: event.time,
+        type: event.type,
+        commander: event.commander,
+        nick,
+        timestamp: Math.floor(Date.now() / 1000)
     };
 
     if (event.message) {
         payload.message = event.message;
     }
 
-    const resp = await fetch(`${API_URL}/events`, {
+    const resp = await fetch(`${API_URL}/legacy/events/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -24,7 +26,7 @@ const handleCreateEvent = async (event, events, setEvents, sendMessageToDiscord,
 
     if (!resp.ok) {
         const err = await resp.json();
-        alert(err.detail || "Error creating event");
+        alertFastapiError(err, "Error creating event: ");
         return resp;
     }
 
@@ -32,51 +34,46 @@ const handleCreateEvent = async (event, events, setEvents, sendMessageToDiscord,
 
     const varsMarkdown = { ...event, nick: nick };
     if (sendMessageToDiscord) {
-        newEvent = await sendToDiscord(newEvent, varsMarkdown);
+        newEvent = await sendToDiscord(newEvent, nick, varsMarkdown);
     }
-
-    setEvents([...events, newEvent]);
 
     return resp;
 };
 
 // Update event (PUT or PATCH request to your API)
-const handleUpdateEvent = async (event, events, setEvents, nick) => {
+const handleUpdateEvent = async (event, nick) => {
     if (!event) return;
 
-    var payload = { 
-        date: event.date, 
-        time: event.time, 
-        type: event.type, 
-        commander: event.commander, 
-        nick: nick, 
-        timestamp: Math.floor(Date.now() / 1000) 
+    var payload = {
+        date: event.date,
+        time: event.time,
+        type: event.type,
+        commander: event.commander,
+        nick: nick,
+        timestamp: Math.floor(Date.now() / 1000)
     };
 
     if (event.message) {
         payload.message = event.message;
     }
 
-    const resp = await fetch(`${API_URL}/events/${event.id}`, {
+    const resp = await fetch(`${API_URL}/legacy/events/${event.id}`, {
         method: "PUT", // or PATCH depending on your API
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
     });
 
-    if (resp.ok) {
-        // Optionally refresh events list
-
-        const updatedEvent = await resp.json();
-        var eventIdx = events.findIndex(e => e.id === updatedEvent.id);
-        events[eventIdx] = updatedEvent;
-        setEvents([...events]);
+    if (!resp.ok) {
+        const err = await resp.json();
+        alertFastapiError(err, "Error updating event: ");
+        return resp;
     }
 
     return resp;
 };
 
 // Delete event with confirmation
-const handleDeleteEvent = async (event, events, setEvents, nick, fetchEventsFn, needsConfirmation = true) => {
+const handleDeleteEvent = async (event, nick, needsConfirmation = true) => {
     if (!event) return resp;
 
     if (needsConfirmation) {
@@ -84,20 +81,21 @@ const handleDeleteEvent = async (event, events, setEvents, nick, fetchEventsFn, 
         if (!confirmed) return resp;
     }
 
-    const resp = await fetch(`${API_URL}/events/${event.id}?nick=${encodeURIComponent(nick)}`, {
+    const resp = await fetch(`${API_URL}/legacy/events/${event.id}?nick=${encodeURIComponent(nick)}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
     });
 
-    if (resp.ok) {
-        // Optionally refresh events list
-        fetchEventsFn();
+    if (!resp.ok) {
+        const err = await resp.json();
+        alertFastapiError(err, "Error deleting event: ");
+        return resp;
     }
 
     return resp;
 };
 
-async function sendToDiscord(event, varsMarkdown) {
+async function sendToDiscord(event, nick, varsMarkdown) {
 
     const { unified } = await import('unified');
     const remarkParse = (await import('remark-parse')).default;
@@ -112,19 +110,43 @@ async function sendToDiscord(event, varsMarkdown) {
     const processedMarkdown = await processor.process(event.message);
     const processedMarkdownString = processedMarkdown.toString();
 
-    var editedEvent = event;
+    var editedEvent = structuredClone(event);
     editedEvent.message = processedMarkdownString;
 
-    await handleUpdateEvent(editedEvent, [], () => { }, varsMarkdown.nick);
-    const respDiscord = await fetch(`${API_URL}/events/${event.id}/post_to_discord`, {
+    await handleUpdateEvent(editedEvent, nick);
+
+    const respDiscord = await fetch(`${API_URL}/legacy/events/${event.id}/post_to_discord?nick=${encodeURIComponent(nick)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick: nick }),
     });
     if (!respDiscord.ok) {
         const err = await respDiscord.json();
-        alert(err.detail || "Error posting to Discord");
+        alertFastapiError(err, "Error posting to Discord: ");
         return
     }
 
     return await respDiscord.json();
+}
+
+function alertFastapiError(err, info) {
+    if (!err) {
+        alert(info + "Unknown error occurred");
+        return;
+    }
+    else if (err.detail && Array.isArray(err.detail)) {
+        const messages = err.detail.map(e => e.msg || JSON.stringify(e)).join("\n");
+        alert(info + "\n" + messages);
+        return;
+    }
+    else if (err.detail) {
+        alert(info + err.detail);
+        return;
+    }
+    else if (typeof err === "string") {
+        alert(info + err);
+        return;
+    }
+
+    alert(info + JSON.stringify(err));
 }

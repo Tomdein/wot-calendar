@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, use } from "react";
 import { twMerge } from 'tailwind-merge';
+import { useSelector } from "react-redux";
 import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button, RadioGroup, Radio } from "@headlessui/react";
 import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
@@ -16,7 +17,8 @@ import {
     sendToDiscord as sendToDiscordFunc
 } from "../utils/handlersDiscord";
 
-export default function EventModal({ show, onClose, isEditEvent, event, setEvent, nick, events, setEvents, eventTypes, fetchEventsFn, className = "", ...props }) {
+export default function EventModal({ show, onClose, isEditEvent, event, setEvent, eventTypes, className = "", ...props }) {
+    const nick = useSelector(state => state.auth.nick);
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
 
     // For equal height columns in event modal
@@ -56,13 +58,13 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     }
 
     const handleCreateEvent = () => {
-        handleCreateEventFunc(event, events, setEvents, createFormSendToDiscord, nick);
+        handleCreateEventFunc(event, nick, createFormSendToDiscord);
         onClose();
     }
 
     // Update event (PUT or PATCH request to your API)
     const handleUpdateEvent = async () => {
-        const resp = await handleUpdateEventFunc(event, events, setEvents, nick);
+        const resp = await handleUpdateEventFunc(event, nick);
 
         if (resp.ok) {
             onClose();
@@ -71,7 +73,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
     // Delete event with confirmation
     const handleDeleteEvent = async () => {
-        const resp = await handleDeleteEventFunc(event, events, setEvents, nick, fetchEventsFn);
+        const resp = await handleDeleteEventFunc(event, nick);
 
         if (resp.ok) {
             onClose();
@@ -79,21 +81,8 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     };
 
     const sendToDiscord = async () => {
-        return await sendToDiscordFunc(event);
+        return await sendToDiscordFunc(event, nick, { ...event, nick: nick });
     };
-
-    async function sendToDiscordAndUpdate(event) {
-        const newEvent = await sendToDiscord(event);
-        if (!newEvent) return;
-
-        // Update event in state
-        setEditEvent(newEvent);
-        setEvents(e => e.map(ev => ev.id === newEvent.id ? newEvent : ev));
-    }
-
-    function handleSendMarkdown({ markdown, vars, processedMarkdown }) {
-        console.log("Sending Markdown:", { markdown, vars, processedMarkdown });
-    }
 
     const updateScrollState = () => {
         if (!scrollRef.current) return;
@@ -102,6 +91,12 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         setCanScrollUp(el.scrollTop > 0)
         setCanScrollDown(el.scrollTop + el.clientHeight < el.scrollHeight)
     };
+
+    const handleLoadDefaultMessage = async () => {
+        console.log("Loading default message from localStorage");
+        const defaultMsg = localStorage.getItem("defaultMessage") || "";
+        setEvent(e => ({ ...e, message: defaultMsg }))
+    }
 
     const isFilledAll = event.date && event.time && event.type && event.commander;
 
@@ -205,12 +200,17 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                         <div className={`${(!isFilledAll ? "mb-4" : "mb-10")} md:hidden`}>
                             <Collapsible title="Zpráva">
-                                <MarkdownEditor
-                                    onSend={handleSendMarkdown}
-                                    vars={varsMarkdown}
-                                    markdown={event.message}
-                                    setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
-                                />
+                                <div className="flex flex-col">
+                                    <MarkdownEditor
+                                        vars={varsMarkdown}
+                                        markdown={event.message || ""}
+                                        setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
+                                    />
+
+                                    <div className="cursor-pointer mt-2">
+                                        <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
+                                    </div>
+                                </div>
                             </Collapsible>
                         </div>
 
@@ -242,21 +242,21 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                             <div className="flex flex-col justify-between gap-2 mb-2">
                                 <Button
-                                    onClick={handleUpdateEvent}
+                                    onClick={() => handleUpdateEvent(event, nick)}
                                     className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full flex-1"
                                 >
                                     Update
                                 </Button>
 
                                 <Button
-                                    onClick={handleDeleteEvent}
+                                    onClick={() => handleDeleteEvent(event, nick)}
                                     className="px-3 py-2 bg-red-600 hover:bg-red-700 rounded-full flex-1"
                                 >
                                     Delete
                                 </Button>
                                 <Button
                                     disabled={!!(event.discord_url)}
-                                    onClick={() => { sendToDiscordAndUpdate(event) }}
+                                    onClick={() => { sendToDiscord() }}
                                     className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded-full flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     Send to Discord
@@ -273,11 +273,14 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         <div className="flex-1 overflow-auto">
                             <CollapsibleHorizontal title="Zpráva">
                                 <MarkdownEditor
-                                    onSend={handleSendMarkdown}
                                     vars={varsMarkdown}
-                                    markdown={event.message}
+                                    markdown={event.message || ""}
                                     setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
                                 />
+
+                                <div className="cursor-pointer mt-2">
+                                    <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
+                                </div>
                             </CollapsibleHorizontal>
                         </div>
                     </div>
