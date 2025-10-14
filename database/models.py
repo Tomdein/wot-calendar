@@ -52,7 +52,7 @@ class EventEditHistory(Base):
     __tablename__ = 'event_edit_history'
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    wot_event_id = Column(Integer, ForeignKey('event.id'), nullable=False)
+    wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_event_edit_history_eventID"), nullable=False)
     edited_at = Column(DateTime, default=datetime.now)
     edited_by = Column(String, nullable=False)
     changes = Column(String, nullable=False)
@@ -65,7 +65,7 @@ class PollVoteHistory(Base):
     __tablename__ = 'poll_vote_history'
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    wot_event_id = Column(Integer, ForeignKey('event.id'), nullable=False, index=True)
+    wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_poll_vote_history_eventID"), nullable=False, index=True)
     voted_at = Column(DateTime, default=datetime.now)
 
     discord_message_id = Column(Integer, nullable=False, index=True)
@@ -90,7 +90,7 @@ class ScheduledTask(Base):
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    wot_event_id = Column(Integer, ForeignKey('event.id'), nullable=True, index=True)
+    wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_scheduled_tasks_eventID"), nullable=True, index=True)
     date = Column(Date, nullable=False)
     start_time = Column(Time, nullable=False)
     end_time = Column(Time, nullable=False)
@@ -134,7 +134,7 @@ class ReserveWeekSchedule(Base):
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    reserve_id = Column(Integer, ForeignKey("reserves.id"), nullable=False)
+    reserve_id = Column(Integer, ForeignKey("reserves.id", name="fk_reserve_week_schedule_reserveID"), nullable=False)
     day_of_week = Column(Integer, nullable=False)   # 0=Monday … 6=Sunday
     start_time = Column(Time, nullable=False)
     end_time = Column(Time, nullable=False)
@@ -144,8 +144,8 @@ class ReserveWeekSchedule(Base):
 class ScheduledReserve(ScheduledTask):
     __tablename__ = "scheduled_reserves"
 
-    id = Column(Integer, ForeignKey("scheduled_tasks.id"), primary_key=True)
-    reserve_id = Column(Integer, ForeignKey("reserves.id"), nullable=False)
+    id = Column(Integer, ForeignKey("scheduled_tasks.id", name="fk_scheduled_reserves_taskID"), primary_key=True)
+    reserve_id = Column(Integer, ForeignKey("reserves.id", name="fk_scheduled_reserves_reserveID"), nullable=False)
     reserve = relationship("Reserve", back_populates="scheduled_reserves", foreign_keys=[reserve_id])
 
     __mapper_args__ = {
