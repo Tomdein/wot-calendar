@@ -1,5 +1,5 @@
-from pydantic import BaseModel, Field, FutureDatetime, HttpUrl
-from pyparsing import Enum
+from pydantic import BaseModel, Field, FutureDatetime
+from enum import Enum
 
 class ReserveTypeEnum(str, Enum):
     battle_payments = 'BATTLE_PAYMENTS'

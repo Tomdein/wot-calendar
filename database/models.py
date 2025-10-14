@@ -97,7 +97,12 @@ class ScheduledTask(Base):
     date = Column(Date, nullable=False)
     start_time = Column(Time, nullable=False)
     end_time = Column(Time, nullable=False)
-    action = Column(String, nullable=True)
+    type = Column(String, nullable=False)
+
+    __mapper_args__ = {
+        'polymorphic_on': type,
+        'polymorphic_identity': 'scheduled_task'
+    }
 
     # Audit trail fields
     created_at = Column(DateTime, default=datetime.now)
@@ -144,12 +149,10 @@ class ReserveWeekSchedule(Base):
 class ScheduledReserve(ScheduledTask):
     __tablename__ = "scheduled_reserves"
 
-    # Move request fields (temporary storage during move validation)
-    # new_reserve_id = Column(Integer, ForeignKey("reserves.id"), nullable=True)
-    # new_date = Column(Date, nullable=True)
-    # new_start_time = Column(Time, nullable=True)
-    # new_end_time = Column(Time, nullable=True)
-
+    id = Column(Integer, ForeignKey("scheduled_tasks.id"), primary_key=True)
     reserve_id = Column(Integer, ForeignKey("reserves.id"), nullable=False)
     reserve = relationship("Reserve", back_populates="scheduled_reserves", foreign_keys=[reserve_id])
-    # new_reserve = relationship("Reserve", foreign_keys=[new_reserve_id])
+
+    __mapper_args__ = {
+        'polymorphic_identity': 'scheduled_reserve',
+    }
