@@ -66,7 +66,7 @@ class PollVoteHistory(Base):
     __tablename__ = 'poll_vote_history'
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    wot_event_id = Column(Integer, ForeignKey('event.wot_event_id'), nullable=False, index=True)
+    wot_event_id = Column(Integer, ForeignKey('event.id'), nullable=False, index=True)
     voted_at = Column(DateTime, default=datetime.now)
 
     discord_message_id = Column(Integer, nullable=False, index=True)
@@ -77,7 +77,7 @@ class PollVoteHistory(Base):
     answer_text = Column(String, nullable=True)
 
     # Relationship to event
-    event = relationship("Event", back_populates="poll_votes")
+    event = relationship("Event", back_populates="poll_votes_history")
 
 # Create indexes
 Index('idx_poll_history_composite', PollVoteHistory.wot_event_id, PollVoteHistory.user_id, PollVoteHistory.poll_answer_id)

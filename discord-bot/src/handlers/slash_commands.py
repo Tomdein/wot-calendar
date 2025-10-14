@@ -4,7 +4,7 @@ import discord
 from discord.ext import commands
 
 from config.discord_bot import settings_discord_bot
-from database import db
+from database.database import get_db
 
 guild_id = settings_discord_bot.discord_guild_id
 
@@ -64,7 +64,8 @@ def register(bot: commands.Bot):
             to_date = None
         finally:
             print(f"Parsed from_date: {from_date}, to_date: {to_date}")
-            events = await db.get_events(since=from_date, to=to_date)
+            async with get_db() as db:
+                events = await db.get_events(since=from_date, to=to_date)
 
         if not events:
             await interaction.followup.send(ephemeral=True, content="No events found.")
@@ -93,7 +94,8 @@ def register(bot: commands.Bot):
         await interaction.response.defer()
 
         # Get vote summary
-        summary = await db.get_current_votes_summary(wot_event_id)
+        async with get_db() as db:
+            summary = await db.get_current_votes_summary(wot_event_id)
 
         if not summary['answers']:
             await interaction.followup.send(ephemeral=True, content=f"No votes found for event `{wot_event_id}`")
@@ -125,7 +127,8 @@ def register(bot: commands.Bot):
         """Show recent vote history for a WoT event."""
         await interaction.response.defer()
 
-        votes = await db.get_poll_votes_for_event(wot_event_id)
+        async with get_db() as db:
+            votes = await db.get_poll_votes_for_event(wot_event_id)
 
         if not votes:
             await interaction.followup.send(ephemeral=True, content=f"No vote history found for event `{wot_event_id}`")

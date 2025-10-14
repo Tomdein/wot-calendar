@@ -13,10 +13,10 @@ from discord_pubsub import discord_pubsub
 from handlers import commands as cmd_handlers, events as event_handlers, slash_commands as cmd_slash_handlers
 
 from config.discord_bot import settings_discord_bot
+from database.database import init_db
 
 from bot_instance import bot
 from generate_invite import print_oauth_url
-from database import db
 
 print("Starting bot...")
 print_oauth_url()
@@ -28,7 +28,7 @@ async def on_ready():
     print(f"Bot logged in as {bot.user} (id: {bot.user.id})")
 
     # Initialize database
-    await db.init_database()
+    await init_db()
     print("Database initialized")
 
     # launch Redis listener
