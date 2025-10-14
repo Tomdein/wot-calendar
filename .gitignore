@@ -4,5 +4,6 @@ package-lock.json
 __pycache__/
 *.pyc
 backend/events.db
+discord-bot/discord.db
 /.env
 redis/data/dump.rdb
