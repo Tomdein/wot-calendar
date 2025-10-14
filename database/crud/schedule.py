@@ -1,18 +1,16 @@
-
 import time
 import json
 from datetime import datetime
-import asyncio
 
 from sqlalchemy.orm import Session
 
-from database.schemas import ReserveSchedule, ReservationRequest, ReservationMoveRequest, ReservationDeleteRequest
+from database.schemas.backend import ReserveSchedule, ReservationRequest, ReservationMoveRequest, ReservationDeleteRequest
 from database.models import Reserve, ReserveWeekSchedule, Reservation
 
 # Reservation status constants
 class ReservationStatus:
     SCHEDULED = "scheduled"  # Future reservation, not yet active
-    ACTIVE = "active"       # Currently ongoing reservation  
+    ACTIVE = "active"       # Currently ongoing reservation
     COMPLETED = "completed" # Successfully finished reservation
     EXPIRED = "expired"     # Reservation time passed without completion
     DELETED = "deleted"     # Cancelled/deleted reservation
@@ -30,12 +28,12 @@ def create_default_reserves(db):
 def get_default_reserve_schedules_json():
     """Load and return default reserve schedules from JSON file"""
     import os
-    
+
     json_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "..", "default_reserve_schedule.json")
-    
+
     if not os.path.exists(json_path):
         raise FileNotFoundError(f"Default schedule file not found: {json_path}")
-    
+
     try:
         with open(json_path, "r", encoding="utf-8") as f:
             schedule_data = json.load(f)
@@ -45,26 +43,26 @@ def get_default_reserve_schedules_json():
 
 def load_default_reserve_schedules(db: Session):
     """Load default reserve schedules from JSON if reserves table is empty or on user request"""
-    
+
     # Check if reserves already exist
     existing_reserves = db.query(Reserve).count()
     if existing_reserves > 0:
         print("⏭️  Reserves already exist, skipping default schedule loading")
         return
-    
+
     try:
         schedule_data = get_default_reserve_schedules_json()
-        
+
         print("📅 Loading default reserve schedules...")
-        
+
         for reserve_config in schedule_data["default_reserves"]:
             # Create the reserve schedule using existing function
             schedule = ReserveSchedule(**reserve_config)
             reserve = create_reserve_with_schedule(db, schedule)
             print(f"✅ Created reserve: {reserve.name} with {len(schedule.slots)} time slots")
-        
+
         print("🎉 Default reserve schedules loaded successfully!")
-        
+
     except Exception as e:
         print(f"❌ Error loading default schedules: {e}")
         db.rollback()
@@ -72,33 +70,33 @@ def load_default_reserve_schedules(db: Session):
 
 def reload_default_schedules(db: Session, force: bool = False):
     """Reload default schedules, optionally forcing overwrite of existing data"""
-    
+
     if not force:
         existing_reserves = db.query(Reserve).count()
         if existing_reserves > 0:
             raise ValueError("Reserves already exist. Use force=True to overwrite existing data.")
-    
+
     # Clear existing reserves and schedules if forcing reload
     if force:
         print("🗑️  Clearing existing reserves and schedules...")
         db.query(ReserveWeekSchedule).delete()
         db.query(Reserve).delete()
         db.commit()
-    
+
     # Load defaults using the separated function
     try:
         schedule_data = get_default_reserve_schedules_json()
-        
+
         print("📅 Loading default reserve schedules...")
-        
+
         for reserve_config in schedule_data["default_reserves"]:
             # Create the reserve schedule using existing function
             schedule = ReserveSchedule(**reserve_config)
             reserve = create_reserve_with_schedule(db, schedule)
             print(f"✅ Created reserve: {reserve.name} with {len(schedule.slots)} time slots")
-        
+
         print("🎉 Default reserve schedules reloaded successfully!")
-        
+
     except Exception as e:
         print(f"❌ Error reloading default schedules: {e}")
         db.rollback()
@@ -195,7 +193,7 @@ def reserve_slot(db: Session, request: ReservationRequest):
     day_reservations = (
         db.query(Reservation)
         .filter(
-            Reservation.reserve_id == reserve.id, 
+            Reservation.reserve_id == reserve.id,
             Reservation.date == request.date,
             Reservation.status.in_(CONFLICT_STATES)
         )
@@ -212,7 +210,7 @@ def reserve_slot(db: Session, request: ReservationRequest):
             .filter(Reserve.exclusive_group == reserve.exclusive_group)
             .all()
         )
-        
+
         # Check for overlapping reservations in any reserve of the same exclusive group
         for group_reserve in group_reserves:
             overlapping_reservations = (
@@ -251,27 +249,27 @@ def move_reservation(db: Session, request: ReservationMoveRequest):
     reservation = db.query(Reservation).filter_by(id=request.reservation_id).first()
     if not reservation:
         raise ValueError(f"Reservation {request.reservation_id} not found")
-    
+
     if reservation.status not in [ReservationStatus.SCHEDULED]:
         raise ValueError(f"Reservation {request.reservation_id} is not in a movable state")
-    
+
     # Get the current reserve (we keep the same reserve type)
     current_reserve = reservation.reserve
-    
+
     # Parse new times
     start_t = time.fromisoformat(request.new_start_time)
     end_t = time.fromisoformat(request.new_end_time)
-    
+
     # Validate the new slot
     # 1. Check schedule
     if not fits_in_schedule(current_reserve, request.new_date, start_t, end_t):
         raise ValueError("Requested time does not fit in weekly schedule")
-    
+
     # 2. Check daily capacity (excluding current reservation)
     day_reservations = (
         db.query(Reservation)
         .filter(
-            Reservation.reserve_id == current_reserve.id, 
+            Reservation.reserve_id == current_reserve.id,
             Reservation.date == request.new_date,
             Reservation.status.in_(CONFLICT_STATES),
             Reservation.id != request.reservation_id  # Exclude current reservation
@@ -280,7 +278,7 @@ def move_reservation(db: Session, request: ReservationMoveRequest):
     )
     if day_reservations >= current_reserve.max_daily_capacity:
         raise ValueError("Daily capacity exceeded")
-    
+
     # 3. Check exclusive group overlaps (excluding current reservation)
     if current_reserve.exclusive_group > 0:
         group_reserves = (
@@ -288,7 +286,7 @@ def move_reservation(db: Session, request: ReservationMoveRequest):
             .filter(Reserve.exclusive_group == current_reserve.exclusive_group)
             .all()
         )
-        
+
         for group_reserve in group_reserves:
             overlapping_reservations = (
                 db.query(Reservation)
@@ -303,7 +301,7 @@ def move_reservation(db: Session, request: ReservationMoveRequest):
             for res in overlapping_reservations:
                 if overlaps(res.start_time, res.end_time, start_t, end_t):
                     raise ValueError(f"Reservation overlaps with existing reservation in exclusive group {current_reserve.exclusive_group}")
-    
+
     # If validation passes, execute the move
     old_job_id = reservation.job_id  # Store old job_id for potential cleanup
     reservation.date = request.new_date
@@ -312,7 +310,7 @@ def move_reservation(db: Session, request: ReservationMoveRequest):
     reservation.moved_at = datetime.now()
     reservation.moved_by = request.moved_by
     # Note: job_id should be updated by the caller after rescheduling the job
-    
+
     db.commit()
     return reservation, old_job_id  # Return old job_id for cleanup
 
@@ -322,10 +320,10 @@ def delete_reservation(db: Session, request: ReservationDeleteRequest):
     reservation = db.query(Reservation).filter_by(id=request.reservation_id).first()
     if not reservation:
         raise ValueError(f"Reservation {request.reservation_id} not found")
-    
+
     if reservation.status not in [ReservationStatus.SCHEDULED]:
         raise ValueError(f"Reservation {request.reservation_id} is not in a deletable state")
-    
+
     # Mark as deleted for audit trail
     old_job_id = reservation.job_id  # Store job_id for cleanup
     reservation.status = ReservationStatus.DELETED
@@ -333,7 +331,7 @@ def delete_reservation(db: Session, request: ReservationDeleteRequest):
     reservation.deleted_by = request.deleted_by
     reservation.delete_reason = request.reason
     reservation.job_id = None  # Clear job_id since it's deleted
-    
+
     db.commit()
     return reservation, old_job_id  # Return old job_id for cleanup
 
@@ -342,7 +340,7 @@ def delete_reservation(db: Session, request: ReservationDeleteRequest):
 #     now = datetime.now()
 #     today = now.date()
 #     current_time = now.time()
-    
+
 #     # Mark past scheduled reservations as expired if they haven't started
 #     expired_reservations = (
 #         db.query(Reservation)
@@ -352,10 +350,10 @@ def delete_reservation(db: Session, request: ReservationDeleteRequest):
 #         )
 #         .all()
 #     )
-    
+
 #     for reservation in expired_reservations:
 #         reservation.status = ReservationStatus.EXPIRED
-    
+
 #     # Mark past scheduled reservations from today as expired if start time has passed
 #     today_expired = (
 #         db.query(Reservation)
@@ -366,10 +364,10 @@ def delete_reservation(db: Session, request: ReservationDeleteRequest):
 #         )
 #         .all()
 #     )
-    
+
 #     for reservation in today_expired:
 #         reservation.status = ReservationStatus.EXPIRED
-    
+
 #     # Mark active reservations as completed if end time has passed
 #     completed_reservations = (
 #         db.query(Reservation)
@@ -379,10 +377,10 @@ def delete_reservation(db: Session, request: ReservationDeleteRequest):
 #         )
 #         .all()
 #     )
-    
+
 #     for reservation in completed_reservations:
 #         reservation.status = ReservationStatus.COMPLETED
-    
+
 #     # Mark today's active reservations as completed if end time has passed
 #     today_completed = (
 #         db.query(Reservation)
@@ -393,10 +391,10 @@ def delete_reservation(db: Session, request: ReservationDeleteRequest):
 #         )
 #         .all()
 #     )
-    
+
 #     for reservation in today_completed:
 #         reservation.status = ReservationStatus.COMPLETED
-    
+
 #     db.commit()
 
 def activate_reservation(db: Session, reservation_id: int, activated_by: str = None):
@@ -404,15 +402,15 @@ def activate_reservation(db: Session, reservation_id: int, activated_by: str = N
     reservation = db.query(Reservation).filter_by(id=reservation_id).first()
     if not reservation:
         raise ValueError(f"Reservation {reservation_id} not found")
-    
+
     if reservation.status != ReservationStatus.SCHEDULED:
         raise ValueError(f"Reservation {reservation_id} is not scheduled")
-    
+
     reservation.status = ReservationStatus.ACTIVE
     # if activated_by:
     #     reservation.moved_by = activated_by  # Reuse moved_by for activation tracking
     #     reservation.moved_at = datetime.now()
-    
+
     db.commit()
     return reservation
 
@@ -421,15 +419,15 @@ def complete_reservation(db: Session, reservation_id: int, completed_by: str = N
     reservation = db.query(Reservation).filter_by(id=reservation_id).first()
     if not reservation:
         raise ValueError(f"Reservation {reservation_id} not found")
-    
+
     if reservation.status not in [ReservationStatus.SCHEDULED, ReservationStatus.ACTIVE]:
         raise ValueError(f"Reservation {reservation_id} is not active or scheduled")
-    
+
     reservation.status = ReservationStatus.COMPLETED
     # if completed_by:
     #     reservation.moved_by = completed_by  # Reuse moved_by for completion tracking
     #     reservation.moved_at = datetime.now()
-    
+
     db.commit()
     return reservation
 
@@ -462,7 +460,7 @@ def update_reservation_job_id(db: Session, reservation_id: int, job_id: str):
     reservation = db.query(Reservation).filter_by(id=reservation_id).first()
     if not reservation:
         raise ValueError(f"Reservation {reservation_id} not found")
-    
+
     reservation.job_id = job_id
     db.commit()
     return reservation
@@ -476,7 +474,7 @@ def get_reservation_by_job_id(db: Session, job_id: str):
 #     reservation = db.query(Reservation).filter_by(id=reservation_id).first()
 #     if not reservation:
 #         raise ValueError(f"Reservation {reservation_id} not found")
-    
+
 #     reservation.job_id = None
 #     db.commit()
 #     return reservation
