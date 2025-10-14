@@ -18,13 +18,13 @@ class Event(Base):
     __tablename__ = 'event'
 
     __table_args__ = (
-        CheckConstraint('date >= CURRENT_DATE', name='chk_event_date_future'),
+        CheckConstraint('event_at >= CURRENT_DATE', name='chk_event_at_future'),
         CheckConstraint("NOT((type IS NULL OR type = '') AND (type_id IS NULL))", name='chk_event_type_valid')
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
 
-    datetime = Column(DateTime(timezone=True), nullable=False)
+    event_at = Column(DateTime(timezone=True), nullable=False)
     type = Column(String, nullable=True)
     type_id = Column(Integer, nullable=True)
     commander = Column(String, nullable=False)
@@ -50,7 +50,7 @@ class EventEditHistory(Base):
     __tablename__ = 'event_edit_history'
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_event_edit_history_eventID"), nullable=False)
+    wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_event_edit_history_eventID"), nullable=True)
     edited_at = Column(DateTime(timezone=True), default=datetime.now)
     edited_by = Column(String, nullable=False)
     changes = Column(String, nullable=False)
@@ -84,12 +84,12 @@ Index('idx_poll_history_composite', PollVoteHistory.wot_event_id, PollVoteHistor
 class ScheduledTask(Base):
     __tablename__ = "scheduled_tasks"
     __table_args__ = (
-        CheckConstraint('date >= CURRENT_DATE', name='chk_schedule_date_future'),
+        CheckConstraint('start_datetime >= CURRENT_DATE', name='chk_schedule_date_future'),
+        CheckConstraint('end_datetime >= start_datetime', name='chk_schedule_start_before_end'),
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_scheduled_tasks_eventID"), nullable=True, index=True)
-    date = Column(Date, nullable=False)
     start_datetime = Column(DateTime(timezone=True), nullable=False)
     end_datetime = Column(DateTime(timezone=True), nullable=False)
     type = Column(String, nullable=False)
