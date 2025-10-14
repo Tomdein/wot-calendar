@@ -19,7 +19,6 @@ class Event(Base):
 
     __table_args__ = (
         CheckConstraint('date >= CURRENT_DATE', name='chk_event_date_future'),
-        CheckConstraint("time ~ '^[0-2][0-9]:[0-5][0-9]$'", name='chk_event_time_format'),
         CheckConstraint("NOT((type IS NULL OR type = '') OR (type_id IS NULL))", name='chk_event_type_valid')
     )
 
@@ -88,8 +87,6 @@ class ScheduledTask(Base):
     __tablename__ = "scheduled_tasks"
     __table_args__ = (
         CheckConstraint('date >= CURRENT_DATE', name='chk_schedule_date_future'),
-        CheckConstraint("start_time ~ '^[0-2][0-9]:[0-5][0-9]$'", name='chk_scheduled_start_time_format'),
-        CheckConstraint("end_time ~ '^[0-2][0-9]:[0-5][0-9]$'", name='chk_scheduled_end_time_format'),
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -134,8 +131,6 @@ class ReserveWeekSchedule(Base):
     __tablename__ = "reserve_week_schedule"
     __table_args__ = (
         CheckConstraint('day_of_week >= 0 AND day_of_week <= 6', name='chk_day_of_week_valid'),
-        CheckConstraint("start_time ~ '^[0-2][0-9]:[0-5][0-9]$'", name='chk_schedule_start_time_format'),
-        CheckConstraint("end_time ~ '^[0-2][0-9]:[0-5][0-9]$'", name='chk_schedule_end_time_format'),
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
