@@ -12,9 +12,8 @@
 import logging
 from typing import AsyncGenerator
 
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
 
 from config.database import settings_database
 
@@ -24,7 +23,7 @@ logger = logging.getLogger(__name__)
 # PostgreSQL async engine
 engine = create_async_engine(settings_database.database_url, echo=False)
 
-SessionLocal = sessionmaker(
+SessionLocal = async_sessionmaker(
     bind=engine,
     class_=AsyncSession,
     expire_on_commit=False
