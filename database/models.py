@@ -90,7 +90,7 @@ class ScheduledTask(Base):
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    wot_event_id = Column(Integer, ForeignKey('event.wot_event_id'), nullable=True, index=True)
+    wot_event_id = Column(Integer, ForeignKey('event.id'), nullable=True, index=True)
     date = Column(Date, nullable=False)
     start_time = Column(Time, nullable=False)
     end_time = Column(Time, nullable=False)
