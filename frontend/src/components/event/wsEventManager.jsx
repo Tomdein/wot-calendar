@@ -66,6 +66,7 @@ export default function WebSocketEventManager() {
                                                 }
                                             } else {
                                                 console.log("Event is outside date range:", event.id, eventDate, "not between", startDate, "and", endDate);
+                                                console.warn("Event: ", event.id, " should be removed from some caches but automatic removal is not implemented.");
                                             }
                                         });
                                     })
