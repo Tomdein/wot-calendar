@@ -4,6 +4,7 @@ from typing import Annotated, List, Optional
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Body
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, cast, Date
+from sqlalchemy.orm import selectinload
 
 from config.backend import settings_backend
 
@@ -29,7 +30,14 @@ async def post_event_to_discord(
     if not admin_list.is_admin(auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
-    result = await db.execute(select(models.Event).filter(models.Event.id == event_id))
+    result = await db.execute(
+        select(models.Event)
+        .options(
+            selectinload(models.Event.created_edit),
+            selectinload(models.Event.last_modified_edit)
+        )
+        .filter(models.Event.id == event_id)
+    )
     event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -70,6 +78,10 @@ async def list_events(
 
     result = await db.execute(
         select(models.Event)
+        .options(
+            selectinload(models.Event.created_edit),
+            selectinload(models.Event.last_modified_edit)
+        )
         .filter(models.Event.event_at >= start, models.Event.event_at <= end)
         .order_by(models.Event.event_at.asc())
     )
@@ -108,34 +120,45 @@ async def create_event(
 
     # Create an edit history entry
     event_edit = models.EventEditHistory(
-        wot_event_id=event.id,
+        wot_event_id=None,
         edited_at=datetime.now(),
         edited_by=auth.nick,
-        changes=event_create.model_dump()
+        changes=event_create.model_dump_json()
     )
-    await db.add(event_edit)
+    db.add(event_edit)
     await db.commit()
     await db.refresh(event_edit)
 
-    event.created_eventEdit_id = event_edit.id
-
     # Persist event without discord_url first
     event = models.Event(
-        date=event_create.date,
-        time=event_create.time,
+        event_at=event_create.event_at,
         type=event_create.type,
+        type_id=event_create.type_id,
         commander=event_create.commander,
-        created_by=auth.nick,
-        created_at=event_create.timestamp,
         message=event_create.message,
-        discord_url=None,
         image_url=None,
     )
+    event.created_eventEdit_id = event_edit.id
     event.image_url = get_image_url(event_create.type)
 
     db.add(event)
     await db.commit()
     await db.refresh(event)
+
+    event_edit.wot_event_id = event.id
+    await db.commit()
+    await db.refresh(event_edit)
+
+    # Refresh the event with relationships loaded
+    result = await db.execute(
+        select(models.Event)
+        .options(
+            selectinload(models.Event.created_edit),
+            selectinload(models.Event.last_modified_edit)
+        )
+        .filter(models.Event.id == event.id)
+    )
+    event = result.scalar_one()
 
     # Add background task to broadcast the update
     background_tasks.add_task(
@@ -157,7 +180,14 @@ async def update_event(
     if not admin_list.is_admin(auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can update events")
 
-    result = await db.execute(select(models.Event).filter(models.Event.id == event_id))
+    result = await db.execute(
+        select(models.Event)
+        .options(
+            selectinload(models.Event.created_edit),
+            selectinload(models.Event.last_modified_edit)
+        )
+        .filter(models.Event.id == event_id)
+    )
     event = result.scalar_one_or_none()
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -167,9 +197,9 @@ async def update_event(
         wot_event_id=event.id,
         edited_at=datetime.now(),
         edited_by=auth.nick,
-        changes=event_update.model_dump()
+        changes=event_update.model_dump_json()
     )
-    await db.add(event_edit)
+    db.add(event_edit)
     await db.commit()
     await db.refresh(event_edit)
 
@@ -184,6 +214,17 @@ async def update_event(
 
     await db.commit()
     await db.refresh(event)
+
+    # Refresh the event with relationships loaded
+    result = await db.execute(
+        select(models.Event)
+        .options(
+            selectinload(models.Event.created_edit),
+            selectinload(models.Event.last_modified_edit)
+        )
+        .filter(models.Event.id == event.id)
+    )
+    event = result.scalar_one()
 
     # Add background task to broadcast the update
     background_tasks.add_task(
