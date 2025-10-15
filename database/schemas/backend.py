@@ -30,6 +30,7 @@ class EventCreate(BaseModel):
         return self
 
 class EventUpdate(BaseModel):
+    deleted: Annotated[Optional[bool], Field(default=None)]
     event_at: Annotated[Optional[datetime], Field(default=None)]
     type: Annotated[Optional[str], Field(default=None)]
     type_id: Annotated[Optional[int], Field(default=None)]
@@ -40,6 +41,8 @@ class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    deleted: bool
+
     event_at: datetime
     type: Optional[str]
     type_id: Optional[int]
