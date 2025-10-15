@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect, use } from "react";
 import { twMerge } from 'tailwind-merge';
 import { useSelector } from "react-redux";
+import { format } from "date-fns";
 import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button, RadioGroup, Radio } from "@headlessui/react";
 import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
@@ -98,7 +99,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         setEvent(e => ({ ...e, message: defaultMsg }))
     }
 
-    const isFilledAll = event.date && event.time && event.type && event.commander;
+    const isFilledAll = event.event_at && event.type && event.commander;
 
     return (
         <Dialog
@@ -120,26 +121,14 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     <div ref={(node) => setLeftRef(node)} className="bg-gray-800/70 p-4 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 ">
                         <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
                         <label className="block mb-2">
-                            Den:
+                            Datum a čas:
                             <Input
-                                type="date"
-                                value={event.date}
+                                type="datetime-local"
+                                value={format(event.event_at, "yyyy-MM-dd'T'HH:mm:ss")}
                                 onChange={(e) =>
-                                    setEvent({ ...event, date: e.target.value })
+                                    setEvent({ ...event, event_at: e.target.value })
                                 }
                                 className="w-full text-sm px-3 py-1.5 rounded-full bg-gray-700 text-white" />
-                        </label>
-
-                        <label className="block mb-2">
-                            Čas:
-                            <Input
-                                type="time"
-                                value={event.time}
-                                onChange={(e) =>
-                                    setEvent({ ...event, time: e.target.value })
-                                }
-                                className="w-full text-sm px-3 py-1.5 rounded-full bg-gray-700 text-white"
-                            />
                         </label>
 
                         <label className="block mb-2">

@@ -5,13 +5,17 @@ import { API_URL } from './const';
 export { handleCreateEvent, handleUpdateEvent, handleDeleteEvent, sendToDiscord };
 
 const handleCreateEvent = async (event, nick, sendMessageToDiscord) => {
+    var timezoneOffset = new Date().getTimezoneOffset() / 60;
+    const sign = timezoneOffset < 0 ? '+' : timezoneOffset > 0 ? '-' : '';
     var payload = {
-        date: event.date,
-        time: event.time,
-        type: event.type,
-        commander: event.commander,
-        nick,
-        timestamp: Math.floor(Date.now() / 1000)
+        auth: {
+            nick: nick
+        },
+        event_create: {
+            event_at: event.event_at,
+            type: event.type,
+            commander: event.commander,
+        }
     };
 
     if (event.message) {
@@ -45,16 +49,19 @@ const handleUpdateEvent = async (event, nick) => {
     if (!event) return;
 
     var payload = {
-        date: event.date,
-        time: event.time,
-        type: event.type,
-        commander: event.commander,
-        nick: nick,
-        timestamp: Math.floor(Date.now() / 1000)
+        auth: {
+            nick: nick
+        },
+        event_update: {
+            event_at: event.event_at,
+            type: event.type,
+            type_id: event.type_id,
+            commander: event.commander,
+        }
     };
 
     if (event.message) {
-        payload.message = event.message;
+        payload.event_update.message = event.message;
     }
 
     const resp = await fetch(`${API_URL}/legacy/events/${event.id}`, {
