@@ -43,9 +43,18 @@ class EventResponse(BaseModel):
     event_at: datetime
     type: Optional[str]
     type_id: Optional[int]
+    commander: str
+
     created_by: str
     created_at: datetime
     last_modified_by: Annotated[Optional[str], Field(default=None)]
     last_modified_at: Annotated[Optional[int], Field(default=None)]
     discord_url: Annotated[Optional[str], Field(default=None)]
     image_url: Annotated[Optional[str], Field(default=None)]
+
+    @model_validator(mode="after")
+    def _has_type(self):
+        if (self.type is None or self.type == '') and self.type_id is None:
+            raise ValueError("type or type_id must be set")
+
+        return self

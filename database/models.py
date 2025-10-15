@@ -43,8 +43,27 @@ class Event(Base):
     message = Column(String, nullable=True)
 
     # Relationships
-    event_edit_history = relationship("EventEditHistory", back_populates="event")
+    created_edit = relationship("EventEditHistory", foreign_keys=[created_eventEdit_id])
+    last_modified_edit = relationship("EventEditHistory", foreign_keys=[last_modified_eventEdit_id])
+    last_modified_edit_nonuser = relationship("EventEditHistory", foreign_keys=[last_modified_eventEdit_id_nonuser])
     poll_votes_history = relationship("PollVoteHistory", back_populates="event")
+
+    # Properties for backward compatibility with EventResponse schema
+    @property
+    def created_by(self) -> str:
+        return self.created_edit.edited_by if self.created_edit else ""
+    
+    @property
+    def created_at(self) -> datetime:
+        return self.created_edit.edited_at if self.created_edit else datetime.now()
+    
+    @property
+    def last_modified_by(self) -> str:
+        return self.last_modified_edit.edited_by if self.last_modified_edit else None
+    
+    @property
+    def last_modified_at(self) -> datetime:
+        return self.last_modified_edit.edited_at if self.last_modified_edit else None
 
 class EventEditHistory(Base):
     __tablename__ = 'event_edit_history'
@@ -56,7 +75,7 @@ class EventEditHistory(Base):
     changes = Column(String, nullable=False)
 
     # Relationship to event
-    event = relationship("Event", back_populates="event_edit_history")
+    event = relationship("Event", foreign_keys=[wot_event_id])
 
 # ============================== Discord SYSTEM MODELS ==============================
 class PollVoteHistory(Base):
