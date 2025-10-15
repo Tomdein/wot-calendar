@@ -3,7 +3,7 @@ from datetime import date, datetime
 from typing import Annotated, List, Optional
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Body
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, cast, Date
+from sqlalchemy import select, cast, Date, true
 from sqlalchemy.orm import selectinload
 
 from config.backend import settings_backend
@@ -71,20 +71,29 @@ async def post_event_to_discord(
 async def list_events(
     start: date = Query(..., description="Start date inclusive (YYYY-MM-DD)"),
     end: date = Query(..., description="End date inclusive (YYYY-MM-DD)"),
+    include_deleted: bool = Query(False, description="Include deleted events"),
     db: AsyncSession = Depends(get_db),
 ):
     if end < start:
         raise HTTPException(status_code=400, detail="end must be >= start")
 
-    result = await db.execute(
+    # Build deleted filter properly: include all rows when include_deleted is True,
+    # otherwise filter to only non-deleted events.
+    if include_deleted:
+        deleted_filter = true()
+    else:
+        deleted_filter = (models.Event.deleted == False)
+
+    expression = (
         select(models.Event)
-        .options(
-            selectinload(models.Event.created_edit),
-            selectinload(models.Event.last_modified_edit)
+            .options(
+                selectinload(models.Event.created_edit),
+                selectinload(models.Event.last_modified_edit)
+            )
+            .filter(deleted_filter, models.Event.event_at >= start, models.Event.event_at <= end)
+            .order_by(models.Event.event_at.asc())
         )
-        .filter(models.Event.event_at >= start, models.Event.event_at <= end)
-        .order_by(models.Event.event_at.asc())
-    )
+    result = await db.execute(expression)
     rows = result.scalars().all()
     return [schemas.EventResponse.model_validate(r) for r in rows]
 
@@ -250,7 +259,7 @@ async def delete_event(
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
 
-    await db.delete(event)
+    event.deleted = True
     await db.commit()
 
     # Add background task to broadcast the deletion

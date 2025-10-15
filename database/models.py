@@ -23,6 +23,7 @@ class Event(Base):
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+    deleted = Column(Boolean, nullable=False, default=False, index=True)
 
     event_at = Column(DateTime(timezone=True), nullable=False)
     type = Column(String, nullable=True)
@@ -52,15 +53,15 @@ class Event(Base):
     @property
     def created_by(self) -> str:
         return self.created_edit.edited_by if self.created_edit else ""
-    
+
     @property
     def created_at(self) -> datetime:
         return self.created_edit.edited_at if self.created_edit else datetime.now()
-    
+
     @property
     def last_modified_by(self) -> str:
         return self.last_modified_edit.edited_by if self.last_modified_edit else None
-    
+
     @property
     def last_modified_at(self) -> datetime:
         return self.last_modified_edit.edited_at if self.last_modified_edit else None
