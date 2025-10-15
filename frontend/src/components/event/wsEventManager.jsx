@@ -48,7 +48,7 @@ export default function WebSocketEventManager() {
                                         console.log("Inside updateQueryData callback, draft length:", draft.length);
                                         events.forEach(event => {
                                             // Check if the event falls within the query's date range
-                                            const eventDate = new Date(event.date);
+                                            const eventDate = new Date(event.event_at);
                                             console.log("Checking event:", event.id, "date:", eventDate);
 
                                             if (eventDate >= startDate && eventDate <= endDate) {
@@ -66,6 +66,7 @@ export default function WebSocketEventManager() {
                                                 }
                                             } else {
                                                 console.log("Event is outside date range:", event.id, eventDate, "not between", startDate, "and", endDate);
+                                                console.warn("Event: ", event.id, " should be removed from some caches but automatic removal is not implemented.");
                                             }
                                         });
                                     })

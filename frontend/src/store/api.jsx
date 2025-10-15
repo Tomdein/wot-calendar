@@ -8,7 +8,7 @@ export const api = createApi({
     baseQuery: fetchBaseQuery({ baseUrl: `${API_URL}` }),
     endpoints: (builder) => ({
         getEvents: builder.query({
-            query: ({ start, end }) => `/legacy/events/?start=${start}&end=${end}`,
+            query: ({ start, end }) => `/legacy/events/?start=${start}&end=${end}&include_deleted=false`,
         }),
         getEventTypes: builder.query({
             query: () => `/events/types`,

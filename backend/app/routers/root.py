@@ -1,5 +1,6 @@
 from datetime import datetime
-from fastapi import APIRouter, HTTPException, Depends, Query
+from typing import Annotated
+from fastapi import APIRouter, Body, HTTPException, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -17,9 +18,12 @@ def health():
     return {"status": "ok", "time": datetime.now().isoformat()}
 
 # ---- Users / pseudo login ----
-@router.post("/set-nick", response_model=schemas.AuthInfo, response_model_exclude_unset=True)
-async def set_nick(payload: schemas.Auth, db: AsyncSession = Depends(get_db)):
-    nick = payload.nick.strip()
+@router.post("/set-nick", response_model=schemas.AuthResponse, response_model_exclude_unset=True)
+async def set_nick(
+        auth: schemas.Auth,
+        db: AsyncSession = Depends(get_db)
+    ):
+    nick = auth.nick.strip()
     if not nick:
         raise HTTPException(status_code=400, detail="Nickname cannot be empty")
 
@@ -41,21 +45,25 @@ async def set_nick(payload: schemas.Auth, db: AsyncSession = Depends(get_db)):
     if is_superadmin == False:
         is_superadmin = None
 
-    return schemas.AuthInfo(nick=nick, isAdmin=is_admin, isSuperAdmin=is_superadmin)
+    return schemas.AuthResponse(auth=models.Auth(nick=nick), isAdmin=is_admin, isSuperAdmin=is_superadmin)
 
-@router.post("/ws-pair-token-nick", response_model=schemas.WSPairTokenOut)
-async def pair_ws_token(payload: schemas.WSPairToken, db: AsyncSession = Depends(get_db)):
+@router.post("/ws-pair-token-nick")
+async def pair_ws_token(
+        auth: Annotated[schemas.Auth, Body(..., description="Nickname of the user performing the action")],
+        payload: schemas.WSPairToken,
+        db: AsyncSession = Depends(get_db)
+    ):
 
-    nick = payload.nick.strip()
+    nick = auth.nick.strip()
     if not nick:
         nick = "anonymous"
 
     token = token_store.pair_nick_to_token(payload.token, nick)
-    return schemas.WSPairTokenOut(success=True)
+    return {"success": True}
 
 @router.get("/ws-get-tokens", response_model=schemas.WSTokensDict)
-async def get_ws_tokens(payload: schemas.Auth, db: AsyncSession = Depends(get_db)):
-    nick = payload.nick.strip()
+async def get_ws_tokens(auth: Annotated[schemas.Auth, Body(..., description="Nickname of the user performing the action")], db: AsyncSession = Depends(get_db)):
+    nick = auth.nick.strip()
     if not nick:
         raise HTTPException(status_code=400, detail="Nickname cannot be empty")
     if not admin_list.is_superadmin(nick):
@@ -64,7 +72,7 @@ async def get_ws_tokens(payload: schemas.Auth, db: AsyncSession = Depends(get_db
     tokens = token_store.get_all_tokens()
     return schemas.WSTokensDict(tokens=tokens)
 
-@router.get("/auth-info", response_model=schemas.AuthInfo, response_model_exclude_none=True)
+@router.get("/auth-info", response_model=schemas.AuthResponse, response_model_exclude_none=True)
 async def get_auth_info(nick = Query(..., description="User nickname"), db: AsyncSession = Depends(get_db)):
     nick = nick.strip()
     if not nick:
@@ -80,4 +88,4 @@ async def get_auth_info(nick = Query(..., description="User nickname"), db: Asyn
     if is_superadmin == False:
         is_superadmin = None
 
-    return schemas.AuthInfo(nick=nick, isAdmin=is_admin, isSuperAdmin=is_superadmin)
+    return schemas.AuthResponse(auth=schemas.Auth(nick=nick), isAdmin=is_admin, isSuperAdmin=is_superadmin)

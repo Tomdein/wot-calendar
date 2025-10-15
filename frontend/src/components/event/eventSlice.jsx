@@ -42,7 +42,7 @@ export const selectEventByDate = createSelector(
     [selectEventsState, selectEventsDate],
     (events, date) => {
         const key = format(date, "yyyy-MM-dd");
-        return events.filter(event => event.date === key);
+        return events.filter(event => format(event.event_at, "yyyy-MM-dd") === key);
     }
 );
 

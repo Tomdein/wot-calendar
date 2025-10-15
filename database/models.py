@@ -18,22 +18,21 @@ class Event(Base):
     __tablename__ = 'event'
 
     __table_args__ = (
-        CheckConstraint('date >= CURRENT_DATE', name='chk_event_date_future'),
+        CheckConstraint('event_at >= CURRENT_DATE', name='chk_event_at_future'),
         CheckConstraint("NOT((type IS NULL OR type = '') AND (type_id IS NULL))", name='chk_event_type_valid')
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+    deleted = Column(Boolean, nullable=False, default=False, index=True)
 
-    date = Column(DateTime, nullable=False)
-    time = Column(String, nullable=False)
+    event_at = Column(DateTime(timezone=True), nullable=False)
     type = Column(String, nullable=True)
     type_id = Column(Integer, nullable=True)
     commander = Column(String, nullable=False)
 
-    created_at = Column(DateTime, default=datetime.now)
-    created_by = Column(String, nullable=False)
-    last_modified_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
-    last_modified_by = Column(String, nullable=True)
+    created_eventEdit_id = Column(Integer, ForeignKey('event_edit_history.id'), nullable=False)
+    last_modified_eventEdit_id = Column(Integer, ForeignKey('event_edit_history.id'), nullable=True)
+    last_modified_eventEdit_id_nonuser = Column(Integer, ForeignKey('event_edit_history.id'), nullable=True) # For system edits like discord sync
 
     image_url = Column(String, nullable=True)
 
@@ -45,20 +44,39 @@ class Event(Base):
     message = Column(String, nullable=True)
 
     # Relationships
-    event_edit_history = relationship("EventEditHistory", back_populates="event")
+    created_edit = relationship("EventEditHistory", foreign_keys=[created_eventEdit_id])
+    last_modified_edit = relationship("EventEditHistory", foreign_keys=[last_modified_eventEdit_id])
+    last_modified_edit_nonuser = relationship("EventEditHistory", foreign_keys=[last_modified_eventEdit_id_nonuser])
     poll_votes_history = relationship("PollVoteHistory", back_populates="event")
+
+    # Properties for backward compatibility with EventResponse schema
+    @property
+    def created_by(self) -> str:
+        return self.created_edit.edited_by if self.created_edit else ""
+
+    @property
+    def created_at(self) -> datetime:
+        return self.created_edit.edited_at if self.created_edit else datetime.now()
+
+    @property
+    def last_modified_by(self) -> str:
+        return self.last_modified_edit.edited_by if self.last_modified_edit else None
+
+    @property
+    def last_modified_at(self) -> datetime:
+        return self.last_modified_edit.edited_at if self.last_modified_edit else None
 
 class EventEditHistory(Base):
     __tablename__ = 'event_edit_history'
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_event_edit_history_eventID"), nullable=False)
-    edited_at = Column(DateTime, default=datetime.now)
+    wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_event_edit_history_eventID"), nullable=True)
+    edited_at = Column(DateTime(timezone=True), default=datetime.now)
     edited_by = Column(String, nullable=False)
     changes = Column(String, nullable=False)
 
     # Relationship to event
-    event = relationship("Event", back_populates="event_edit_history")
+    event = relationship("Event", foreign_keys=[wot_event_id])
 
 # ============================== Discord SYSTEM MODELS ==============================
 class PollVoteHistory(Base):
@@ -66,7 +84,7 @@ class PollVoteHistory(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_poll_vote_history_eventID"), nullable=False, index=True)
-    voted_at = Column(DateTime, default=datetime.now)
+    voted_at = Column(DateTime(timezone=True), default=datetime.now)
 
     discord_message_id = Column(Integer, nullable=False, index=True)
     poll_answer_id = Column(Integer, nullable=False)
@@ -86,14 +104,14 @@ Index('idx_poll_history_composite', PollVoteHistory.wot_event_id, PollVoteHistor
 class ScheduledTask(Base):
     __tablename__ = "scheduled_tasks"
     __table_args__ = (
-        CheckConstraint('date >= CURRENT_DATE', name='chk_schedule_date_future'),
+        CheckConstraint('start_datetime >= CURRENT_DATE', name='chk_schedule_date_future'),
+        CheckConstraint('end_datetime >= start_datetime', name='chk_schedule_start_before_end'),
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_scheduled_tasks_eventID"), nullable=True, index=True)
-    date = Column(Date, nullable=False)
-    start_time = Column(Time, nullable=False)
-    end_time = Column(Time, nullable=False)
+    start_datetime = Column(DateTime(timezone=True), nullable=False)
+    end_datetime = Column(DateTime(timezone=True), nullable=False)
     type = Column(String, nullable=False)
 
     __mapper_args__ = {
@@ -102,11 +120,11 @@ class ScheduledTask(Base):
     }
 
     # Audit trail fields
-    created_at = Column(DateTime, default=datetime.now)
+    created_at = Column(DateTime(timezone=True), default=datetime.now)
     created_by = Column(String, nullable=True)
-    moved_at = Column(DateTime, nullable=True)
+    moved_at = Column(DateTime(timezone=True), nullable=True)
     moved_by = Column(String, nullable=True)
-    deleted_at = Column(DateTime, nullable=True)
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
     deleted_by = Column(String, nullable=True)
 
     # Status tracking
@@ -136,8 +154,8 @@ class ReserveWeekSchedule(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     reserve_id = Column(Integer, ForeignKey("reserves.id", name="fk_reserve_week_schedule_reserveID"), nullable=False)
     day_of_week = Column(Integer, nullable=False)   # 0=Monday … 6=Sunday
-    start_time = Column(Time, nullable=False)
-    end_time = Column(Time, nullable=False)
+    start_time = Column(Time(timezone=True), nullable=False)
+    end_time = Column(Time(timezone=True), nullable=False)
 
     reserve = relationship("Reserve", back_populates="schedules")
 
