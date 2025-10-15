@@ -49,8 +49,8 @@ export default function App() {
 
     // Event form state
     const [editEvent, setEditEvent] = useState({
-        id: "", date: "", time: "19:50", type: "",
-        commander: nick, created_by: "", last_modified_by: "",
+        id: "", event_at: (() => { var d = new Date(); d.setHours(19, 50, 0, 0); return d; })(),
+        type: "", type_id: null, commander: nick, created_by: "", last_modified_by: "",
         discord_url: "", message: localStorage.getItem("defaultMessage") || ""
     });
 
@@ -173,7 +173,7 @@ export default function App() {
 
     const findEvent = (date) => {
         const key = format(date, "yyyy-MM-dd");
-        return events.find(e => e.date === key);
+        return events.find(e => format(e.event_at, "yyyy-MM-dd") === key);
     };
 
     // Set helpers
@@ -431,7 +431,7 @@ export default function App() {
                                                                     bg-gradient-to-t from-gray-900/50 from-30% via-gray-900/30 via-80% to-transparent to-100%"
                                                                 >
                                                                     <div>{event.type}</div>
-                                                                    <div>{event.time}</div>
+                                                                    <div>{format(event.event_at, "HH:mm")}</div>
                                                                     <div className="text-xs text-gray-300 italic">{event.commander}</div>
                                                                 </div>
 
