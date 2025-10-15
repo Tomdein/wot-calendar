@@ -49,15 +49,19 @@ const handleUpdateEvent = async (event, nick) => {
     if (!event) return;
 
     var payload = {
-        event_at: event.event_at,
-        type: event.type,
-        commander: event.commander,
-        nick: nick,
-        timestamp: Math.floor(Date.now() / 1000)
+        auth: {
+            nick: nick
+        },
+        event_update: {
+            event_at: event.event_at,
+            type: event.type,
+            type_id: event.type_id,
+            commander: event.commander,
+        }
     };
 
     if (event.message) {
-        payload.message = event.message;
+        payload.event_update.message = event.message;
     }
 
     const resp = await fetch(`${API_URL}/legacy/events/${event.id}`, {
