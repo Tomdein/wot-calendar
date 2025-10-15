@@ -48,7 +48,7 @@ class EventResponse(BaseModel):
     created_by: str
     created_at: datetime
     last_modified_by: Annotated[Optional[str], Field(default=None)]
-    last_modified_at: Annotated[Optional[int], Field(default=None)]
+    last_modified_at: Annotated[Optional[datetime], Field(default=None)]
     discord_url: Annotated[Optional[str], Field(default=None)]
     image_url: Annotated[Optional[str], Field(default=None)]
 
