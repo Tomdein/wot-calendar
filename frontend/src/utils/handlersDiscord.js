@@ -65,7 +65,7 @@ const handleUpdateEvent = async (event, nick) => {
     }
 
     const resp = await fetch(`${API_URL}/legacy/events/${event.id}`, {
-        method: "PUT", // or PATCH depending on your API
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
     });
