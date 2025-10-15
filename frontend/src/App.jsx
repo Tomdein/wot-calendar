@@ -159,6 +159,11 @@ export default function App() {
 
     const dispatch = useDispatch();
 
+    const openCreateModal = (event) => {
+        setEditEvent(event);
+        setShowEventModal(true);
+    }
+
     const openEditModal = (event) => {
         setEditEvent(event);
         setShowEditEventModal(true);
@@ -252,7 +257,7 @@ export default function App() {
                         <div className="flex flex-col md:flex-row justify-center gap-2 mb-4">
                             <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
                             {!!isAdmin && <button onClick={() => setShowDefaultMessageModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
-                            {!!isAdmin && <button onClick={() => setShowEventModal(true)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
+                            {!!isAdmin && <button onClick={() => openCreateModal(editEvent)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
                         </div>
                     </div>
                 </div>
@@ -321,7 +326,7 @@ export default function App() {
                                                     {event && !event.discord_url && (
                                                         <div onClick={() => sendToDiscord(event, nick, { ...event, nick: nick })} className="px-2 rounded-full bg-blue-600 hover:bg-blue-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Send</div>
                                                     )}
-                                                    <div onClick={(e) => { openEditModal(e); e.stopPropagation(); e.preventDefault(); }} className="px-2 rounded-full bg-green-600 hover:bg-green-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">{event ? "Edit" : "Create"}</div>
+                                                    <div onClick={(e) => { if (event) { openEditModal(event) } else { openCreateModal(editEvent) }; e.stopPropagation(); e.preventDefault(); }} className="px-2 rounded-full bg-green-600 hover:bg-green-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">{event ? "Edit" : "Create"}</div>
                                                     {event && (<div onClick={() => handleDeleteEvent(event, nick)} className="px-2 rounded-full bg-red-800 hover:bg-red-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Delete</div>)}
                                                     {disableOldAndEmpty && !ctrlHeld && (<div className="absolute bottom-full w-35 -translate-x-1/4 -translate-y-full rounded-md text-center opacity-80 bg-gray-600 hover:bg-gray-700 italic text-gray-300 shadow-lg border border-gray-700"> Press ctrl and click to close </div>)}
                                                 </div>
@@ -413,7 +418,13 @@ export default function App() {
                                                                                 }} />
                                                                             )
                                                                         ) : (
-                                                                            <PlusIcon className="h-4 w-4 text-green-600 hover:text-green-800 cursor-pointer pointer-events-auto" onClick={(e) => { setEditEvent({ ...editEvent, date: format(date, "yyyy-MM-dd") }); e.stopPropagation(); e.preventDefault(); setShowEventModal(true); }} />
+                                                                            <PlusIcon className="h-4 w-4 text-green-600 hover:text-green-800 cursor-pointer pointer-events-auto" onClick={(e) => {
+                                                                                const d = set(editEvent.event_at, { year: date.getFullYear(), month: date.getMonth(), date: date.getDate() });
+                                                                                const evnt = { ...editEvent, event_at: d };
+                                                                                openCreateModal(evnt);
+                                                                                e.stopPropagation();
+                                                                                e.preventDefault();
+                                                                            }} />
                                                                         )) : null
                                                                     }
                                                                 </div>
