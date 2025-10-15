@@ -238,7 +238,7 @@ async def update_event(
 @router.delete("/events/{event_id}", status_code=204)
 async def delete_event(
     event_id: int,
-    auth: Annotated[schemas.Auth, Body(..., description="Nickname of the user performing the action")],
+    auth: Annotated[schemas.Auth, Body(..., embed=True, description="Nickname of the user performing the action")],
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db)
 ):
