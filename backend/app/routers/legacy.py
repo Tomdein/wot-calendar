@@ -177,7 +177,7 @@ async def create_event(
 
     return schemas.EventResponse.model_validate(event)
 
-@router.put("/events/{event_id}", response_model=schemas.EventResponse)
+@router.patch("/events/{event_id}", response_model=schemas.EventResponse)
 async def update_event(
     event_id: int,
     event_update: schemas.EventUpdate,
