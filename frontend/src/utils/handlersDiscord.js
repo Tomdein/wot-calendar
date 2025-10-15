@@ -88,9 +88,16 @@ const handleDeleteEvent = async (event, nick, needsConfirmation = true) => {
         if (!confirmed) return resp;
     }
 
-    const resp = await fetch(`${API_URL}/legacy/events/${event.id}?nick=${encodeURIComponent(nick)}`, {
+    var payload = {
+        auth: {
+            nick: nick
+        }
+    };
+
+    const resp = await fetch(`${API_URL}/legacy/events/${event.id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
     });
 
     if (!resp.ok) {
