@@ -6,9 +6,9 @@ from sqlalchemy import select
 
 from database.database import get_db
 from database import models
-from database.schemas import schemas_backend
+from database.schemas import backend as schemas_backend
 
-from services.adminlist import admin_list
+from app.services.adminlist import admin_list
 
 router = APIRouter(prefix="/teams", tags=["Teams"])
 
@@ -32,10 +32,10 @@ async def get_team_members(
 ):
     """Get all members of a team"""
 
-    result = await db.execute(select(models.User).join(models.Team.members).where(models.Team.id == team_id))
+    result = await db.execute(select(models.User).join(models.TeamMember).where(models.TeamMember.team_id == team_id))
     members = result.scalars().all()
 
-    return {"status": "success", "data": [ {"id": member.id, "name": member.name} for member in members ]}
+    return {"status": "success", "data": [ {"id": member.id, "name": member.nick} for member in members ]}
 
 @router.get("/{team_id}")
 async def get_team(
