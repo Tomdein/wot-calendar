@@ -28,6 +28,7 @@ import DefaultMessageModal from "./components/DefaultMessageModal";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import ContextMenu from "./components/ContextMenu";
 import TokenSender from "./components/token/tokenSender";
+import AdminPanel from "./components/AdminPanel";
 
 import { handleDeleteEvent, sendToDiscord } from "./utils/handlersDiscord";
 
@@ -222,6 +223,7 @@ export default function App() {
                     </div>
                 </div>
             }
+            <AdminPanel />
             <div className="min-h-screen bg-gray-900 text-white px-4 pb-4">
                 {/* TODO: md:items-center instead of flex-col or not */}
                 <div className="flex flex-col md:flex-row justify-between items-center">
