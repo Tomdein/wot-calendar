@@ -10,7 +10,7 @@ import { setNick, setIsAdmin, setIsSuperAdmin } from './components/nick/authSlic
 // RTK Query
 import WebSocketGeneralInfoManager from "./components/general-info/wsGeneralInfoManager";
 import WebSocketEventManager from "./components/event/wsEventManager";
-import { useGetEventsQuery, useGetEventTypesQuery } from "./store/api";
+import { useGetEventsQuery, useGetEventTypesQuery, useGetTeamsQuery } from "./store/api";
 
 // UI
 import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons/react/24/solid'
@@ -51,8 +51,9 @@ export default function App() {
     // Event form state
     const [editEvent, setEditEvent] = useState({
         id: "", event_at: (() => { var d = new Date(); d.setHours(19, 50, 0, 0); return d; })(),
-        type: "", type_id: null, commander: nick, created_by: "", last_modified_by: "",
-        discord_url: "", message: localStorage.getItem("defaultMessage") || ""
+        type: "", type_id: null, team: null, commander: nick, created_by: "", last_modified_by: "",
+        discord_url: "", message: localStorage.getItem("defaultMessage") || "",
+        selectedTeams: [] // For UI multi-select support
     });
 
     // ==================== Ctrl key handling ====================
@@ -146,6 +147,7 @@ export default function App() {
     const end_rtk_query = format(addDays(startDate, 28), "yyyy-MM-dd");
     const { data: events = [], error: eventsError, isLoading: isFetchingEvents } = useGetEventsQuery({ start: start_rtk_query, end: end_rtk_query });
     const { data: eventTypes = [], error: eventTypesError, isLoading: eventTypesLoading } = useGetEventTypesQuery();
+    const { data: teams = [], error: teamsError, isLoading: teamsLoading } = useGetTeamsQuery();
     // ============================================================
 
     // ========================= WebSocket ========================
@@ -500,6 +502,7 @@ export default function App() {
                     nick={nick}
                     events={events}
                     eventTypes={eventTypes}
+                    teams={teams}
                     className="z-100"
                     onTouchMove={(e) => {
                         if (e.changedTouches.length === 1) {

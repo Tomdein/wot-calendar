@@ -3,7 +3,7 @@ import { twMerge } from 'tailwind-merge';
 import { useSelector } from "react-redux";
 import { format } from "date-fns";
 import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button, RadioGroup, Radio } from "@headlessui/react";
-import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid'
+import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon, UserGroupIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
@@ -18,7 +18,7 @@ import {
     sendToDiscord as sendToDiscordFunc
 } from "../utils/handlersDiscord";
 
-export default function EventModal({ show, onClose, isEditEvent, event, setEvent, eventTypes, className = "", ...props }) {
+export default function EventModal({ show, onClose, isEditEvent, event, setEvent, eventTypes, teams = [], className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
 
@@ -43,6 +43,19 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     useEffect(() => {
         updateScrollState();
     }, [show]);
+
+    // Initialize selectedTeams when event or teams change
+    useEffect(() => {
+        if (event.team && teams.data && teams.data.length > 0 && (!event.selectedTeams || event.selectedTeams.length === 0)) {
+            const team = teams.data.find(t => t.id === event.team);
+            if (team) {
+                setEvent(prev => ({
+                    ...prev,
+                    selectedTeams: [team]
+                }));
+            }
+        }
+    }, [event.team, teams.data, setEvent]);
 
     const scrollRefCallback = (node) => {
         if (!node) return;
@@ -168,6 +181,82 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 }
                                 className="w-full text-sm px-3.5 py-1.5 rounded-full bg-gray-700 text-white"
                             />
+                        </label>
+
+                        {/* Team Selection */}
+                        <label className="block mb-2">
+                            Týmy:
+                            <div className="w-full px-0">
+                                <div className="mx-auto w-full max-w-md">
+                                    <div className="space-y-1 max-h-32 overflow-y-auto bg-gray-700/50 rounded-lg p-3 border border-gray-600">
+                                        {teams.data && teams.data.length > 0 ? (
+                                            teams.data.map((team) => (
+                                                <div
+                                                    key={team.id}
+                                                    className="flex items-center gap-3 cursor-pointer hover:bg-gray-600/50 p-2 rounded transition-colors"
+                                                    onClick={() => {
+                                                        const selectedTeams = event.selectedTeams || [];
+                                                        const isSelected = selectedTeams.some(t => t.id === team.id);
+
+                                                        if (isSelected) {
+                                                            // Remove team
+                                                            const newSelectedTeams = selectedTeams.filter(t => t.id !== team.id);
+                                                            setEvent({
+                                                                ...event,
+                                                                selectedTeams: newSelectedTeams,
+                                                                team: newSelectedTeams.length > 0 ? newSelectedTeams[0].id : null
+                                                            });
+                                                        } else {
+                                                            // Add team
+                                                            const newSelectedTeams = [...selectedTeams, team];
+                                                            setEvent({
+                                                                ...event,
+                                                                selectedTeams: newSelectedTeams,
+                                                                team: team.id // For backward compatibility, set first team as main team
+                                                            });
+                                                        }
+                                                    }}
+                                                >
+                                                    <Checkbox
+                                                        checked={event.selectedTeams?.some(t => t.id === team.id) || false}
+                                                        onChange={() => { }} // Handled by parent div onClick
+                                                        className="group block size-4 rounded border bg-white data-checked:bg-blue-500"
+                                                    >
+                                                        <CheckCircleIcon className="opacity-0 group-data-checked:opacity-100 size-4 fill-white" />
+                                                    </Checkbox>
+                                                    <div
+                                                        className="w-5 h-5 rounded-full border-2 border-gray-400 flex-shrink-0"
+                                                        style={{ backgroundColor: team.color }}
+                                                    />
+                                                    <span className="text-white text-sm font-medium">{team.name}</span>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div className="text-gray-400 text-sm text-center py-4">
+                                                <UserGroupIcon className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                                                No teams available
+                                            </div>
+                                        )}
+                                    </div>
+                                    {event.selectedTeams && event.selectedTeams.length > 0 && (
+                                        <div className="mt-2 flex flex-wrap gap-1">
+                                            <span className="text-xs text-gray-400">Selected:</span>
+                                            {event.selectedTeams.map((team, index) => (
+                                                <span
+                                                    key={team.id}
+                                                    className="inline-flex items-center gap-1 px-2 py-1 bg-gray-600 rounded-full text-xs text-white"
+                                                >
+                                                    <div
+                                                        className="w-3 h-3 rounded-full"
+                                                        style={{ backgroundColor: team.color }}
+                                                    />
+                                                    {team.name}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
                         </label>
 
                         <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
