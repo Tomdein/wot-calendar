@@ -101,3 +101,10 @@ class TeamMemberAdd(BaseModel):
 class TeamMemberRemove(BaseModel):
     user_id: Annotated[int, Field()]
     team_id: Annotated[int, Field()]
+
+# ============================== USER MODELS ==============================
+class UserCreate(BaseModel):
+    nick: Annotated[str, Field(min_length=1, max_length=64)]
+
+class UserUpdate(BaseModel):
+    nick: Annotated[str | None, Field(default=None, min_length=1, max_length=64)]

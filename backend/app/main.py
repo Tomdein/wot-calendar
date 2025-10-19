@@ -52,6 +52,8 @@ app.include_router(routers.management_ws.router)
 app.include_router(routers.ws_root.router)
 app.include_router(routers.ws_events.router)
 app.include_router(routers.schedule.router)
+app.include_router(routers.teams.router)
+app.include_router(routers.users.router)
 
 app.add_middleware(
     CORSMiddleware,
