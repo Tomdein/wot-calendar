@@ -28,7 +28,7 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     nick = Column(String, unique=True, nullable=False, index=True)
 
-    team_links = relationship("TeamMember", back_populates="user")
+    team_links = relationship("TeamMember", back_populates="user", cascade="all, delete-orphan")
 
 class Team(Base):
     __tablename__ = "teams"
@@ -37,7 +37,7 @@ class Team(Base):
     name = Column(String, unique=True, nullable=False, index=True)
     color = Column(String, nullable=False)
 
-    member_links = relationship("TeamMember", back_populates="team")
+    member_links = relationship("TeamMember", back_populates="team", cascade="all, delete-orphan")
 
 class Event(Base):
     __tablename__ = 'event'
