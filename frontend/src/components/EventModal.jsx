@@ -2,12 +2,28 @@ import { useRef, useState, useEffect, use } from "react";
 import { twMerge } from 'tailwind-merge';
 import { useSelector } from "react-redux";
 import { format } from "date-fns";
-import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button, RadioGroup, Radio } from "@headlessui/react";
+import { Input, Switch, RadioGroup, Radio } from "@headlessui/react";
 import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon, UserGroupIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
 import { is } from "date-fns/locale";
+
+import {
+    MultiSelect,
+    MultiSelectContent,
+    MultiSelectGroup,
+    MultiSelectItem,
+    MultiSelectTrigger,
+    MultiSelectValue,
+} from "@/components/ui/multi-select";
+
+import { Dialog, DialogContent, DialogTitle, DialogPortal } from "@/components/ui/dialog";
+// import { Switch } from "@/components/ui/switch";
+// import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+import { Label } from "@/components/ui/label";
 
 import { API_URL } from "../utils/const";
 
@@ -117,73 +133,95 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     return (
         <Dialog
             open={show}
-            onClose={onClose}
+            onOpenChange={(open) => { if (!open) onClose(); }}
             onFocus={updateScrollState}
             onResize={updateScrollState}
-            className={twMerge(`fixed inset-0 z-10 flex items-center justify-center bg-black/70 ${className}`)}
+            className={twMerge(``, className)}
             {...props}
         >
-            <div className="relative">
-                <DialogPanel
-                    className="max-h-[80vh] overflow-y-auto flex items-start"
-                    ref={scrollRefCallback}
-                    onScroll={updateScrollState}
-                    onResize={updateScrollState}
-                >
-                    {/* LEFT panel - natural height */}
-                    <div ref={(node) => setLeftRef(node)} className="bg-gray-800/70 p-4 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 ">
-                        <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
-                        <label className="block mb-2">
-                            Datum a čas:
-                            <Input
-                                type="datetime-local"
-                                value={format(event.event_at, "yyyy-MM-dd'T'HH:mm:ss")}
-                                onChange={(e) =>
-                                    setEvent({ ...event, event_at: e.target.value })
-                                }
-                                className="w-full text-sm px-3 py-1.5 rounded-full bg-gray-700 text-white" />
-                        </label>
+            <DialogContent
+                className="p-0 rounded-4xl max-md:rounded-r-4xl max-h-[80vh] overflow-y-auto flex items-start gap-0 bg-gray-800/70 border-none w-fit sm:max-w-none"
+                showCloseButton={false}
+                ref={scrollRefCallback}
+                onScroll={updateScrollState}
+                onResize={updateScrollState}
+            >
+                {/* LEFT panel - natural height */}
+                <div ref={(node) => setLeftRef(node)} className="p-4 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 ">
+                    <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
+                    <label className="block mb-2">
+                        Datum a čas:
+                        <Input
+                            type="datetime-local"
+                            value={format(event.event_at, "yyyy-MM-dd'T'HH:mm:ss")}
+                            onChange={(e) =>
+                                setEvent({ ...event, event_at: e.target.value })
+                            }
+                            className="w-full text-sm px-3 py-1.5 rounded-full bg-gray-700 text-white" />
+                    </label>
 
-                        <label className="block mb-2">
-                            Událost:
-                            <div className="w-full px-0">
-                                <div className="mx-auto w-full max-w-md">
-                                    <RadioGroup value={event.type} onChange={(value) => setEvent({ ...event, type: value })} aria-label="Server size" className="space-y-2">
-                                        {eventTypes.map((t) => (
-                                            <Radio
-                                                key={t}
-                                                value={t}
-                                                className="group relative flex cursor-pointer rounded-full bg-gray-700 px-4 py-1.5 text-white shadow-md transition focus:not-data-focus:outline-none data-checked:bg-gray-700/50 data-focus:outline data-focus:outline-white"
-                                            >
-                                                <div className="flex w-full items-center justify-between">
-                                                    <div className="text-sm/6">
-                                                        <p className="font-semibold text-white">{t}</p>
-                                                        {/* <div className="flex gap-2 text-white/50">
+                    <label className="block mb-2">
+                        Událost:
+                        <div className="w-full px-0">
+                            <div className="mx-auto w-full max-w-md">
+                                <RadioGroup value={event.type} onChange={(value) => setEvent({ ...event, type: value })} aria-label="Server size" className="space-y-2">
+                                    {eventTypes.map((t) => (
+                                        <Radio
+                                            key={t}
+                                            value={t}
+                                            className="group relative flex cursor-pointer rounded-full bg-gray-700 px-4 py-1.5 text-white shadow-md transition focus:not-data-focus:outline-none data-checked:bg-gray-700/50 data-focus:outline data-focus:outline-white"
+                                        >
+                                            <div className="flex w-full items-center justify-between">
+                                                <div className="text-sm/6">
+                                                    <p className="font-semibold text-white">{t}</p>
+                                                    {/* <div className="flex gap-2 text-white/50">
                                                         <div>{t}</div>
-                                                    </div> */}
-                                                    </div>
-                                                    <CheckCircleIcon className="size-6 fill-white opacity-0 transition group-data-checked:opacity-100" />
+                                                        </div> */}
                                                 </div>
-                                            </Radio>
-                                        ))}
-                                    </RadioGroup>
-                                </div>
+                                                <CheckCircleIcon className="size-6 fill-white opacity-0 transition group-data-checked:opacity-100" />
+                                            </div>
+                                        </Radio>
+                                    ))}
+                                </RadioGroup>
                             </div>
-                        </label>
+                        </div>
+                    </label>
 
-                        <label className="block mb-2">
-                            Velitel:
-                            <Input
-                                type="text"
-                                value={event.commander}
-                                onChange={(e) =>
-                                    setEvent({ ...event, commander: e.target.value })
-                                }
-                                className="w-full text-sm px-3.5 py-1.5 rounded-full bg-gray-700 text-white"
-                            />
-                        </label>
+                    <label className="block mb-2">
+                        Velitel:
+                        <Input
+                            type="text"
+                            value={event.commander}
+                            onChange={(e) =>
+                                setEvent({ ...event, commander: e.target.value })
+                            }
+                            className="w-full text-sm px-3.5 py-1.5 rounded-full bg-gray-700 text-white"
+                        />
+                    </label>
 
-                        {/* Team Selection */}
+
+                    <div className="block mb-2">
+                        <Label>Týmy:</Label>
+                        <MultiSelect
+                            defaultValues={[
+                                "a",
+                                "b",
+                            ]}
+                        >
+                            <MultiSelectTrigger className="w-full">
+                                <MultiSelectValue overflowBehavior="wrap-when-open" />
+                            </MultiSelectTrigger>
+                            <MultiSelectContent className="w-full z-2220">
+                                <MultiSelectGroup>
+                                    <MultiSelectItem value="a">jest a</MultiSelectItem>
+                                    <MultiSelectItem value="b">jest b</MultiSelectItem>
+                                    <MultiSelectItem value="c">jest c</MultiSelectItem>
+                                </MultiSelectGroup>
+                            </MultiSelectContent>
+                        </MultiSelect>
+                    </div>
+
+                    {/* Team Selection
                         <label className="block mb-2">
                             Týmy:
                             <div className="w-full px-0">
@@ -257,99 +295,28 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                     )}
                                 </div>
                             </div>
-                        </label>
+                        </label> */}
 
-                        <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
-                            <Switch
-                                checked={createFormSendToDiscord}
-                                onChange={setCreateFormSendToDiscord}
-                                className="group inline-flex h-7 w-14 cursor-pointer rounded-full bg-gray-700 p-1 ease-in-out focus:not-data-focus:outline-none transition duration-200 data-checked:bg-blue-500 data-focus:outline data-focus:outline-white"
-                            >
-                                <span
-                                    aria-hidden="true"
-                                    className="pointer-events-none size-5 translate-x-0 rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out group-data-checked:translate-x-7">
+                    <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
+                        <Switch
+                            checked={createFormSendToDiscord}
+                            onChange={setCreateFormSendToDiscord}
+                            className="group inline-flex h-7 w-14 cursor-pointer rounded-full bg-gray-700 p-1 ease-in-out focus:not-data-focus:outline-none transition duration-200 data-checked:bg-blue-500 data-focus:outline data-focus:outline-white"
+                        >
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none size-5 translate-x-0 rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out group-data-checked:translate-x-7">
 
-                                </span>
-                            </Switch>
-                            <div className="flex flex-col justify-center">
-                                Odeslat na Discord
-                            </div>
-                        </div>
-
-                        <div className={`${(!isFilledAll ? "mb-4" : "mb-10")} md:hidden`}>
-                            <Collapsible title="Zpráva">
-                                <div className="flex flex-col">
-                                    <MarkdownEditor
-                                        vars={varsMarkdown}
-                                        markdown={event.message || ""}
-                                        setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
-                                    />
-
-                                    <div className="cursor-pointer mt-2">
-                                        <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
-                                    </div>
-                                </div>
-                            </Collapsible>
-                        </div>
-
-                        {!isFilledAll && (
-                            <div className="text-xs text-red-300 italic mb-2">
-                                *Vyplň všechna pole
-                            </div>
-                        )}
-
-                        <div hidden={isEditEvent} >
-                            <Button
-                                disabled={!isFilledAll}
-                                onClick={handleCreateEvent}
-                                className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full w-full disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                Create
-                            </Button>
-
-                        </div>
-
-                        <div hidden={!isEditEvent} >
-                            <div className="block mb-2">
-                                <div className="text-xs text-gray-300 italic">Vytvořil: {event.created_by}</div>
-                            </div>
-
-                            <div className="block mb-4">
-                                <div className="text-xs text-gray-300 italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
-                            </div>
-
-                            <div className="flex flex-col justify-between gap-2 mb-2">
-                                <Button
-                                    onClick={() => handleUpdateEvent(event, nick)}
-                                    className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full flex-1"
-                                >
-                                    Update
-                                </Button>
-
-                                <Button
-                                    onClick={() => handleDeleteEvent(event, nick)}
-                                    className="px-3 py-2 bg-red-600 hover:bg-red-700 rounded-full flex-1"
-                                >
-                                    Delete
-                                </Button>
-                                <Button
-                                    disabled={!!(event.discord_url)}
-                                    onClick={() => { sendToDiscord() }}
-                                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded-full flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    Send to Discord
-                                </Button>
-                            </div>
+                            </span>
+                        </Switch>
+                        <div className="flex flex-col justify-center">
+                            Odeslat na Discord
                         </div>
                     </div>
 
-                    {/* RIGHT panel - locked to left panel height */}
-                    <div
-                        className="hidden md:flex flex-col bg-gray-700 rounded-r-4xl overflow-hidden"
-                        style={{ height: leftHeight }}
-                    >
-                        <div className="flex-1 overflow-auto">
-                            <CollapsibleHorizontal title="Zpráva">
+                    <div className={`${(!isFilledAll ? "mb-4" : "mb-10")} md:hidden`}>
+                        <Collapsible title="Zpráva">
+                            <div className="flex flex-col">
                                 <MarkdownEditor
                                     vars={varsMarkdown}
                                     markdown={event.message || ""}
@@ -359,41 +326,111 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 <div className="cursor-pointer mt-2">
                                     <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
                                 </div>
-                            </CollapsibleHorizontal>
+                            </div>
+                        </Collapsible>
+                    </div>
+
+                    {!isFilledAll && (
+                        <div className="text-xs text-red-300 italic mb-2">
+                            *Vyplň všechna pole
+                        </div>
+                    )}
+
+                    <div hidden={isEditEvent} >
+                        <Button
+                            disabled={!isFilledAll}
+                            onClick={handleCreateEvent}
+                            className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Create
+                        </Button>
+
+                    </div>
+
+                    <div hidden={!isEditEvent} >
+                        <div className="block mb-2">
+                            <div className="text-xs text-gray-300 italic">Vytvořil: {event.created_by}</div>
+                        </div>
+
+                        <div className="block mb-4">
+                            <div className="text-xs text-gray-300 italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
+                        </div>
+
+                        <div className="flex flex-col justify-between gap-2 mb-2">
+                            <Button
+                                onClick={() => handleUpdateEvent(event, nick)}
+                                className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full flex-1"
+                            >
+                                Update
+                            </Button>
+
+                            <Button
+                                onClick={() => handleDeleteEvent(event, nick)}
+                                className="px-3 py-2 bg-red-600 hover:bg-red-700 rounded-full flex-1"
+                            >
+                                Delete
+                            </Button>
+                            <Button
+                                disabled={!!(event.discord_url)}
+                                onClick={() => { sendToDiscord() }}
+                                className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded-full flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                Send to Discord
+                            </Button>
                         </div>
                     </div>
+                </div>
 
-                    <div className="*:absolute *:flex *:flex-row *:justify-center *:items-center *:h-[10%] *:w-80 *:from-blue-800 *:to-transparent *:left-1/2 *:-translate-x-1/2 *:z-10">
-                        {/* Up arrow */}
-                        {canScrollUp && (
-                            <div
-                                className="top-0 bg-gradient-to-b"
-                                onClick={() => {
-                                    if (!scrollRef.current) return;
-                                    scrollRef.current.scrollBy({ top: -300, behavior: 'smooth' });
-                                    updateScrollState();
-                                }}
-                            >
-                                <ChevronUpIcon className="w-6 h-6 text-gray-300 animate-bounce" />
-                            </div>
-                        )}
+                {/* RIGHT panel - locked to left panel height */}
+                <div
+                    className="hidden md:flex flex-col bg-gray-700 rounded-r-4xl overflow-y-hidden"
+                    style={{ height: leftHeight }}
+                >
+                    <div className="flex-1 overflow-auto">
+                        <CollapsibleHorizontal title="Zpráva">
+                            <MarkdownEditor
+                                vars={varsMarkdown}
+                                markdown={event.message || ""}
+                                setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
+                            />
 
-                        {/* Down arrow */}
-                        {canScrollDown && (
-                            <div
-                                className="bottom-0 bg-gradient-to-t"
-                                onClick={() => {
-                                    if (!scrollRef.current) return;
-                                    scrollRef.current.scrollBy({ top: 300, behavior: 'smooth' });
-                                    updateScrollState();
-                                }}
-                            >
-                                <ChevronDownIcon className="w-6 h-6 text-gray-300 animate-bounce" />
+                            <div className="cursor-pointer mt-2">
+                                <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
                             </div>
-                        )}
+                        </CollapsibleHorizontal>
                     </div>
-                </DialogPanel>
-            </div>
+                </div>
+
+                <div className="*:absolute *:flex *:flex-row *:justify-center *:items-center *:h-[10%] *:w-80 *:from-blue-800 *:to-transparent *:left-1/2 *:-translate-x-1/2 *:z-10">
+                    {/* Up arrow */}
+                    {canScrollUp && (
+                        <div
+                            className="top-0 bg-gradient-to-b"
+                            onClick={() => {
+                                if (!scrollRef.current) return;
+                                scrollRef.current.scrollBy({ top: -300, behavior: 'smooth' });
+                                updateScrollState();
+                            }}
+                        >
+                            <ChevronUpIcon className="w-6 h-6 text-gray-300 animate-bounce" />
+                        </div>
+                    )}
+
+                    {/* Down arrow */}
+                    {canScrollDown && (
+                        <div
+                            className="bottom-0 bg-gradient-to-t"
+                            onClick={() => {
+                                if (!scrollRef.current) return;
+                                scrollRef.current.scrollBy({ top: 300, behavior: 'smooth' });
+                                updateScrollState();
+                            }}
+                        >
+                            <ChevronDownIcon className="w-6 h-6 text-gray-300 animate-bounce" />
+                        </div>
+                    )}
+                </div>
+            </DialogContent>
         </Dialog >
     );
 }
