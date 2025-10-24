@@ -18,7 +18,7 @@ import {
     MultiSelectValue,
 } from "@/components/ui/multi-select";
 
-import { Dialog, DialogContent, DialogTitle, DialogPortal } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 // import { Switch } from "@/components/ui/switch";
 // import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -152,9 +152,9 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                 onResize={updateScrollState}
             >
                 {/* LEFT panel - natural height */}
-                <div ref={(node) => setLeftRef(node)} className="p-4 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 ">
+                <div ref={(node) => setLeftRef(node)} className="p-4 flex flex-col gap-2 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 ">
                     <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
-                    <label className="block mb-2">
+                    <Label className="text-sm">
                         Datum a čas:
                         <Input
                             type="datetime-local"
@@ -163,9 +163,9 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 setEvent({ ...event, event_at: e.target.value })
                             }
                             className="w-full text-sm px-3 py-1.5 rounded-full bg-gray-700 text-white" />
-                    </label>
+                    </Label>
 
-                    <label className="block mb-2">
+                    <Label className="text-sm">
                         Událost:
                         <div className="w-full px-0">
                             <div className="mx-auto w-full max-w-md">
@@ -190,9 +190,9 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 </RadioGroup>
                             </div>
                         </div>
-                    </label>
+                    </Label>
 
-                    <label className="block mb-2">
+                    <Label className="text-sm">
                         Velitel:
                         <Input
                             type="text"
@@ -202,10 +202,10 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             }
                             className="w-full text-sm px-3.5 py-1.5 rounded-full bg-gray-700 text-white"
                         />
-                    </label>
+                    </Label>
 
 
-                    <div className="block mb-2">
+                    <div className="text-sm">
                         <Label>Týmy:</Label>
                         <MultiSelect
                             defaultValues={[
@@ -225,82 +225,6 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             </MultiSelectContent>
                         </MultiSelect>
                     </div>
-
-                    {/* Team Selection
-                        <label className="block mb-2">
-                            Týmy:
-                            <div className="w-full px-0">
-                                <div className="mx-auto w-full max-w-md">
-                                    <div className="space-y-1 max-h-32 overflow-y-auto bg-gray-700/50 rounded-lg p-3 border border-gray-600">
-                                        {teams.data && teams.data.length > 0 ? (
-                                            teams.data.map((team) => (
-                                                <div
-                                                    key={team.id}
-                                                    className="flex items-center gap-3 cursor-pointer hover:bg-gray-600/50 p-2 rounded transition-colors"
-                                                    onClick={() => {
-                                                        const selectedTeams = event.selectedTeams || [];
-                                                        const isSelected = selectedTeams.some(t => t.id === team.id);
-
-                                                        if (isSelected) {
-                                                            // Remove team
-                                                            const newSelectedTeams = selectedTeams.filter(t => t.id !== team.id);
-                                                            setEvent({
-                                                                ...event,
-                                                                selectedTeams: newSelectedTeams,
-                                                                team: newSelectedTeams.length > 0 ? newSelectedTeams[0].id : null
-                                                            });
-                                                        } else {
-                                                            // Add team
-                                                            const newSelectedTeams = [...selectedTeams, team];
-                                                            setEvent({
-                                                                ...event,
-                                                                selectedTeams: newSelectedTeams,
-                                                                team: team.id // For backward compatibility, set first team as main team
-                                                            });
-                                                        }
-                                                    }}
-                                                >
-                                                    <Checkbox
-                                                        checked={event.selectedTeams?.some(t => t.id === team.id) || false}
-                                                        onChange={() => { }} // Handled by parent div onClick
-                                                        className="group block size-4 rounded border bg-white data-checked:bg-blue-500"
-                                                    >
-                                                        <CheckCircleIcon className="opacity-0 group-data-checked:opacity-100 size-4 fill-white" />
-                                                    </Checkbox>
-                                                    <div
-                                                        className="w-5 h-5 rounded-full border-2 border-gray-400 flex-shrink-0"
-                                                        style={{ backgroundColor: team.color }}
-                                                    />
-                                                    <span className="text-white text-sm font-medium">{team.name}</span>
-                                                </div>
-                                            ))
-                                        ) : (
-                                            <div className="text-gray-400 text-sm text-center py-4">
-                                                <UserGroupIcon className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                                                No teams available
-                                            </div>
-                                        )}
-                                    </div>
-                                    {event.selectedTeams && event.selectedTeams.length > 0 && (
-                                        <div className="mt-2 flex flex-wrap gap-1">
-                                            <span className="text-xs text-gray-400">Selected:</span>
-                                            {event.selectedTeams.map((team, index) => (
-                                                <span
-                                                    key={team.id}
-                                                    className="inline-flex items-center gap-1 px-2 py-1 bg-gray-600 rounded-full text-xs text-white"
-                                                >
-                                                    <div
-                                                        className="w-3 h-3 rounded-full"
-                                                        style={{ backgroundColor: team.color }}
-                                                    />
-                                                    {team.name}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </label> */}
 
                     <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
                         <Switch
@@ -353,11 +277,11 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     </div>
 
                     <div hidden={!isEditEvent} >
-                        <div className="block mb-2">
+                        <div className="text-sm">
                             <div className="text-xs text-gray-300 italic">Vytvořil: {event.created_by}</div>
                         </div>
 
-                        <div className="block mb-4">
+                        <div className="text-sm">
                             <div className="text-xs text-gray-300 italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
                         </div>
 
