@@ -47,7 +47,12 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     const [canScrollUp, setCanScrollUp] = useState(false)
     const [canScrollDown, setCanScrollDown] = useState(false)
 
-    const varsMarkdown = { ...event, nick: nick };
+    const varsMarkdown = {
+        ...event,
+        nick: nick,
+        time: event.event_at ? format(new Date(event.event_at), "HH:mm") : 'time error',
+        date: event.event_at ? format(new Date(event.event_at), "dd.MM.yyyy") : 'date error'
+    };
 
     useEffect(() => {
         if (leftRef) {
