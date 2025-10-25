@@ -162,16 +162,16 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
             {...props}
         >
             <DialogContent
-                className={twMerge(`p-0 rounded-4xl max-md:rounded-r-4xl max-h-[80vh] overflow-y-auto flex items-start gap-0 border-none w-fit sm:max-w-none`, className)}
+                className={twMerge(`EventModal p-0 rounded-4xl max-md:rounded-r-4xl max-h-[80vh] overflow-y-auto flex items-start gap-0 border-none w-fit sm:max-w-none`, className)}
                 showCloseButton={false}
                 ref={scrollRefCallback}
                 onScroll={updateScrollState}
                 onResize={updateScrollState}
             >
                 {/* LEFT panel - natural height */}
-                <div ref={(node) => setLeftRef(node)} className="p-4 flex flex-col gap-2 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 text-primary-foreground">
-                    <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
-                    <Label className="text-sm">
+                <div ref={(node) => setLeftRef(node)} className="EventModalLeftPanel p-4 flex flex-col gap-2 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 text-primary-foreground">
+                    <DialogTitle className="EventModalTitle text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
+                    <Label className="EventModalDateTime text-sm">
                         Datum a čas:
                         <Input
                             type="datetime-local"
@@ -182,7 +182,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             className="w-full text-sm px-3 py-1.5 rounded-full bg-primary" />
                     </Label>
 
-                    <Label className="text-sm">
+                    <Label className="EventModalType text-sm">
                         Událost:
                         <Popover
                             open={openSelectEventType}
@@ -233,7 +233,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         </Popover>
                     </Label>
 
-                    <Label className="text-sm">
+                    <Label className="EventModalCommander text-sm">
                         Velitel:
                         <Input
                             type="text"
@@ -245,8 +245,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         />
                     </Label>
 
-
-                    <div className="text-sm">
+                    <div className="EventModalTeams text-sm">
                         <Label>Týmy:</Label>
                         <MultiSelect
                             defaultValues={[
@@ -259,9 +258,9 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             </MultiSelectTrigger>
                             <MultiSelectContent className="w-full rounded-2xl">
                                 <MultiSelectGroup className="border-none">
-                                    <MultiSelectItem value="a">jest a</MultiSelectItem>
-                                    <MultiSelectItem value="b">jest b</MultiSelectItem>
-                                    <MultiSelectItem value="c">jest c</MultiSelectItem>
+                                    <MultiSelectItem value="a" className=" ">jest a</MultiSelectItem>
+                                    <MultiSelectItem value="b" className=" ">jest b</MultiSelectItem>
+                                    <MultiSelectItem value="c" className=" ">jest c</MultiSelectItem>
                                 </MultiSelectGroup>
                             </MultiSelectContent>
                         </MultiSelect>
@@ -353,7 +352,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                 {/* RIGHT panel - locked to left panel height */}
                 <div
-                    className="hidden md:flex flex-col bg-primary rounded-r-4xl overflow-y-hidden"
+                    className="EventModalRightPanel hidden md:flex flex-col bg-primary rounded-r-4xl overflow-y-hidden"
                     style={{ height: leftHeight }}
                 >
                     <div className="flex-1 overflow-auto">
@@ -371,7 +370,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     </div>
                 </div>
 
-                <div className="*:absolute *:flex *:flex-row *:justify-center *:items-center *:h-[10%] *:w-80 *:from-blue-800 *:to-transparent *:left-1/2 *:-translate-x-1/2 *:z-10">
+                <div className="EventModalScrollArrows *:absolute *:flex *:flex-row *:justify-center *:items-center *:h-[10%] *:w-80 *:from-blue-800 *:to-transparent *:left-1/2 *:-translate-x-1/2 *:z-10">
                     {/* Up arrow */}
                     {canScrollUp && (
                         <div
