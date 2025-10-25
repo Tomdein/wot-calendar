@@ -163,14 +163,14 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
             {...props}
         >
             <DialogContent
-                className="p-0 rounded-4xl max-md:rounded-r-4xl max-h-[80vh] overflow-y-auto flex items-start gap-0 bg-gray-800/70 border-none w-fit sm:max-w-none"
+                className="p-0 rounded-4xl max-md:rounded-r-4xl max-h-[80vh] overflow-y-auto flex items-start gap-0 border-none w-fit sm:max-w-none"
                 showCloseButton={false}
                 ref={scrollRefCallback}
                 onScroll={updateScrollState}
                 onResize={updateScrollState}
             >
                 {/* LEFT panel - natural height */}
-                <div ref={(node) => setLeftRef(node)} className="p-4 flex flex-col gap-2 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 ">
+                <div ref={(node) => setLeftRef(node)} className="p-4 flex flex-col gap-2 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 text-primary-foreground">
                     <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
                     <Label className="text-sm">
                         Datum a čas:
@@ -180,7 +180,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             onChange={(e) =>
                                 setEvent({ ...event, event_at: e.target.value })
                             }
-                            className="w-full text-sm px-3 py-1.5 rounded-full bg-gray-700 text-white" />
+                            className="w-full text-sm px-3 py-1.5 rounded-full bg-primary" />
                     </Label>
 
                     <Label className="text-sm">
@@ -194,7 +194,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                     variant="outline"
                                     role="combobox"
                                     aria-expanded={openSelectEventType}
-                                    className="w-full justify-between bg-gray-700 text-white rounded-full border-none px-3.5 py-1.5 text-sm"
+                                    className="w-full justify-between bg-primary rounded-full border-none px-3.5 py-1.5 text-sm"
                                 >
                                     {valueSelectEventType
                                         ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
@@ -203,14 +203,13 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 </Button>
                             </PopoverTrigger>
                             <PopoverContent className="w-full p-0 border-none bg-transparent">
-                                <Command className="bg-gray-700 text-white border-none">
+                                <Command className="bg-primary border-none">
                                     <CommandInput placeholder="Search event type..." className="h-9" />
                                     <CommandList>
                                         <CommandEmpty>No event type found.</CommandEmpty>
                                         <CommandGroup>
                                             {eventTypesConst.map((eventType) => (
                                                 <CommandItem
-                                                    className="text-white"
                                                     key={eventType.value}
                                                     value={String(eventType.value)}
                                                     // onSelect={setValueSelectEventType}
@@ -243,7 +242,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             onChange={(e) =>
                                 setEvent({ ...event, commander: e.target.value })
                             }
-                            className="w-full text-sm px-3.5 py-1.5 rounded-full bg-gray-700 text-white"
+                            className="w-full text-sm px-3.5 py-1.5 rounded-full bg-primary  "
                         />
                     </Label>
 
@@ -256,11 +255,11 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 "b",
                             ]}
                         >
-                            <MultiSelectTrigger className="w-full">
-                                <MultiSelectValue overflowBehavior="wrap-when-open" />
+                            <MultiSelectTrigger className="w-full bg-primary border-none rounded-full">
+                                <MultiSelectValue placeholder="Vyber týmy..." overflowBehavior="wrap-when-open" />
                             </MultiSelectTrigger>
-                            <MultiSelectContent className="w-full z-2220">
-                                <MultiSelectGroup>
+                            <MultiSelectContent className="w-full rounded-2xl">
+                                <MultiSelectGroup className="border-none">
                                     <MultiSelectItem value="a">jest a</MultiSelectItem>
                                     <MultiSelectItem value="b">jest b</MultiSelectItem>
                                     <MultiSelectItem value="c">jest c</MultiSelectItem>
@@ -273,7 +272,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         <Switch
                             checked={createFormSendToDiscord}
                             onChange={setCreateFormSendToDiscord}
-                            className="group inline-flex h-7 w-14 cursor-pointer rounded-full bg-gray-700 p-1 ease-in-out focus:not-data-focus:outline-none transition duration-200 data-checked:bg-blue-500 data-focus:outline data-focus:outline-white"
+                            className="group inline-flex h-7 w-14 cursor-pointer rounded-full bg-primary p-1 ease-in-out focus:not-data-focus:outline-none transition duration-200 data-checked:bg-blue-500 data-focus:outline data-focus:outline-white"
                         >
                             <span
                                 aria-hidden="true"
@@ -296,7 +295,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 />
 
                                 <div className="cursor-pointer mt-2">
-                                    <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
+                                    <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
                                 </div>
                             </div>
                         </Collapsible>
@@ -355,7 +354,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                 {/* RIGHT panel - locked to left panel height */}
                 <div
-                    className="hidden md:flex flex-col bg-gray-700 rounded-r-4xl overflow-y-hidden"
+                    className="hidden md:flex flex-col bg-primary rounded-r-4xl overflow-y-hidden"
                     style={{ height: leftHeight }}
                 >
                     <div className="flex-1 overflow-auto">
@@ -367,7 +366,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             />
 
                             <div className="cursor-pointer mt-2">
-                                <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
+                                <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
                             </div>
                         </CollapsibleHorizontal>
                     </div>
