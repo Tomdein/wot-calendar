@@ -1,9 +1,9 @@
 import { useRef, useState, useEffect, use } from "react";
 import { twMerge } from 'tailwind-merge';
 import { useSelector } from "react-redux";
-import { format } from "date-fns";
+import { format, set } from "date-fns";
 import { Input, Switch, RadioGroup, Radio } from "@headlessui/react";
-import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon, UserGroupIcon } from '@heroicons/react/24/solid'
+import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon, UserGroupIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
@@ -22,8 +22,9 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 // import { Switch } from "@/components/ui/switch";
 // import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-
 import { Label } from "@/components/ui/label";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 import { API_URL } from "../utils/const";
 
@@ -34,9 +35,26 @@ import {
     sendToDiscord as sendToDiscordFunc
 } from "../utils/handlersDiscord";
 
+const eventTypesConst = [
+    {
+        value: 1,
+        label: "Šarvátky (SH10)",
+    },
+    {
+        value: 2,
+        label: "Šarvátky (SH8)",
+    },
+    {
+        value: 3,
+        label: "Ofenzívy",
+    },
+]
+
 export default function EventModal({ show, onClose, isEditEvent, event, setEvent, eventTypes, teams = [], className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
+    const [openSelectEventType, setOpenSelectEventType] = useState(false);
+    const [valueSelectEventType, setValueSelectEventType] = useState(null);
 
     // For equal height columns in event modal
     // const leftRef = useRef(null);
@@ -167,29 +185,54 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                     <Label className="text-sm">
                         Událost:
-                        <div className="w-full px-0">
-                            <div className="mx-auto w-full max-w-md">
-                                <RadioGroup value={event.type} onChange={(value) => setEvent({ ...event, type: value })} aria-label="Server size" className="space-y-2">
-                                    {eventTypes.map((t) => (
-                                        <Radio
-                                            key={t}
-                                            value={t}
-                                            className="group relative flex cursor-pointer rounded-full bg-gray-700 px-4 py-1.5 text-white shadow-md transition focus:not-data-focus:outline-none data-checked:bg-gray-700/50 data-focus:outline data-focus:outline-white"
-                                        >
-                                            <div className="flex w-full items-center justify-between">
-                                                <div className="text-sm/6">
-                                                    <p className="font-semibold text-white">{t}</p>
-                                                    {/* <div className="flex gap-2 text-white/50">
-                                                        <div>{t}</div>
-                                                        </div> */}
-                                                </div>
-                                                <CheckCircleIcon className="size-6 fill-white opacity-0 transition group-data-checked:opacity-100" />
-                                            </div>
-                                        </Radio>
-                                    ))}
-                                </RadioGroup>
-                            </div>
-                        </div>
+                        <Popover
+                            open={openSelectEventType}
+                            onOpenChange={setOpenSelectEventType}
+                        >
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    aria-expanded={openSelectEventType}
+                                    className="w-full justify-between bg-gray-700 text-white rounded-full border-none px-3.5 py-1.5 text-sm"
+                                >
+                                    {valueSelectEventType
+                                        ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
+                                        : "Select event type..."}
+                                    <ChevronUpDownIcon className="opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-full p-0 border-none bg-transparent">
+                                <Command className="bg-gray-700 text-white border-none">
+                                    <CommandInput placeholder="Search event type..." className="h-9" />
+                                    <CommandList>
+                                        <CommandEmpty>No event type found.</CommandEmpty>
+                                        <CommandGroup>
+                                            {eventTypesConst.map((eventType) => (
+                                                <CommandItem
+                                                    className="text-white"
+                                                    key={eventType.value}
+                                                    value={String(eventType.value)}
+                                                    // onSelect={setValueSelectEventType}
+                                                    onSelect={(currentValue) => {
+                                                        setValueSelectEventType(Number(currentValue) === valueSelectEventType ? null : Number(currentValue))
+                                                        setOpenSelectEventType(false)
+                                                    }}
+                                                >
+                                                    {eventType.label}
+                                                    <CheckIcon
+                                                        className={twMerge(
+                                                            "ml-auto",
+                                                            valueSelectEventType === eventType.value ? "opacity-100" : "opacity-0"
+                                                        )}
+                                                    />
+                                                </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                    </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
                     </Label>
 
                     <Label className="text-sm">
