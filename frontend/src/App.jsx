@@ -503,7 +503,6 @@ export default function App() {
                     events={events}
                     eventTypes={eventTypes}
                     teams={teams}
-                    className="z-100"
                     onTouchMove={(e) => {
                         if (e.changedTouches.length === 1) {
                             const touch = Array.from(e.changedTouches).find(t => t.identifier.toString() === e.currentTarget.dataset.touchID);
