@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, use } from "react";
 import { twMerge } from 'tailwind-merge';
 import { useSelector } from "react-redux";
 import { format, set } from "date-fns";
-import { Input, Switch, RadioGroup, Radio } from "@headlessui/react";
+import { Switch, RadioGroup, Radio } from "@headlessui/react";
 import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon, UserGroupIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
@@ -20,7 +20,7 @@ import {
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 // import { Switch } from "@/components/ui/switch";
-// import { Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
@@ -179,7 +179,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             onChange={(e) =>
                                 setEvent({ ...event, event_at: e.target.value })
                             }
-                            className="w-full text-sm px-3 py-1.5 rounded-full bg-primary" />
+                            className="w-full text-sm px-3 py-1.5 rounded-full bg-primary hover:bg-secondary border-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]" />
                     </Label>
 
                     <Label className="EventModalType text-sm">
@@ -193,7 +193,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                     variant="outline"
                                     role="combobox"
                                     aria-expanded={openSelectEventType}
-                                    className="w-full justify-between bg-primary rounded-full border-none px-3.5 py-1.5 text-sm"
+                                    className="w-full justify-between bg-primary rounded-full border-none px-3.5 py-1.5 text-sm focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] data-[state=open]:border-ring data-[state=open]:ring-ring/50 data-[state=open]:ring-[3px]"
                                 >
                                     {valueSelectEventType
                                         ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
@@ -201,14 +201,15 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                     <ChevronUpDownIcon className="opacity-50" />
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-full p-0 border-none bg-transparent">
-                                <Command className="bg-primary border-none">
+                            <PopoverContent className="EventModalPopover w-full p-0 border-none bg-transparent">
+                                <Command className="EventModalPopover bg-primary border-none">
                                     <CommandInput placeholder="Search event type..." className="h-9" />
                                     <CommandList>
                                         <CommandEmpty>No event type found.</CommandEmpty>
                                         <CommandGroup>
                                             {eventTypesConst.map((eventType) => (
                                                 <CommandItem
+                                                    className="EventModalPopover"
                                                     key={eventType.value}
                                                     value={String(eventType.value)}
                                                     // onSelect={setValueSelectEventType}
@@ -241,7 +242,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             onChange={(e) =>
                                 setEvent({ ...event, commander: e.target.value })
                             }
-                            className="w-full text-sm px-3.5 py-1.5 rounded-full bg-primary  "
+                            className="w-full text-sm px-3.5 py-1.5 rounded-full bg-primary hover:bg-secondary border-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
                         />
                     </Label>
 
@@ -253,7 +254,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 "b",
                             ]}
                         >
-                            <MultiSelectTrigger className="w-full bg-primary border-none rounded-full">
+                            <MultiSelectTrigger className="w-full bg-primary border-none rounded-full focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
                                 <MultiSelectValue placeholder="Vyber týmy..." overflowBehavior="wrap-when-open" />
                             </MultiSelectTrigger>
                             <MultiSelectContent className="w-full rounded-2xl">
