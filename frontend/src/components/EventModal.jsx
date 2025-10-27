@@ -2,7 +2,6 @@ import { useRef, useState, useEffect, use } from "react";
 import { twMerge } from 'tailwind-merge';
 import { useSelector } from "react-redux";
 import { format, set } from "date-fns";
-import { Switch, RadioGroup, Radio } from "@headlessui/react";
 import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon, UserGroupIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
@@ -19,7 +18,7 @@ import {
 } from "@/components/ui/multi-select";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-// import { Switch } from "@/components/ui/switch";
+import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -269,19 +268,14 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                     <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
                         <Switch
+                            id="create-form-send-to-discord"
+                            className="data-[state=checked]:bg-blue-500 data-[state=unchecked]:bg-primary"
                             checked={createFormSendToDiscord}
-                            onChange={setCreateFormSendToDiscord}
-                            className="group inline-flex h-7 w-14 cursor-pointer rounded-full bg-primary p-1 ease-in-out focus:not-data-focus:outline-none transition duration-200 data-checked:bg-blue-500 data-focus:outline data-focus:outline-white"
-                        >
-                            <span
-                                aria-hidden="true"
-                                className="pointer-events-none size-5 translate-x-0 rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out group-data-checked:translate-x-7">
-
-                            </span>
-                        </Switch>
-                        <div className="flex flex-col justify-center">
+                            onCheckedChange={setCreateFormSendToDiscord}
+                        />
+                        <Label className="flex flex-col justify-center" htmlFor="create-form-send-to-discord">
                             Odeslat na Discord
-                        </div>
+                        </Label>
                     </div>
 
                     <div className={`${(!isFilledAll ? "mb-4" : "mb-10")} md:hidden`}>
