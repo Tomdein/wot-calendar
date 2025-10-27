@@ -1,12 +1,11 @@
-import { useRef, useState, useEffect, use } from "react";
+import { useRef, useState, useEffect } from "react";
 import { twMerge } from 'tailwind-merge';
 import { useSelector } from "react-redux";
-import { format, set } from "date-fns";
-import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon, UserGroupIcon } from '@heroicons/react/24/solid'
+import { format } from "date-fns";
+import { ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon } from '@heroicons/react/24/solid'
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
-import { is } from "date-fns/locale";
 
 import {
     MultiSelect,
@@ -24,8 +23,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-
-import { API_URL } from "../utils/const";
 
 import {
     handleCreateEvent as handleCreateEventFunc,
