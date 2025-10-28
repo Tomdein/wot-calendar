@@ -1,0 +1,307 @@
+import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
+import { TrashIcon, PencilSquareIcon, PlusIcon } from '@heroicons/react/24/solid';
+import { API_URL } from "../utils/const";
+
+export default function UserManagement() {
+    const nick = useSelector(state => state.auth.nick);
+    const [users, setUsers] = useState([]);
+    const [loading, setLoading] = useState(false);
+
+    // Modal states
+    const [showCreateModal, setShowCreateModal] = useState(false);
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [selectedUser, setSelectedUser] = useState(null);
+
+    // Form states
+    const [formData, setFormData] = useState({
+        nick: ""
+    });
+
+    useEffect(() => {
+        fetchUsers();
+    }, []);
+
+    const fetchUsers = async () => {
+        try {
+            const response = await fetch(`${API_URL}/users`);
+            const data = await response.json();
+            if (data.status === "success") {
+                setUsers(data.data);
+            }
+        } catch (error) {
+            console.error("Failed to fetch users:", error);
+        }
+    };
+
+    const handleCreateUser = async () => {
+        if (!formData.nick.trim()) return;
+
+        setLoading(true);
+        try {
+            const response = await fetch(`${API_URL}/users`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    auth: { nick },
+                    payload: {
+                        nick: formData.nick.trim()
+                    }
+                }),
+            });
+
+            if (response.ok) {
+                await fetchUsers();
+                setShowCreateModal(false);
+                setFormData({ nick: "" });
+            } else {
+                const error = await response.json();
+                alert(error.detail || "Failed to create user");
+            }
+        } catch (error) {
+            console.error("Failed to create user:", error);
+            alert("Failed to create user");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleUpdateUser = async () => {
+        if (!formData.nick.trim() || !selectedUser) return;
+
+        setLoading(true);
+        try {
+            const response = await fetch(`${API_URL}/users/${selectedUser.id}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    auth: { nick },
+                    payload: {
+                        nick: formData.nick.trim()
+                    }
+                }),
+            });
+
+            if (response.ok) {
+                await fetchUsers();
+                setShowEditModal(false);
+                setSelectedUser(null);
+                setFormData({ nick: "" });
+            } else {
+                const error = await response.json();
+                alert(error.detail || "Failed to update user");
+            }
+        } catch (error) {
+            console.error("Failed to update user:", error);
+            alert("Failed to update user");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDeleteUser = async (user) => {
+        if (!confirm(`Are you sure you want to delete user "${user.nick}"?`)) return;
+
+        setLoading(true);
+        try {
+            const response = await fetch(`${API_URL}/users/${user.id}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    auth: { nick }
+                }),
+            });
+
+            if (response.ok) {
+                await fetchUsers();
+            } else {
+                const error = await response.json();
+                alert(error.detail || "Failed to delete user");
+            }
+        } catch (error) {
+            console.error("Failed to delete user:", error);
+            alert("Failed to delete user");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const openEditModal = (user) => {
+        setSelectedUser(user);
+        setFormData({
+            nick: user.nick
+        });
+        setShowEditModal(true);
+    };
+
+    return (
+        <div className="space-y-6">
+            {/* Header */}
+            <div className="flex justify-between items-center">
+                <h2 className="text-xl font-bold text-white">User Management</h2>
+                <Button
+                    onClick={() => setShowCreateModal(true)}
+                    className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md text-white transition-colors"
+                >
+                    <PlusIcon className="w-4 h-4" />
+                    Create User
+                </Button>
+            </div>
+
+            {/* Users List */}
+            <div className="bg-gray-800 rounded-lg overflow-hidden">
+                <div className="px-6 py-4 bg-gray-700 border-b border-gray-600">
+                    <h3 className="text-lg font-medium text-white">Users ({users.length})</h3>
+                </div>
+                <div className="divide-y divide-gray-600">
+                    {users.map((user) => (
+                        <div key={user.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-700 transition-colors">
+                            <div className="flex items-center gap-4">
+                                <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-medium">
+                                    {user.nick.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <h4 className="text-white font-medium">{user.nick}</h4>
+                                    <p className="text-gray-400 text-sm">ID: {user.id}</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    onClick={() => openEditModal(user)}
+                                    className="p-2 text-gray-400 hover:text-white transition-colors"
+                                    title="Edit User"
+                                >
+                                    <PencilSquareIcon className="w-4 h-4" />
+                                </Button>
+                                <Button
+                                    onClick={() => handleDeleteUser(user)}
+                                    className="p-2 text-red-400 hover:text-red-300 transition-colors"
+                                    title="Delete User"
+                                    disabled={loading}
+                                >
+                                    <TrashIcon className="w-4 h-4" />
+                                </Button>
+                            </div>
+                        </div>
+                    ))}
+                    {users.length === 0 && (
+                        <div className="px-6 py-8 text-center text-gray-400">
+                            No users found. Create your first user!
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Create User Modal */}
+            <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
+                <DialogContent className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl border-none">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-bold text-white">Create New User</DialogTitle>
+                        <DialogDescription>
+                            Fill in the details below to create a new user.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Username/Nick</label>
+                            <Input
+                                type="text"
+                                value={formData.nick}
+                                onChange={(e) => setFormData({ ...formData, nick: e.target.value })}
+                                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Enter username"
+                            />
+                            <p className="text-xs text-gray-400 mt-1">
+                                Username must be unique and 1-64 characters long
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-3 mt-6">
+                        <Button
+                            onClick={() => setShowCreateModal(false)}
+                            className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white transition-colors"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={handleCreateUser}
+                            disabled={loading || !formData.nick.trim()}
+                            className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {loading ? "Creating..." : "Create"}
+                        </Button>
+                    </div>
+
+                    {/* <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit">Save changes</Button>
+                    </DialogFooter> */}
+                </DialogContent>
+            </Dialog>
+
+            {/* Edit User Modal */}
+            <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
+                <DialogContent className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl border-none">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-bold text-white">Edit User - {selectedUser?.nick}</DialogTitle>
+                        <DialogDescription>
+                            Update the details below to edit the user.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Username/Nick</label>
+                            <Input
+                                type="text"
+                                value={formData.nick}
+                                onChange={(e) => setFormData({ ...formData, nick: e.target.value })}
+                                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Enter username"
+                            />
+                            <p className="text-xs text-gray-400 mt-1">
+                                Username must be unique and 1-64 characters long
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-3 mt-6">
+                        <Button
+                            onClick={() => setShowEditModal(false)}
+                            className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white transition-colors"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={handleUpdateUser}
+                            disabled={loading || !formData.nick.trim()}
+                            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {loading ? "Updating..." : "Update"}
+                        </Button>
+                    </div>
+
+                    {/* <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit">Save changes</Button>
+                    </DialogFooter> */}
+                </DialogContent>
+            </Dialog>
+        </div>
+    );
+}
