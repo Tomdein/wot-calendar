@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
-import { Dialog, DialogPanel, DialogTitle, Button, Input } from "@headlessui/react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
 import { TrashIcon, PencilSquareIcon, PlusIcon } from '@heroicons/react/24/solid';
 import { API_URL } from "../utils/const";
 
@@ -200,87 +202,105 @@ export default function UserManagement() {
             </div>
 
             {/* Create User Modal */}
-            <Dialog open={showCreateModal} onClose={() => setShowCreateModal(false)} className="relative z-50">
-                <div className="fixed inset-0 bg-black/75" aria-hidden="true" />
-                <div className="fixed inset-0 flex items-center justify-center p-4">
-                    <DialogPanel className="bg-gray-800 rounded-lg p-6 w-full max-w-md">
-                        <DialogTitle className="text-lg font-bold text-white mb-4">Create New User</DialogTitle>
+            <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
+                <DialogContent className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl border-none">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-bold text-white">Create New User</DialogTitle>
+                        <DialogDescription>
+                            Fill in the details below to create a new user.
+                        </DialogDescription>
+                    </DialogHeader>
 
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Username/Nick</label>
-                                <Input
-                                    type="text"
-                                    value={formData.nick}
-                                    onChange={(e) => setFormData({ ...formData, nick: e.target.value })}
-                                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    placeholder="Enter username"
-                                />
-                                <p className="text-xs text-gray-400 mt-1">
-                                    Username must be unique and 1-64 characters long
-                                </p>
-                            </div>
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Username/Nick</label>
+                            <Input
+                                type="text"
+                                value={formData.nick}
+                                onChange={(e) => setFormData({ ...formData, nick: e.target.value })}
+                                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Enter username"
+                            />
+                            <p className="text-xs text-gray-400 mt-1">
+                                Username must be unique and 1-64 characters long
+                            </p>
                         </div>
+                    </div>
 
-                        <div className="flex gap-3 mt-6">
-                            <Button
-                                onClick={() => setShowCreateModal(false)}
-                                className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white transition-colors"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                onClick={handleCreateUser}
-                                disabled={loading || !formData.nick.trim()}
-                                className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                {loading ? "Creating..." : "Create"}
-                            </Button>
-                        </div>
-                    </DialogPanel>
-                </div>
+                    <div className="flex gap-3 mt-6">
+                        <Button
+                            onClick={() => setShowCreateModal(false)}
+                            className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white transition-colors"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={handleCreateUser}
+                            disabled={loading || !formData.nick.trim()}
+                            className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {loading ? "Creating..." : "Create"}
+                        </Button>
+                    </div>
+
+                    {/* <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit">Save changes</Button>
+                    </DialogFooter> */}
+                </DialogContent>
             </Dialog>
 
             {/* Edit User Modal */}
-            <Dialog open={showEditModal} onClose={() => setShowEditModal(false)} className="relative z-50">
-                <div className="fixed inset-0 bg-black/75" aria-hidden="true" />
-                <div className="fixed inset-0 flex items-center justify-center p-4">
-                    <DialogPanel className="bg-gray-800 rounded-lg p-6 w-full max-w-md">
-                        <DialogTitle className="text-lg font-bold text-white mb-4">Edit User</DialogTitle>
+            <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
+                <DialogContent className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl border-none">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-bold text-white">Edit User - {selectedUser?.nick}</DialogTitle>
+                        <DialogDescription>
+                            Update the details below to edit the user.
+                        </DialogDescription>
+                    </DialogHeader>
 
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Username/Nick</label>
-                                <Input
-                                    type="text"
-                                    value={formData.nick}
-                                    onChange={(e) => setFormData({ ...formData, nick: e.target.value })}
-                                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    placeholder="Enter username"
-                                />
-                                <p className="text-xs text-gray-400 mt-1">
-                                    Username must be unique and 1-64 characters long
-                                </p>
-                            </div>
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Username/Nick</label>
+                            <Input
+                                type="text"
+                                value={formData.nick}
+                                onChange={(e) => setFormData({ ...formData, nick: e.target.value })}
+                                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Enter username"
+                            />
+                            <p className="text-xs text-gray-400 mt-1">
+                                Username must be unique and 1-64 characters long
+                            </p>
                         </div>
+                    </div>
 
-                        <div className="flex gap-3 mt-6">
-                            <Button
-                                onClick={() => setShowEditModal(false)}
-                                className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white transition-colors"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                onClick={handleUpdateUser}
-                                disabled={loading || !formData.nick.trim()}
-                                className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                {loading ? "Updating..." : "Update"}
-                            </Button>
-                        </div>
-                    </DialogPanel>
-                </div>
+                    <div className="flex gap-3 mt-6">
+                        <Button
+                            onClick={() => setShowEditModal(false)}
+                            className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white transition-colors"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={handleUpdateUser}
+                            disabled={loading || !formData.nick.trim()}
+                            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {loading ? "Updating..." : "Update"}
+                        </Button>
+                    </div>
+
+                    {/* <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit">Save changes</Button>
+                    </DialogFooter> */}
+                </DialogContent>
             </Dialog>
         </div>
     );
