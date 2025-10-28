@@ -177,14 +177,14 @@ export default function UserManagement() {
                             <div className="flex items-center gap-2">
                                 <Button
                                     onClick={() => openEditModal(user)}
-                                    className="p-2 text-gray-400 hover:text-white transition-colors"
+                                    className="p-2 text-gray-400 hover:text-white bg-transparent hover:bg-tertiary transition-colors"
                                     title="Edit User"
                                 >
                                     <PencilSquareIcon className="w-4 h-4" />
                                 </Button>
                                 <Button
                                     onClick={() => handleDeleteUser(user)}
-                                    className="p-2 text-red-400 hover:text-red-300 transition-colors"
+                                    className="p-2 text-red-400 hover:text-red-300 bg-transparent hover:bg-tertiary transition-colors"
                                     title="Delete User"
                                     disabled={loading}
                                 >
