@@ -283,7 +283,7 @@ export default function TeamManagement() {
                             <div className="flex items-center gap-2">
                                 <Button
                                     onClick={() => openMembersModal(team)}
-                                    className="p-2 text-blue-400 hover:text-blue-300 bg-transparent  bg-transparent  bg-transparent hover:bg-tertiary transition-colors"
+                                    className="p-2 text-blue-400 hover:text-blue-300 bg-transparent hover:bg-tertiary transition-colors"
                                     title="Manage Members"
                                 >
                                     <UserPlusIcon className="w-4 h-4" />
