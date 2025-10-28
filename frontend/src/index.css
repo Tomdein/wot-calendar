@@ -52,6 +52,7 @@
     --color-primary-foreground: var(--primary-foreground);
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
+    --color-tertiary: var(--tertiary);
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
     --color-accent: var(--accent);
@@ -96,6 +97,8 @@
     /*gray-700*/
     --secondary-foreground: oklch(55.1% 0.027 264.364);
     /*gray-500*/
+    --tertiary: oklch(44.6% 0.03 256.802);
+    /*gray-600*/
     --muted: oklch(0.97 0 0);
     --muted-foreground: oklch(0.556 0 0);
     --accent: oklch(37.3% 0.034 259.733);

@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
-import { Dialog, DialogPanel, DialogTitle, Button, Input } from "@headlessui/react";
+import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { TrashIcon, PencilSquareIcon, PlusIcon, UserPlusIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import { API_URL } from "../utils/const";
 
@@ -267,7 +269,7 @@ export default function TeamManagement() {
                 </div>
                 <div className="divide-y divide-gray-600">
                     {teams.map((team) => (
-                        <div key={team.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-700 transition-colors">
+                        <div key={team.id} className="px-6 py-4 flex items-center justify-between bg-transparent hover:bg-gray-700 transition-colors">
                             <div className="flex items-center gap-4">
                                 <div
                                     className="w-6 h-6 rounded-full border-2 border-gray-400"
@@ -281,21 +283,21 @@ export default function TeamManagement() {
                             <div className="flex items-center gap-2">
                                 <Button
                                     onClick={() => openMembersModal(team)}
-                                    className="p-2 text-blue-400 hover:text-blue-300 transition-colors"
+                                    className="p-2 text-blue-400 hover:text-blue-300 bg-transparent  bg-transparent  bg-transparent hover:bg-tertiary transition-colors"
                                     title="Manage Members"
                                 >
                                     <UserPlusIcon className="w-4 h-4" />
                                 </Button>
                                 <Button
                                     onClick={() => openEditModal(team)}
-                                    className="p-2 text-gray-400 hover:text-white transition-colors"
+                                    className="p-2 text-gray-400 hover:text-white  bg-transparent hover:bg-tertiary transition-colors"
                                     title="Edit Team"
                                 >
                                     <PencilSquareIcon className="w-4 h-4" />
                                 </Button>
                                 <Button
                                     onClick={() => handleDeleteTeam(team)}
-                                    className="p-2 text-red-400 hover:text-red-300 transition-colors"
+                                    className="p-2 text-red-400 hover:text-red-300  bg-transparent hover:bg-tertiary transition-colors"
                                     title="Delete Team"
                                     disabled={loading}
                                 >
@@ -313,185 +315,193 @@ export default function TeamManagement() {
             </div>
 
             {/* Create Team Modal */}
-            <Dialog open={showCreateModal} onClose={() => setShowCreateModal(false)} className="relative z-50">
-                <div className="fixed inset-0 bg-black/75" aria-hidden="true" />
-                <div className="fixed inset-0 flex items-center justify-center p-4">
-                    <DialogPanel className="bg-gray-800 rounded-lg p-6 w-full max-w-md">
-                        <DialogTitle className="text-lg font-bold text-white mb-4">Create New Team</DialogTitle>
-
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Team Name</label>
+            <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
+                <DialogContent className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl border-none">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-bold text-white">Create New Team</DialogTitle>
+                        <DialogDescription>
+                            Fill in the details below to create a new team.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Team Name</label>
+                            <Input
+                                type="text"
+                                value={formData.name}
+                                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Enter team name"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Team Color</label>
+                            <div className="flex items-center gap-2">
+                                <Input
+                                    type="color"
+                                    value={formData.color}
+                                    onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                                    className="w-12 h-8 rounded border border-gray-600 bg-gray-700"
+                                />
                                 <Input
                                     type="text"
-                                    value={formData.name}
-                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    placeholder="Enter team name"
+                                    value={formData.color}
+                                    onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                                    className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                             </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Team Color</label>
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="color"
-                                        value={formData.color}
-                                        onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                                        className="w-12 h-8 rounded border border-gray-600 bg-gray-700"
-                                    />
-                                    <Input
-                                        type="text"
-                                        value={formData.color}
-                                        onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                                        className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    />
-                                </div>
-                            </div>
                         </div>
+                    </div>
 
-                        <div className="flex gap-3 mt-6">
-                            <Button
-                                onClick={() => setShowCreateModal(false)}
-                                className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white transition-colors"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                onClick={handleCreateTeam}
-                                disabled={loading || !formData.name.trim()}
-                                className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                {loading ? "Creating..." : "Create"}
-                            </Button>
-                        </div>
-                    </DialogPanel>
-                </div>
+                    <div className="flex gap-3 mt-6">
+                        <Button
+                            onClick={() => setShowEditModal(false)}
+                            className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white  bg-transparent hover:bg-tertiary transition-colors"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={handleUpdateTeam}
+                            disabled={loading || !formData.name.trim()}
+                            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white  bg-transparent hover:bg-tertiary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {loading ? "Updating..." : "Update"}
+                        </Button>
+                    </div>
+                    {/* <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit">Save changes</Button>
+                    </DialogFooter> */}
+                </DialogContent>
             </Dialog>
 
             {/* Edit Team Modal */}
-            <Dialog open={showEditModal} onClose={() => setShowEditModal(false)} className="relative z-50">
-                <div className="fixed inset-0 bg-black/75" aria-hidden="true" />
-                <div className="fixed inset-0 flex items-center justify-center p-4">
-                    <DialogPanel className="bg-gray-800 rounded-lg p-6 w-full max-w-md">
-                        <DialogTitle className="text-lg font-bold text-white mb-4">Edit Team</DialogTitle>
-
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Team Name</label>
+            <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
+                <DialogContent className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl border-none">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-bold text-white"> Edit Team - {selectedTeam?.name}</DialogTitle>
+                        <DialogDescription>
+                            Edit the details of the team below.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Team Name</label>
+                            <Input
+                                type="text"
+                                value={formData.name}
+                                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Enter team name"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-300 mb-1">Team Color</label>
+                            <div className="flex items-center gap-2">
+                                <Input
+                                    type="color"
+                                    value={formData.color}
+                                    onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                                    className="w-12 h-8 rounded border border-gray-600 bg-gray-700"
+                                />
                                 <Input
                                     type="text"
-                                    value={formData.name}
-                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    placeholder="Enter team name"
+                                    value={formData.color}
+                                    onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                                    className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                             </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Team Color</label>
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="color"
-                                        value={formData.color}
-                                        onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                                        className="w-12 h-8 rounded border border-gray-600 bg-gray-700"
-                                    />
-                                    <Input
-                                        type="text"
-                                        value={formData.color}
-                                        onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                                        className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    />
-                                </div>
-                            </div>
                         </div>
+                    </div>
 
-                        <div className="flex gap-3 mt-6">
-                            <Button
-                                onClick={() => setShowEditModal(false)}
-                                className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white transition-colors"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                onClick={handleUpdateTeam}
-                                disabled={loading || !formData.name.trim()}
-                                className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                {loading ? "Updating..." : "Update"}
-                            </Button>
-                        </div>
-                    </DialogPanel>
-                </div>
+                    <div className="flex gap-3 mt-6">
+                        <Button
+                            onClick={() => setShowEditModal(false)}
+                            className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white  bg-transparent hover:bg-tertiary transition-colors"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={handleUpdateTeam}
+                            disabled={loading || !formData.name.trim()}
+                            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white  bg-transparent hover:bg-tertiary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {loading ? "Updating..." : "Update"}
+                        </Button>
+                    </div>
+                    {/* <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit">Save changes</Button>
+                    </DialogFooter> */}
+                </DialogContent>
             </Dialog>
 
             {/* Team Members Modal */}
-            <Dialog open={showMembersModal} onClose={() => setShowMembersModal(false)} className="relative z-50">
-                <div className="fixed inset-0 bg-black/75" aria-hidden="true" />
-                <div className="fixed inset-0 flex items-center justify-center p-4">
-                    <DialogPanel className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl">
-                        <div className="flex items-center justify-between mb-4">
-                            <DialogTitle className="text-lg font-bold text-white">
-                                Manage Members - {selectedTeam?.name}
-                            </DialogTitle>
-                            <Button
-                                onClick={() => setShowMembersModal(false)}
-                                className="p-2 text-gray-400 hover:text-white transition-colors"
-                            >
-                                <XMarkIcon className="w-5 h-5" />
-                            </Button>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Current Members */}
-                            <div>
-                                <h3 className="text-white font-medium mb-3">Current Members ({teamMembers.length})</h3>
-                                <div className="bg-gray-700 rounded-lg max-h-64 overflow-y-auto">
-                                    {teamMembers.map((member) => (
-                                        <div key={member.id} className="px-4 py-3 flex items-center justify-between border-b border-gray-600 last:border-b-0">
-                                            <span className="text-white">{member.nick || member.name}</span>
-                                            <Button
-                                                onClick={() => handleRemoveMember(member.id)}
-                                                className="p-1 text-red-400 hover:text-red-300 transition-colors"
-                                                disabled={loading}
-                                            >
-                                                <XMarkIcon className="w-4 h-4" />
-                                            </Button>
-                                        </div>
-                                    ))}
-                                    {teamMembers.length === 0 && (
-                                        <div className="px-4 py-6 text-center text-gray-400">
-                                            No members in this team
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Available Users */}
-                            <div>
-                                <h3 className="text-white font-medium mb-3">Add Members ({availableUsers.length})</h3>
-                                <div className="bg-gray-700 rounded-lg max-h-64 overflow-y-auto">
-                                    {availableUsers.map((user) => (
-                                        <div key={user.id} className="px-4 py-3 flex items-center justify-between border-b border-gray-600 last:border-b-0">
-                                            <span className="text-white">{user.nick}</span>
-                                            <Button
-                                                onClick={() => handleAddMember(user.id)}
-                                                className="p-1 text-green-400 hover:text-green-300 transition-colors"
-                                                disabled={loading}
-                                            >
-                                                <PlusIcon className="w-4 h-4" />
-                                            </Button>
-                                        </div>
-                                    ))}
-                                    {availableUsers.length === 0 && (
-                                        <div className="px-4 py-6 text-center text-gray-400">
-                                            All users are already members
-                                        </div>
-                                    )}
-                                </div>
+            <Dialog open={showMembersModal} onOpenChange={setShowMembersModal}>
+                <DialogContent className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl border-none">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-bold text-white"> Manage Members - {selectedTeam?.name}</DialogTitle>
+                        <DialogDescription>
+                            Add or remove members from the team.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 className="text-white font-medium mb-3">Current Members ({teamMembers.length})</h3>
+                            <div className="bg-gray-700 rounded-lg max-h-64 overflow-y-auto">
+                                {teamMembers.map((member) => (
+                                    <div key={member.id} className="px-4 py-3 flex items-center justify-between border-b border-gray-600 last:border-b-0">
+                                        <span className="text-white">{member.nick || member.name}</span>
+                                        <Button
+                                            onClick={() => handleRemoveMember(member.id)}
+                                            className="p-1 text-red-400 hover:text-red-300  bg-transparent hover:bg-tertiary transition-colors"
+                                            disabled={loading}
+                                        >
+                                            <XMarkIcon className="w-4 h-4" />
+                                        </Button>
+                                    </div>
+                                ))}
+                                {teamMembers.length === 0 && (
+                                    <div className="px-4 py-6 text-center text-gray-400">
+                                        No members in this team
+                                    </div>
+                                )}
                             </div>
                         </div>
-                    </DialogPanel>
-                </div>
+                        <div>
+                            <h3 className="text-white font-medium mb-3">Add Members ({availableUsers.length})</h3>
+                            <div className="bg-gray-700 rounded-lg max-h-64 overflow-y-auto">
+                                {availableUsers.map((user) => (
+                                    <div key={user.id} className="px-4 py-3 flex items-center justify-between border-b border-gray-600 last:border-b-0">
+                                        <span className="text-white">{user.nick}</span>
+                                        <Button
+                                            onClick={() => handleAddMember(user.id)}
+                                            className="p-1 text-green-400 hover:text-green-300  bg-transparent hover:bg-tertiary transition-colors"
+                                            disabled={loading}
+                                        >
+                                            <PlusIcon className="w-4 h-4" />
+                                        </Button>
+                                    </div>
+                                ))}
+                                {availableUsers.length === 0 && (
+                                    <div className="px-4 py-6 text-center text-gray-400">
+                                        All users are already members
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                    {/* <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit">Save changes</Button>
+                    </DialogFooter> */}
+                </DialogContent>
             </Dialog>
         </div>
     );
