@@ -4,7 +4,7 @@ import { ChevronDown, Settings, User, Calendar } from "lucide-react"
 
 export default function SidebarApp({ ...props }) {
     return (
-        <Sidebar side="left" collapsible="icon" variant="sidebar" {...props}>
+        <Sidebar side="right" collapsible="icon" variant="sidebar" {...props}>
 
             <SidebarContent>
                 <Collapsible defaultOpen className="group/collapsible">
