@@ -239,7 +239,7 @@ export default function App() {
             }
 
             <AdminPanel open={showAdminPanel} setOpen={setShowAdminPanel} />
-            <div className="min-h-screen bg-gray-900 text-white px-4 pb-4">
+            <div className="bg-gray-900 text-white px-4 pb-4">
               {/* TODO: md:items-center instead of flex-col or not */}
               <div className="relative flex flex-col md:flex-row justify-between items-center">
                 {isMobile && (
