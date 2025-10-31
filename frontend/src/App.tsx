@@ -3,6 +3,8 @@ import { useEffect, useState, useRef, use } from "react";
 import { ReadyState } from 'react-use-websocket';
 import { useSelector, useDispatch } from 'react-redux'
 
+import { useIsMobile } from "./hooks/use-mobile.ts";
+
 // Slices
 import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
 import { setNick, setIsAdmin, setIsSuperAdmin } from './components/nick/authSlice'
@@ -199,6 +201,7 @@ export default function App() {
   const isBeforeToday = (d) => startOfDay(d) < todayStart;
 
   var isAndroid = /(android)/i.test(navigator.userAgent);
+  const isMobile = useIsMobile();
 
   return (
     <>
@@ -238,7 +241,10 @@ export default function App() {
             <AdminPanel open={showAdminPanel} setOpen={setShowAdminPanel} />
             <div className="min-h-screen bg-gray-900 text-white px-4 pb-4">
               {/* TODO: md:items-center instead of flex-col or not */}
-              <div className="flex flex-col md:flex-row justify-between items-center">
+              <div className="relative flex flex-col md:flex-row justify-between items-center">
+                {isMobile && (
+                  <SidebarTrigger className="absolute top-4 right-0 text-gray-500" />
+                )}
 
                 <h1 className="text-2xl font-bold mb-4 flex items-center gap-4">
                   <a className={`relative overflow-hidden aspect-square w-[80px] bg-cover bg-center bg-no-repeat cursor-pointer
