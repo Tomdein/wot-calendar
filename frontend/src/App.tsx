@@ -41,6 +41,7 @@ import { API_WS_URL } from "./utils/const";
 
 export default function App() {
   const [showSuperAdminTab, setShowSuperAdminTab] = useState(true);
+  const [showAdminPanel, setShowAdminPanel] = useState(false);
   const [showNickModal, setShowNickModal] = useState(false);
   const [showDefaultMessageModal, setShowDefaultMessageModal] = useState(false);
   const [showEventModal, setShowEventModal] = useState(false);
@@ -202,7 +203,7 @@ export default function App() {
   return (
     <>
       <SidebarProvider defaultOpen={false}>
-        <SidebarApp />
+        <SidebarApp openAdminPanel={showAdminPanel} setOpenAdminPanel={setShowAdminPanel} />
         <SidebarInset>
           <div className="flex flex-1 flex-col bg-background">
             {isSuperAdmin && showSuperAdminTab &&
@@ -234,11 +235,7 @@ export default function App() {
               </div>
             }
 
-            <div className="flex flex-row-reverse">
-              <SidebarTrigger />
-            </div>
-
-            <AdminPanel />
+            <AdminPanel open={showAdminPanel} setOpen={setShowAdminPanel} />
             <div className="min-h-screen bg-gray-900 text-white px-4 pb-4">
               {/* TODO: md:items-center instead of flex-col or not */}
               <div className="flex flex-col md:flex-row justify-between items-center">
@@ -574,8 +571,8 @@ export default function App() {
                 }}
               />
             </div >
-          </div>
-        </SidebarInset>
+          </div >
+        </SidebarInset >
       </SidebarProvider >
     </>
   );

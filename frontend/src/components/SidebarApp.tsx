@@ -2,7 +2,10 @@ import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGrou
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible.tsx"
 import { ChevronDown, Settings, User, Calendar } from "lucide-react"
 
-export default function SidebarApp({ ...props }) {
+export default function SidebarApp({ openAdminPanel, setOpenAdminPanel, ...props }: React.ClassAttributes<HTMLDivElement> & React.HTMLAttributes<HTMLDivElement> & {
+    openAdminPanel: boolean
+    setOpenAdminPanel: (value: boolean) => void
+}) {
     return (
         <Sidebar side="right" collapsible="icon" variant="sidebar" {...props}>
 
@@ -19,16 +22,16 @@ export default function SidebarApp({ ...props }) {
                             <SidebarGroupContent>
                                 <SidebarMenu>
                                     <SidebarMenuItem>
-                                        <SidebarMenuButton asChild>
+                                        <SidebarMenuButton asChild onClick={(e) => { e.preventDefault(); setOpenAdminPanel(!openAdminPanel) }}>
                                             <a href="#">
                                                 <User />
-                                                <span>User Management</span>
+                                                <span>User & Team Management</span>
                                             </a>
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
                                     <SidebarMenuItem>
                                         <SidebarMenuButton asChild>
-                                            <a href="#">
+                                            <a href="#" className="cursor-not-allowed opacity-50" onClick={(e) => { e.preventDefault(); }}>
                                                 <Calendar />
                                                 <span>Event Management</span>
                                             </a>
@@ -36,7 +39,7 @@ export default function SidebarApp({ ...props }) {
                                     </SidebarMenuItem>
                                     <SidebarMenuItem>
                                         <SidebarMenuButton asChild>
-                                            <a href="#">
+                                            <a href="#" className="cursor-not-allowed opacity-50" onClick={(e) => { e.preventDefault(); }}>
                                                 <Settings />
                                                 <span>Settings</span>
                                             </a>

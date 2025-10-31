@@ -6,7 +6,7 @@ import { UserGroupIcon, UsersIcon } from '@heroicons/react/24/solid';
 import TeamManagement from "./TeamManagement";
 import UserManagement from "./UserManagement";
 
-export default function AdminPanel() {
+export default function AdminPanel({ open, setOpen }) {
     const [selectedTab, setSelectedTab] = useState(0);
 
     const tabs = [
@@ -30,7 +30,7 @@ export default function AdminPanel() {
     const side = isMobile ? "bottom" : "left";
 
     return (
-        <Sheet defaultOpen={true}>
+        <Sheet open={open} onOpenChange={(open) => setOpen(open)}>
             <SheetContent side={side} className={`bg-background border-none ${!isMobile && "sm:max-w-fit"}`}>
                 <div className="bg-background text-white p-6 rounded-lg mx-auto w-full max-w-2xl">
                     <SheetHeader>
