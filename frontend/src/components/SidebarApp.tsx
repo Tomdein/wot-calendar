@@ -10,6 +10,7 @@ export default function SidebarApp({ openAdminPanel, setOpenAdminPanel, ...props
 
     return (
         <Sidebar
+            className="border-sidebar-border"
             side="right"
             collapsible="icon"
             variant="sidebar"
