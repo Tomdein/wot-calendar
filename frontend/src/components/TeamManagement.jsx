@@ -314,6 +314,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             className={cn("space-y-6", className)}
             data-variant={variant}
             data-size={size}
+            data-slot="team-management"
 
             {...props}>
             {/* Header */}

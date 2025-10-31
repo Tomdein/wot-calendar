@@ -210,6 +210,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
             className={cn("space-y-6", className)}
             data-variant={variant}
             data-size={size}
+            data-slot="user-management"
 
             {...props}>
             {/* Header */}
