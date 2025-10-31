@@ -207,7 +207,7 @@ export default function App() {
     <>
       <SidebarProvider defaultOpen={false}>
         <SidebarApp openAdminPanel={showAdminPanel} setOpenAdminPanel={setShowAdminPanel} />
-        <SidebarInset>
+        <SidebarInset className="relative z-0"> {/*Create a new stacking context*/}
           <div className="flex flex-1 flex-col bg-background">
             {isSuperAdmin && showSuperAdminTab &&
               <div
