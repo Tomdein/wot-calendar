@@ -7,7 +7,7 @@ export default function SidebarApp({ openAdminPanel, setOpenAdminPanel, ...props
     openAdminPanel: boolean
     setOpenAdminPanel: (value: boolean) => void
 }) {
-    const { open, setOpen } = useSidebar();
+    const { setOpen } = useSidebar();
 
     return (
         <Sidebar
