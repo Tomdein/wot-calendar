@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { TrashIcon, PencilSquareIcon, PlusIcon, UserPlusIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import { API_URL } from "../utils/const";
 
@@ -267,7 +268,7 @@ export default function TeamManagement() {
                 <div className="px-6 py-4 bg-gray-700 border-b border-gray-600">
                     <h3 className="text-lg font-medium text-white">Teams ({teams.length})</h3>
                 </div>
-                <div className="divide-y divide-gray-600">
+                <ScrollArea className="divide-y h-30 divide-gray-600">
                     {teams.map((team) => (
                         <div key={team.id} className="px-6 py-4 flex items-center justify-between bg-transparent hover:bg-gray-700 transition-colors">
                             <div className="flex items-center gap-4">
@@ -311,7 +312,7 @@ export default function TeamManagement() {
                             No teams found. Create your first team!
                         </div>
                     )}
-                </div>
+                </ScrollArea>
             </div>
 
             {/* Create Team Modal */}

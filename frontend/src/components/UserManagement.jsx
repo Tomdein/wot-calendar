@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { TrashIcon, PencilSquareIcon, PlusIcon } from '@heroicons/react/24/solid';
 import { API_URL } from "../utils/const";
 
@@ -162,7 +163,7 @@ export default function UserManagement() {
                 <div className="px-6 py-4 bg-gray-700 border-b border-gray-600">
                     <h3 className="text-lg font-medium text-white">Users ({users.length})</h3>
                 </div>
-                <div className="divide-y divide-gray-600">
+                <ScrollArea className="divide-y h-30 divide-gray-600">
                     {users.map((user) => (
                         <div key={user.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-700 transition-colors">
                             <div className="flex items-center gap-4">
@@ -198,7 +199,7 @@ export default function UserManagement() {
                             No users found. Create your first user!
                         </div>
                     )}
-                </div>
+                </ScrollArea >
             </div>
 
             {/* Create User Modal */}
