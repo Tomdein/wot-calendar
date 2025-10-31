@@ -12,8 +12,12 @@ import { API_URL } from "../utils/const";
 const TeamManagementVariants = cva("", {
     variants: {
         variant: {
-            fullpage: "",
-            scroll: "",
+            fullpage: null,
+            scroll: null,
+        },
+        isMobile: {
+            true: "w-full",
+            false: null,
         },
     },
     compoundVariants: [
@@ -41,10 +45,11 @@ const TeamManagementVariants = cva("", {
     defaultVariants: {
         variant: "fullpage",
         size: "fullscreen",
+        isMobile: false,
     },
 });
 
-export default function TeamManagement({ variant = "fullpage", size = "fullscreen", className = "", ...props }) {
+export default function TeamManagement({ variant = "fullpage", size = "fullscreen", isMobile = false, className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
     const [teams, setTeams] = useState([]);
     const [users, setUsers] = useState([]);
@@ -323,16 +328,16 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                 <div className="px-6 py-4 bg-gray-700 border-b border-gray-600">
                     <h3 className="text-lg font-medium text-white">Teams ({teams.length})</h3>
                 </div>
-                <ScrollOrDiv className={TeamManagementVariants({ variant, size })}>
+                <ScrollOrDiv className={TeamManagementVariants({ variant, size, isMobile })}>
                     {teams.map((team) => (
-                        <div key={team.id} className="px-6 py-4 flex items-center justify-between bg-transparent hover:bg-gray-700 transition-colors">
-                            <div className="flex items-center gap-4">
+                        <div key={team.id} className="TeamManagement-Team pl-6 py-4 flex items-center justify-between bg-transparent hover:bg-gray-700 transition-colors">
+                            <div className="min-w-0 flex items-center gap-4 overflow-x-hidden">
                                 <div
-                                    className="w-6 h-6 rounded-full border-2 border-gray-400"
+                                    className="w-6 min-w-6 h-6 rounded-full border-2 border-gray-400"
                                     style={{ backgroundColor: team.color }}
                                 />
-                                <div>
-                                    <h4 className="text-white font-medium">{team.name}</h4>
+                                <div className="min-w-0">
+                                    <h4 className="text-white font-medium overflow-x-hidden text-ellipsis">{team.name}</h4>
                                     <p className="text-gray-400 text-sm">ID: {team.id}</p>
                                 </div>
                             </div>

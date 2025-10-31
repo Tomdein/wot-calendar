@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx"
 import { UserGroupIcon, UsersIcon } from '@heroicons/react/24/solid';
@@ -14,20 +15,23 @@ export default function AdminPanel() {
             name: "Teams",
             icon: UserGroupIcon,
             component: TeamManagement,
-            props: { variant: "fullpage" }
+            props: { variant: "fullpage", isMobile: true }
         },
         {
             id: 1,
             name: "Users",
             icon: UsersIcon,
             component: UserManagement,
-            props: { variant: "fullpage" }
+            props: { variant: "fullpage", isMobile: true }
         }
     ];
 
+    const isMobile = useIsMobile();
+    const side = isMobile ? "bottom" : "left";
+
     return (
         <Sheet defaultOpen={true}>
-            <SheetContent side="left" className="bg-background border-none">
+            <SheetContent side={side} className={`bg-background border-none ${!isMobile && "sm:max-w-fit"}`}>
                 <div className="bg-background text-white p-6 rounded-lg mx-auto w-full max-w-2xl">
                     <SheetHeader>
                         <SheetTitle>Administration Panel</SheetTitle>
