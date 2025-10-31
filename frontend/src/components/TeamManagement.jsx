@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import { cn } from "@/lib/utils";
+import { cva } from "class-variance-authority";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,7 +9,42 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { TrashIcon, PencilSquareIcon, PlusIcon, UserPlusIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import { API_URL } from "../utils/const";
 
-export default function TeamManagement() {
+const TeamManagementVariants = cva("", {
+    variants: {
+        variant: {
+            fullpage: "",
+            scroll: "",
+        },
+    },
+    compoundVariants: [
+        {
+            variant: "scroll",
+            size: "small",
+            className: "h-30",
+        },
+        {
+            variant: "scroll",
+            size: "medium",
+            className: "h-50",
+        },
+        {
+            variant: "scroll",
+            size: "large",
+            className: "h-70",
+        },
+        {
+            variant: "scroll",
+            size: "fullscreen",
+            className: "max-h-screen",
+        },
+    ],
+    defaultVariants: {
+        variant: "fullpage",
+        size: "fullscreen",
+    },
+});
+
+export default function TeamManagement({ variant = "fullpage", size = "fullscreen", className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
     const [teams, setTeams] = useState([]);
     const [users, setUsers] = useState([]);
@@ -249,8 +286,26 @@ export default function TeamManagement() {
         !teamMembers.some(member => member.id === user.id)
     );
 
+    let ScrollOrDiv;
+    switch (variant) {
+        case "fullpage":
+            ScrollOrDiv = "div";
+            break;
+        case "scroll":
+            ScrollOrDiv = ScrollArea;
+            break;
+        default:
+            console.warn(`Unknown variant "${variant}" for UserManagement component. Defaulting to "div".`);
+            ScrollOrDiv = "div";
+    }
+
     return (
-        <div className="space-y-6">
+        <div
+            className={cn("space-y-6", className)}
+            data-variant={variant}
+            data-size={size}
+
+            {...props}>
             {/* Header */}
             <div className="flex justify-between items-center">
                 <h2 className="text-xl font-bold text-white">Team Management</h2>
@@ -268,7 +323,7 @@ export default function TeamManagement() {
                 <div className="px-6 py-4 bg-gray-700 border-b border-gray-600">
                     <h3 className="text-lg font-medium text-white">Teams ({teams.length})</h3>
                 </div>
-                <ScrollArea className="divide-y h-30 divide-gray-600">
+                <ScrollOrDiv className={TeamManagementVariants({ variant, size })}>
                     {teams.map((team) => (
                         <div key={team.id} className="px-6 py-4 flex items-center justify-between bg-transparent hover:bg-gray-700 transition-colors">
                             <div className="flex items-center gap-4">
@@ -312,7 +367,7 @@ export default function TeamManagement() {
                             No teams found. Create your first team!
                         </div>
                     )}
-                </ScrollArea>
+                </ScrollOrDiv>
             </div>
 
             {/* Create Team Modal */}

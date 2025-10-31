@@ -1,5 +1,8 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import { cn } from "@/lib/utils";
+import { cva } from "class-variance-authority";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
@@ -7,7 +10,42 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { TrashIcon, PencilSquareIcon, PlusIcon } from '@heroicons/react/24/solid';
 import { API_URL } from "../utils/const";
 
-export default function UserManagement() {
+const UserManagementVariants = cva("", {
+    variants: {
+        variant: {
+            fullpage: "",
+            scroll: "",
+        },
+    },
+    compoundVariants: [
+        {
+            variant: "scroll",
+            size: "small",
+            className: "h-30",
+        },
+        {
+            variant: "scroll",
+            size: "medium",
+            className: "h-50",
+        },
+        {
+            variant: "scroll",
+            size: "large",
+            className: "h-70",
+        },
+        {
+            variant: "scroll",
+            size: "fullscreen",
+            className: "max-h-screen",
+        },
+    ],
+    defaultVariants: {
+        variant: "fullpage",
+        size: "fullscreen",
+    },
+});
+
+export default function UserManagement({ variant = "fullpage", size = "fullscreen", className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -144,8 +182,26 @@ export default function UserManagement() {
         setShowEditModal(true);
     };
 
+    let ScrollOrDiv;
+    switch (variant) {
+        case "fullpage":
+            ScrollOrDiv = "div";
+            break;
+        case "scroll":
+            ScrollOrDiv = ScrollArea;
+            break;
+        default:
+            console.warn(`Unknown variant "${variant}" for UserManagement component. Defaulting to "div".`);
+            ScrollOrDiv = "div";
+    }
+
     return (
-        <div className="space-y-6">
+        <div
+            className={cn("space-y-6", className)}
+            data-variant={variant}
+            data-size={size}
+
+            {...props}>
             {/* Header */}
             <div className="flex justify-between items-center">
                 <h2 className="text-xl font-bold text-white">User Management</h2>
@@ -159,13 +215,15 @@ export default function UserManagement() {
             </div>
 
             {/* Users List */}
+            {/* <div className="bg-gray-800 rounded-lg overflow-hidden border border-gray-700"> */}
             <div className="bg-gray-800 rounded-lg overflow-hidden">
                 <div className="px-6 py-4 bg-gray-700 border-b border-gray-600">
                     <h3 className="text-lg font-medium text-white">Users ({users.length})</h3>
                 </div>
-                <ScrollArea className="divide-y h-30 divide-gray-600">
+                {/* <ScrollOrDiv className="h-30 [&_.UserManagement-User:not(:last-child)]:border-b [&_.UserManagement-User:not(:last-child)]:border-gray-700"> */}
+                <ScrollOrDiv className={UserManagementVariants({ variant, size })}>
                     {users.map((user) => (
-                        <div key={user.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-700 transition-colors">
+                        <div key={user.id} className="UserManagement-User px-6 py-4 flex items-center justify-between hover:bg-gray-700 transition-colors">
                             <div className="flex items-center gap-4">
                                 <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-medium">
                                     {user.nick.charAt(0).toUpperCase()}
@@ -199,7 +257,7 @@ export default function UserManagement() {
                             No users found. Create your first user!
                         </div>
                     )}
-                </ScrollArea >
+                </ScrollOrDiv >
             </div>
 
             {/* Create User Modal */}
@@ -306,3 +364,5 @@ export default function UserManagement() {
         </div>
     );
 }
+
+UserManagement.displayName = "UserManagement";

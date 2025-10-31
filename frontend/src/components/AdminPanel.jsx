@@ -14,13 +14,15 @@ export default function AdminPanel() {
             id: 0,
             name: "Teams",
             icon: UserGroupIcon,
-            component: TeamManagement
+            component: TeamManagement,
+            props: { variant: "fullpage" }
         },
         {
             id: 1,
             name: "Users",
             icon: UsersIcon,
-            component: UserManagement
+            component: UserManagement,
+            props: { variant: "fullpage" }
         }
     ];
 
@@ -64,7 +66,7 @@ export default function AdminPanel() {
                                         key={tab.id}
                                         className="rounded-xl bg-gray-800 p-6 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900"
                                     >
-                                        <ComponentToRender />
+                                        <ComponentToRender {...tab.props} />
                                     </TabPanel>
                                 );
                             })}
