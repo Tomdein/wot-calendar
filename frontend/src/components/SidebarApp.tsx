@@ -1,7 +1,6 @@
 import { useSidebar, Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarHeader, SidebarRail } from "@/components/ui/sidebar.tsx"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible.tsx"
 import { ChevronDown, Settings, User, Calendar } from "lucide-react"
-import { se } from "date-fns/locale"
 
 export default function SidebarApp({ openAdminPanel, setOpenAdminPanel, ...props }: React.ClassAttributes<HTMLDivElement> & React.HTMLAttributes<HTMLDivElement> & {
     openAdminPanel: boolean
@@ -13,7 +12,8 @@ export default function SidebarApp({ openAdminPanel, setOpenAdminPanel, ...props
         <Sidebar
             side="right"
             collapsible="icon"
-            variant="sidebar" {...props}
+            variant="sidebar"
+            {...props}
             onMouseEnter={(e) => {
                 // Prevent clicks inside the sidebar from closing the admin panel
                 e.stopPropagation();
