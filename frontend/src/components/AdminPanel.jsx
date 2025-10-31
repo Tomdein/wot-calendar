@@ -15,14 +15,14 @@ export default function AdminPanel() {
             name: "Teams",
             icon: UserGroupIcon,
             component: TeamManagement,
-            props: { variant: "fullpage" }
+            props: { variant: "scroll", size: "medium" }
         },
         {
             id: 1,
             name: "Users",
             icon: UsersIcon,
             component: UserManagement,
-            props: { variant: "fullpage" }
+            props: { variant: "scroll", size: "medium" }
         }
     ];
 
