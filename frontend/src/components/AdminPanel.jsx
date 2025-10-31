@@ -28,7 +28,7 @@ export default function AdminPanel() {
 
     return (
         <Drawer defaultOpen={true}>
-            <DrawerContent className="bg-background border-none max-h-150">
+            <DrawerContent className="bg-background border-none max-h-screen">
                 <div className="bg-background text-white p-6 rounded-lg mx-auto w-full max-w-2xl">
                     <DrawerHeader>
                         <DrawerTitle>Administration Panel</DrawerTitle>
