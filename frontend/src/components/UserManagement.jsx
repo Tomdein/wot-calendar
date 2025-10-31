@@ -13,8 +13,12 @@ import { API_URL } from "../utils/const";
 const UserManagementVariants = cva("", {
     variants: {
         variant: {
-            fullpage: "",
+            fullpage: null,
             scroll: "flex flex-col",
+        },
+        isMobile: {
+            true: "w-full",
+            false: null,
         },
     },
     compoundVariants: [
@@ -47,10 +51,11 @@ const UserManagementVariants = cva("", {
     defaultVariants: {
         variant: "fullpage",
         size: "fullscreen",
+        isMobile: false,
     },
 });
 
-export default function UserManagement({ variant = "fullpage", size = "fullscreen", className = "", ...props }) {
+export default function UserManagement({ variant = "fullpage", size = "fullscreen", isMobile = false, className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -205,6 +210,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
             className={cn("space-y-6", className)}
             data-variant={variant}
             data-size={size}
+            data-slot="user-management"
 
             {...props}>
             {/* Header */}
@@ -226,15 +232,15 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                     <h3 className="text-lg font-medium text-white">Users ({users.length})</h3>
                 </div>
                 {/* <ScrollOrDiv className="h-30 [&_.UserManagement-User:not(:last-child)]:border-b [&_.UserManagement-User:not(:last-child)]:border-gray-700"> */}
-                <ScrollOrDiv className={UserManagementVariants({ variant, size })}>
+                <ScrollOrDiv className={UserManagementVariants({ variant, size, isMobile })}>
                     {users.map((user) => (
-                        <div key={user.id} className="UserManagement-User px-6 py-4 flex items-center justify-between hover:bg-gray-700 transition-colors">
-                            <div className="flex items-center gap-4">
-                                <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-medium">
+                        <div key={user.id} className="UserManagement-User pl-6 py-4 flex items-center justify-between hover:bg-gray-700 transition-colors">
+                            <div className="min-w-0 flex items-center gap-4 overflow-x-hidden">
+                                <div className="w-8 min-w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-medium">
                                     {user.nick.charAt(0).toUpperCase()}
                                 </div>
-                                <div>
-                                    <h4 className="text-white font-medium">{user.nick}</h4>
+                                <div className="min-w-0">
+                                    <h4 className="text-white font-medium overflow-x-hidden text-ellipsis">{user.nick}</h4>
                                     <p className="text-gray-400 text-sm">ID: {user.id}</p>
                                 </div>
                             </div>

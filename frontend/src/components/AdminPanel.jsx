@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
-import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger, } from "@/components/ui/drawer"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx"
 import { UserGroupIcon, UsersIcon } from '@heroicons/react/24/solid';
 import TeamManagement from "./TeamManagement";
 import UserManagement from "./UserManagement";
@@ -15,25 +15,28 @@ export default function AdminPanel() {
             name: "Teams",
             icon: UserGroupIcon,
             component: TeamManagement,
-            props: { variant: "scroll", size: "medium" }
+            props: { variant: "scroll", size: "medium", isMobile: true }
         },
         {
             id: 1,
             name: "Users",
             icon: UsersIcon,
             component: UserManagement,
-            props: { variant: "scroll", size: "medium" }
+            props: { variant: "scroll", size: "medium", isMobile: true }
         }
     ];
 
+    const isMobile = useIsMobile();
+    const side = isMobile ? "bottom" : "left";
+
     return (
-        <Drawer defaultOpen={true}>
-            <DrawerContent className="bg-background border-none max-h-screen">
+        <Sheet defaultOpen={true}>
+            <SheetContent side={side} className={`bg-background border-none ${!isMobile && "sm:max-w-fit"}`}>
                 <div className="bg-background text-white p-6 rounded-lg mx-auto w-full max-w-2xl">
-                    <DrawerHeader>
-                        <DrawerTitle>Administration Panel</DrawerTitle>
-                        <DrawerDescription>Manage teams and users for your calendar application</DrawerDescription>
-                    </DrawerHeader>
+                    <SheetHeader>
+                        <SheetTitle>Administration Panel</SheetTitle>
+                        <SheetDescription>Manage teams and users for your calendar application</SheetDescription>
+                    </SheetHeader>
 
                     <TabGroup selectedIndex={selectedTab} onChange={setSelectedTab}>
                         <TabList className="flex space-x-1 rounded-xl bg-gray-800 p-1 mb-6">
@@ -73,7 +76,7 @@ export default function AdminPanel() {
                         </TabPanels>
                     </TabGroup>
                 </div>
-            </DrawerContent>
-        </Drawer>
+            </SheetContent>
+        </Sheet>
     );
 }
