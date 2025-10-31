@@ -13,7 +13,7 @@ const TeamManagementVariants = cva("", {
     variants: {
         variant: {
             fullpage: null,
-            scroll: null,
+            scroll: "flex flex-col",
         },
         isMobile: {
             true: "w-full",
@@ -23,18 +23,23 @@ const TeamManagementVariants = cva("", {
     compoundVariants: [
         {
             variant: "scroll",
+            size: "tiny",
+            className: "max-h-[20vh]",
+        },
+        {
+            variant: "scroll",
             size: "small",
-            className: "h-30",
+            className: "max-h-[30vh]",
         },
         {
             variant: "scroll",
             size: "medium",
-            className: "h-50",
+            className: "max-h-[40vh]",
         },
         {
             variant: "scroll",
             size: "large",
-            className: "h-70",
+            className: "max-h-[50vh]",
         },
         {
             variant: "scroll",
