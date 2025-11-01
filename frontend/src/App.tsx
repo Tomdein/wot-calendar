@@ -297,10 +297,10 @@ export default function App() {
                           </div>
                         </a>
                         <div className="absolute right-0 flex gap-2 text-gray-400">
-                          <ButtonSlideOut direction={"up"} onClick={() => { setStartDate(addDays(startDate, -7)); }}>
+                          <ButtonSlideOut className="p-2 h-full" direction={"up"} onClick={() => { setStartDate(addDays(startDate, -7)); }}>
                             <FaAngleDoubleUp className={`relative right-0 h-6 w-6 rounded-full`} />
                           </ButtonSlideOut>
-                          <ButtonSlideOut direction={"down"} onClick={() => { setStartDate(addDays(startDate, 7)); }}>
+                          <ButtonSlideOut className="p-2 h-full" direction={"down"} onClick={() => { setStartDate(addDays(startDate, 7)); }}>
                             <FaAngleDoubleDown className={`relative right-0 h-6 w-6 rounded-full`} />
                           </ButtonSlideOut>
 

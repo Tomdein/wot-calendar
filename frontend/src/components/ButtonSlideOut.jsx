@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";
+import { Button } from "@/components/ui/button";
 
 // Use direction: "up" | "down" | "left" | "right"
 export default function ButtonSlideOut({ children, direction, durationMs = "500", className, onClick, ...props }) {
@@ -15,7 +16,7 @@ export default function ButtonSlideOut({ children, direction, durationMs = "500"
     const counterRotate = direction === "left" ? "rotate-90" : direction === "right" ? "-rotate-90" : direction === "down" ? "-rotate-180" : null;
 
     return (
-        <button key={restartKey}
+        <Button key={restartKey}
             onClick={(e) => {
                 onClick?.(e);
                 activate();
@@ -31,6 +32,6 @@ export default function ButtonSlideOut({ children, direction, durationMs = "500"
                     {children}
                 </div>
             </div>
-        </button>
+        </Button>
     );
 }
