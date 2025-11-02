@@ -29,11 +29,11 @@ import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/s
 // Components
 import EventModal from "./components/EventModal";
 import NickModal from "./components/NickModal";
-import DefaultMessageModal from "./components/DefaultMessageModal";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import ContextMenu from "./components/ContextMenu";
 import TokenSender from "./components/token/tokenSender";
 import AdminPanel from "./components/AdminPanel";
+import MessageModal from "./components/MessageModal.tsx";
 import SidebarApp from "./components/SidebarApp.tsx";
 
 import { handleDeleteEvent, sendToDiscord } from "./utils/handlersDiscord";
@@ -503,9 +503,10 @@ export default function App() {
                 className="z-100"
               />
 
-              <DefaultMessageModal
-                show={showDefaultMessageModal}
-                onClose={() => setShowDefaultMessageModal(false)}
+              <MessageModal
+                isDefaultMessage={true}
+                open={showDefaultMessageModal}
+                setOpen={setShowDefaultMessageModal}
                 className="z-100"
               />
 
