@@ -22,33 +22,28 @@ const MessageModalContentVariants = cva("", {
     },
 });
 
+type MarkdownHandling =
+    | {
+        vars: Record<string, any>;
+        message: string;
+        setMessage: (message: string) => void;
+    };
+
 interface BaseModalProps extends React.ComponentProps<"div"> {
+    message?: MarkdownHandling;
     isDefaultMessage?: boolean;
     open?: boolean;
     setOpen?: (open: boolean) => void;
     defaultOpen?: boolean;
 }
 
-// Define mutually dependent message props
-type MessageHandling =
-    | {
-        message: string;
-        setMessage: (message: string) => void;
-    }
-    | {
-        message?: never;
-        setMessage?: never;
-    };
-
-// Combine both sets of props
-type MessageModalProps = BaseModalProps & MessageHandling;
+type MessageModalProps = BaseModalProps;
 
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog.tsx";
 
 function MessageModalImpl(props: MessageModalProps) {
     const {
-        message: messageProp,
-        setMessage: setMessageProp,
+        message: messageObj,
         isDefaultMessage: isDefaultMessageProp,
         open: openProp,
         setOpen: setOpenProp,
@@ -56,6 +51,12 @@ function MessageModalImpl(props: MessageModalProps) {
         className,
         ...propsMessageModal
     } = props;
+
+    const {
+        message: messageProp,
+        setMessage: setMessageProp,
+        vars,
+    } = messageObj ?? {};
 
     const [message, setMessage] = useState(messageProp || "");
     const [isDefaultMessage, setIsDefaultMessage] = useState(isDefaultMessageProp || false);
@@ -156,7 +157,7 @@ function MessageModalImpl(props: MessageModalProps) {
 
                 <div className="px-4 py-4 overflow-y-auto w-full">
                     <MarkdownEditor
-                        vars={{}}
+                        vars={{ vars }}
                         markdown={message}
                         setMarkdown={setMessage}
                     />
@@ -191,3 +192,5 @@ export default function MessageModal(props: MessageModalProps) {
         </ConfirmProvider>
     );
 }
+
+export { MessageModal };

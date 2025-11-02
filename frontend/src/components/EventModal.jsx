@@ -3,10 +3,8 @@ import { twMerge } from 'tailwind-merge';
 import { useSelector } from "react-redux";
 import { format } from "date-fns";
 import { ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon } from '@heroicons/react/24/solid'
-import { Collapsible as CollapsibleTsx, CollapsibleTrigger as CollapsibleTriggerTsx, CollapsibleContent as CollapsibleContentTsx } from "./Collapsible.tsx";
-import Collapsible from "./Collapsible";
-import CollapsibleHorizontal from "./CollapsibleHorizontal";
-import MarkdownEditor from "./MarkdownEditor";
+
+import { MessageModal } from "@/components/MessageModal.tsx";
 
 import {
     MultiSelect,
@@ -52,6 +50,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
     const [openSelectEventType, setOpenSelectEventType] = useState(false);
     const [valueSelectEventType, setValueSelectEventType] = useState(null);
+    const [showMessageModal, setShowMessageModal] = useState(false);
 
     // For equal height columns in event modal
     // const leftRef = useRef(null);
@@ -276,20 +275,17 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         </Label>
                     </div>
 
-                    <div className={`${(!isFilledAll ? "mb-4" : "mb-10")} md:hidden`}>
-                        <Collapsible title="Zpráva">
-                            <div className="flex flex-col">
-                                <MarkdownEditor
-                                    vars={varsMarkdown}
-                                    markdown={event.message || ""}
-                                    setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
-                                />
-
-                                <div className="cursor-pointer mt-2">
-                                    <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
-                                </div>
-                            </div>
-                        </Collapsible>
+                    <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>
+                        <Button onClick={() => setShowMessageModal(true)} className="px-3 py-2 w-full rounded bg-blue-600 hover:bg-blue-700">Edituj zprávu</Button>
+                        <MessageModal
+                            message={{
+                                vars: varsMarkdown,
+                                message: event.message || "",
+                                setMessage: (md) => setEvent(e => ({ ...e, message: md })),
+                            }}
+                            open={showMessageModal}
+                            setOpen={setShowMessageModal}
+                        />
                     </div>
 
                     {!isFilledAll && (
@@ -341,35 +337,6 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             </Button>
                         </div>
                     </div>
-                </div>
-
-                {/* RIGHT panel - locked to left panel height */}
-                <div
-                    className="EventModalRightPanel hidden md:flex flex-col bg-primary rounded-r-4xl overflow-y-hidden"
-                    style={{ height: leftHeight }}
-                >
-                    <CollapsibleTsx direction="right">
-                        <CollapsibleTriggerTsx title="Zpráva">
-                        </CollapsibleTriggerTsx>
-                        <CollapsibleContentTsx className="overflow-y-scroll data-[state=closed]:animate-slideLeft data-[state=open]:animate-slideRight">
-                            <MarkdownEditor
-                                vars={varsMarkdown}
-                                markdown={event.message || ""}
-                                setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
-                            />
-                        </CollapsibleContentTsx>
-                    </CollapsibleTsx>
-                    {/* <CollapsibleHorizontal title="Zpráva">
-                            <MarkdownEditor
-                                vars={varsMarkdown}
-                                markdown={event.message || ""}
-                                setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
-                            />
-
-                            <div className="cursor-pointer mt-2">
-                                <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
-                            </div>
-                        </CollapsibleHorizontal> */}
                 </div>
 
                 <div className="EventModalScrollArrows *:absolute *:flex *:flex-row *:justify-center *:items-center *:h-[10%] *:w-80 *:from-blue-800 *:to-transparent *:left-1/2 *:-translate-x-1/2 *:z-10">
