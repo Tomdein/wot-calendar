@@ -37,7 +37,7 @@ export default function SidebarApp({ openAdminPanel, setOpenAdminPanel, ...props
                                     <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
                                 </CollapsibleTrigger>
                             </SidebarGroupLabel>
-                            <CollapsibleContent>
+                            <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-slideUp data-[state=open]:animate-slideDown">
                                 <SidebarGroupContent>
                                     <SidebarMenu>
                                         <SidebarMenuItem>

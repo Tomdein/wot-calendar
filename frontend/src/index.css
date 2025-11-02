@@ -50,6 +50,29 @@
         }
     }
 
+    --animate-slideUp: slideUp 200ms ease-out;
+    --animate-slideDown: slideDown 200ms ease-out;
+
+    @keyframes slideDown {
+        from {
+            height: 0;
+        }
+
+        to {
+            height: var(--radix-collapsible-content-height);
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            height: var(--radix-collapsible-content-height);
+        }
+
+        to {
+            height: 0;
+        }
+    }
+
     --animate-slideRight: slideRight 200ms ease-out;
     --animate-slideLeft: slideLeft 200ms ease-out;
 
