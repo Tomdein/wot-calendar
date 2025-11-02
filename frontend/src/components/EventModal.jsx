@@ -166,7 +166,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                 onResize={updateScrollState}
             >
                 {/* LEFT panel - natural height */}
-                <div ref={(node) => setLeftRef(node)} className="EventModalLeftPanel p-4 flex flex-col gap-2 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 text-primary-foreground">
+                <div ref={(node) => setLeftRef(node)} className="EventModalLeftPanel p-4 flex flex-col flex-none gap-2 rounded-l-4xl max-md:rounded-r-4xl w-70 text-md/6 text-primary-foreground">
                     <DialogTitle className="EventModalTitle text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
                     <Label className="EventModalDateTime text-sm">
                         Datum a čas:
