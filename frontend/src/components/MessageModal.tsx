@@ -98,7 +98,7 @@ function MessageModalImpl(props: MessageModalProps) {
                 setMessageProp(message);
             }
         }
-        // setOpen(false);
+        setOpen(false);
     };
 
     const handleGenerateSampleMessage = async () => {
@@ -173,7 +173,7 @@ function MessageModalImpl(props: MessageModalProps) {
                         <Button onClick={handleLoadMessage} className="gap-2 max-w-xs rounded px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">reLoad default</Button>
                     </div>
                     <div className="flex flex-row justify-center flex-1">
-                        <Button onClick={handleSetMessage} className="gap-2 max-w-xs rounded px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Save</Button>
+                        <Button onClick={handleSetMessage} className="gap-2 max-w-xs rounded px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Save & Close</Button>
                     </div>
                 </SheetFooter>
                 {/* </div> */}
