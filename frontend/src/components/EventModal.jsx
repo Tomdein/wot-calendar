@@ -4,6 +4,11 @@ import { useSelector } from "react-redux";
 import { format } from "date-fns";
 import { ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon } from '@heroicons/react/24/solid'
 
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkEmoji from 'remark-emoji';
+import { remarkTemplates } from "../utils/remarkTemplates";
+
 import { MessageModal } from "@/components/MessageModal.tsx";
 
 import {
@@ -275,7 +280,21 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         </Label>
                     </div>
 
-                    <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>
+                    <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>                    {/* Preview Panel */}
+                        <div className="flex-1 mb-2 p-4 bg-gray-900 rounded border overflow-visible">
+                            <div className="prose prose-invert max-w-none">
+                                <ReactMarkdown
+                                    remarkPlugins={[
+                                        [remarkTemplates, varsMarkdown],
+                                        remarkGfm,
+                                        remarkEmoji,
+                                    ]}
+                                >
+                                    {event.message || ""}
+                                </ReactMarkdown>
+                            </div>
+                        </div>
+
                         <Button onClick={() => setShowMessageModal(true)} className="px-3 py-2 w-full rounded bg-blue-600 hover:bg-blue-700">Edituj zprávu</Button>
                         <MessageModal
                             message={{
