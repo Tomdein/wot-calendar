@@ -49,6 +49,29 @@
             transform: scale(1);
         }
     }
+
+    --animate-slideRight: slideRight 200ms ease-out;
+    --animate-slideLeft: slideLeft 200ms ease-out;
+
+    @keyframes slideRight {
+        from {
+            width: 0;
+        }
+
+        to {
+            width: var(--collapsible-content-width);
+        }
+    }
+
+    @keyframes slideLeft {
+        from {
+            width: var(--collapsible-content-width);
+        }
+
+        to {
+            width: 0;
+        }
+    }
 }
 
 @theme inline {

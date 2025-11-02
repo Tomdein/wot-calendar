@@ -3,6 +3,7 @@ import { twMerge } from 'tailwind-merge';
 import { useSelector } from "react-redux";
 import { format } from "date-fns";
 import { ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon } from '@heroicons/react/24/solid'
+import { Collapsible as CollapsibleTsx, CollapsibleTrigger as CollapsibleTriggerTsx, CollapsibleContent as CollapsibleContentTsx } from "./Collapsible.tsx";
 import Collapsible from "./Collapsible";
 import CollapsibleHorizontal from "./CollapsibleHorizontal";
 import MarkdownEditor from "./MarkdownEditor";
@@ -347,8 +348,18 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     className="EventModalRightPanel hidden md:flex flex-col bg-primary rounded-r-4xl overflow-y-hidden"
                     style={{ height: leftHeight }}
                 >
-                    <div className="flex-1 overflow-auto">
-                        <CollapsibleHorizontal title="Zpráva">
+                    <CollapsibleTsx direction="right">
+                        <CollapsibleTriggerTsx title="Zpráva">
+                        </CollapsibleTriggerTsx>
+                        <CollapsibleContentTsx className="overflow-y-scroll data-[state=closed]:animate-slideLeft data-[state=open]:animate-slideRight">
+                            <MarkdownEditor
+                                vars={varsMarkdown}
+                                markdown={event.message || ""}
+                                setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
+                            />
+                        </CollapsibleContentTsx>
+                    </CollapsibleTsx>
+                    {/* <CollapsibleHorizontal title="Zpráva">
                             <MarkdownEditor
                                 vars={varsMarkdown}
                                 markdown={event.message || ""}
@@ -358,8 +369,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             <div className="cursor-pointer mt-2">
                                 <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
                             </div>
-                        </CollapsibleHorizontal>
-                    </div>
+                        </CollapsibleHorizontal> */}
                 </div>
 
                 <div className="EventModalScrollArrows *:absolute *:flex *:flex-row *:justify-center *:items-center *:h-[10%] *:w-80 *:from-blue-800 *:to-transparent *:left-1/2 *:-translate-x-1/2 *:z-10">
