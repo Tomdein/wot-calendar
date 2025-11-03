@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
+
 import {
     AlertDialog,
     AlertDialogContent,
@@ -15,6 +16,8 @@ type DialogOptions = {
     description?: string;
     confirmText?: string;
     cancelText?: string;
+    confirmClassName?: string;
+    cancelClassName?: string;
 };
 
 type ConfirmContextValue = {
@@ -59,10 +62,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel onClick={handleCancel}>
+                        <AlertDialogCancel onClick={handleCancel} className={options.cancelClassName}>
                             {options.cancelText ?? "Cancel"}
                         </AlertDialogCancel>
-                        <AlertDialogAction onClick={handleConfirm}>
+                        <AlertDialogAction onClick={handleConfirm} className={options.confirmClassName}>
                             {options.confirmText ?? "Confirm"}
                         </AlertDialogAction>
                     </AlertDialogFooter>
