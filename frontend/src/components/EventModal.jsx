@@ -163,7 +163,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
             {...props}
         >
             <DialogContent
-                className={twMerge(`!bg-background p-4 rounded border-none max-h-[80vh] overflow-y-auto flex flex-col items-stretch gap-0 w-fit sm:max-w-none`, className)}
+                className={twMerge(`!bg-background p-4 rounded border-none max-h-[80vh] overflow-y-auto flex flex-col items-stretch gap-2 w-fit sm:max-w-none`, className)}
                 showCloseButton={false}
                 ref={scrollRefCallback}
                 onScroll={updateScrollState}
@@ -241,31 +241,34 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     className="rounded bg-primary focus-visible:ring-2 focus-visible:!ring-ring"
                 />
 
-                <div className="text-sm">
-                    <Label htmlFor="event-teams" className="text-sm">Týmy:</Label>
-                    <MultiSelect
-                        id="event-teams"
-                        defaultValues={[
-                            "a",
-                            "b",
-                        ]}
-                    >
-                        <MultiSelectTrigger className="w-full !bg-primary border-none rounded focus-visible:ring-ring">
-                            <MultiSelectValue placeholder="Vyber týmy..." overflowBehavior="wrap-when-open" />
-                        </MultiSelectTrigger>
-                        <MultiSelectContent className="w-full rounded">
-                            <MultiSelectGroup className="border-none">
-                                <MultiSelectItem value="a">jest a</MultiSelectItem>
-                                <MultiSelectItem value="b">jest b</MultiSelectItem>
-                                <MultiSelectItem value="c">jest c</MultiSelectItem>
-                            </MultiSelectGroup>
-                        </MultiSelectContent>
-                    </MultiSelect>
-                </div>
+                <Label htmlFor="event-teams" className="text-sm mb-1">Týmy:</Label>
+                <MultiSelect
+                    id="event-teams"
+                    defaultValues={[
+                        "a",
+                        "b",
+                    ]}
+                >
+                    <MultiSelectTrigger className="w-full !bg-primary border-none rounded focus-visible:ring-ring">
+                        <MultiSelectValue placeholder="Vyber týmy..." overflowBehavior="wrap-when-open" />
+                    </MultiSelectTrigger>
+                    <MultiSelectContent className="w-full rounded">
+                        <MultiSelectGroup className="border-none">
+                            <MultiSelectItem value="a">jest a</MultiSelectItem>
+                            <MultiSelectItem value="b">jest b</MultiSelectItem>
+                            <MultiSelectItem value="c">jest c</MultiSelectItem>
+                        </MultiSelectGroup>
+                    </MultiSelectContent>
+                </MultiSelect>
 
                 {/* Preview Panel */}
-                <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>
-                    <div className="flex-1 mb-2 p-4 bg-primary rounded border border-primary overflow-y-auto overscroll-y-auto scrollbar-hidden">
+                <Label className="text-sm mb-1">Náhled zprávy:</Label>
+                <div className={`group ${(!isFilledAll ? "mb-4" : "mb-10")}`}>
+                    <div className={`
+                        flex-1 mb-2 p-4
+                        bg-primary rounded border border-primary
+                        overflow-y-auto overscroll-y-auto scrollbar-hidden
+                        `}>
                         <div className="prose prose-invert max-w-none max-h-40">
                             <ReactMarkdown
                                 remarkPlugins={[
