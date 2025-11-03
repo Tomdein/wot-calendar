@@ -48,6 +48,7 @@ function NickModalImpl(props: NickModalProps) {
 
     const handleSetNick = async (nickInput: string) => {
         setNickProp(nickInput);
+        setOpen(false);
     };
 
     async function handleClose() {
@@ -89,7 +90,7 @@ function NickModalImpl(props: NickModalProps) {
                 </Field>
 
                 <DialogFooter>
-                    <Button onClick={() => handleSetNick(nickInput)} className="grow rounded bg-blue hover:bg-blue-accent text-foreground shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline">Save</Button>
+                    <Button onClick={() => handleSetNick(nickInput)} className="grow rounded bg-blue hover:bg-blue-accent text-foreground shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline">Save & Close</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
