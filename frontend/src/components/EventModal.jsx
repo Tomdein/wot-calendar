@@ -163,197 +163,194 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
             {...props}
         >
             <DialogContent
-                className={twMerge(`!bg-background p-0 rounded border-none max-h-[80vh] overflow-y-auto flex items-start gap-0 w-fit sm:max-w-none`, className)}
+                className={twMerge(`!bg-background p-4 rounded border-none max-h-[80vh] overflow-y-auto flex flex-col items-stretch gap-0 w-fit sm:max-w-none`, className)}
                 showCloseButton={false}
                 ref={scrollRefCallback}
                 onScroll={updateScrollState}
                 onResize={updateScrollState}
             >
-                {/* LEFT panel - natural height */}
-                <div ref={(node) => setLeftRef(node)} className="p-4 flex flex-col flex-none gap-2 rounded-l w-80 text-sm/6 text-primary-foreground">
-                    <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
-                    <Label className="text-sm">
-                        Datum a čas:
-                        <Input
-                            type="datetime-local"
-                            value={format(event.event_at, "yyyy-MM-dd'T'HH:mm:ss")}
-                            onChange={(e) =>
-                                setEvent({ ...event, event_at: e.target.value })
-                            }
-                            className="w-full text-sm px-3 py-1.5 rounded bg-primary hover:bg-secondary border-none focus-visible:ring-ring" />
-                    </Label>
+                <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
+                <Label className="text-sm">
+                    Datum a čas:
+                    <Input
+                        type="datetime-local"
+                        value={format(event.event_at, "yyyy-MM-dd'T'HH:mm:ss")}
+                        onChange={(e) =>
+                            setEvent({ ...event, event_at: e.target.value })
+                        }
+                        className="w-full text-sm px-3 py-1.5 rounded bg-primary hover:bg-secondary border-none focus-visible:ring-ring" />
+                </Label>
 
-                    <Label className="text-sm">
-                        Událost:
-                        <Popover
-                            open={openSelectEventType}
-                            onOpenChange={setOpenSelectEventType}
-                        >
-                            <PopoverTrigger asChild>
-                                <Button
-                                    variant="outline"
-                                    role="combobox"
-                                    aria-expanded={openSelectEventType}
-                                    className="w-full justify-between !bg-primary rounded border-none px-3.5 py-1.5 text-sm focus-visible:ring-ring data-[state=open]:ring-ring"
-                                >
-                                    {valueSelectEventType
-                                        ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
-                                        : "Select event type..."}
-                                    <ChevronUpDownIcon className="opacity-50" />
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-full p-0 border-none bg-transparent">
-                                <Command className="bg-primary border-none">
-                                    <CommandInput placeholder="Search event type..." className="h-9" />
-                                    <CommandList>
-                                        <CommandEmpty>No event type found.</CommandEmpty>
-                                        <CommandGroup>
-                                            {eventTypesConst.map((eventType) => (
-                                                <CommandItem
-                                                    key={eventType.value}
-                                                    value={String(eventType.value)}
-                                                    // onSelect={setValueSelectEventType}
-                                                    onSelect={(currentValue) => {
-                                                        setValueSelectEventType(Number(currentValue) === valueSelectEventType ? null : Number(currentValue))
-                                                        setOpenSelectEventType(false)
-                                                    }}
-                                                >
-                                                    {eventType.label}
-                                                    <CheckIcon
-                                                        className={twMerge(
-                                                            "ml-auto",
-                                                            valueSelectEventType === eventType.value ? "opacity-100" : "opacity-0"
-                                                        )}
-                                                    />
-                                                </CommandItem>
-                                            ))}
-                                        </CommandGroup>
-                                    </CommandList>
-                                </Command>
-                            </PopoverContent>
-                        </Popover>
-                    </Label>
+                <Label className="text-sm">
+                    Událost:
+                    <Popover
+                        open={openSelectEventType}
+                        onOpenChange={setOpenSelectEventType}
+                    >
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant="outline"
+                                role="combobox"
+                                aria-expanded={openSelectEventType}
+                                className="w-full justify-between !bg-primary rounded border-none px-3.5 py-1.5 text-sm focus-visible:ring-ring data-[state=open]:ring-ring"
+                            >
+                                {valueSelectEventType
+                                    ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
+                                    : "Select event type..."}
+                                <ChevronUpDownIcon className="opacity-50" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-full p-0 border-none bg-transparent">
+                            <Command className="bg-primary border-none">
+                                <CommandInput placeholder="Search event type..." className="h-9" />
+                                <CommandList>
+                                    <CommandEmpty>No event type found.</CommandEmpty>
+                                    <CommandGroup>
+                                        {eventTypesConst.map((eventType) => (
+                                            <CommandItem
+                                                key={eventType.value}
+                                                value={String(eventType.value)}
+                                                // onSelect={setValueSelectEventType}
+                                                onSelect={(currentValue) => {
+                                                    setValueSelectEventType(Number(currentValue) === valueSelectEventType ? null : Number(currentValue))
+                                                    setOpenSelectEventType(false)
+                                                }}
+                                            >
+                                                {eventType.label}
+                                                <CheckIcon
+                                                    className={twMerge(
+                                                        "ml-auto",
+                                                        valueSelectEventType === eventType.value ? "opacity-100" : "opacity-0"
+                                                    )}
+                                                />
+                                            </CommandItem>
+                                        ))}
+                                    </CommandGroup>
+                                </CommandList>
+                            </Command>
+                        </PopoverContent>
+                    </Popover>
+                </Label>
 
-                    <Label className="text-sm">
-                        Velitel:
-                        <Input
-                            type="text"
-                            value={event.commander}
-                            onChange={(e) =>
-                                setEvent({ ...event, commander: e.target.value })
-                            }
-                            className="rounded bg-primary focus-visible:ring-2 focus-visible:!ring-ring"
-                        />
+                <Label className="text-sm">
+                    Velitel:
+                    <Input
+                        type="text"
+                        value={event.commander}
+                        onChange={(e) =>
+                            setEvent({ ...event, commander: e.target.value })
+                        }
+                        className="rounded bg-primary focus-visible:ring-2 focus-visible:!ring-ring"
+                    />
+                </Label>
+
+                <div className="text-sm">
+                    <Label>Týmy:</Label>
+                    <MultiSelect
+                        defaultValues={[
+                            "a",
+                            "b",
+                        ]}
+                    >
+                        <MultiSelectTrigger className="w-full !bg-primary border-none rounded focus-visible:ring-ring">
+                            <MultiSelectValue placeholder="Vyber týmy..." overflowBehavior="wrap-when-open" />
+                        </MultiSelectTrigger>
+                        <MultiSelectContent className="w-full rounded">
+                            <MultiSelectGroup className="border-none">
+                                <MultiSelectItem value="a">jest a</MultiSelectItem>
+                                <MultiSelectItem value="b">jest b</MultiSelectItem>
+                                <MultiSelectItem value="c">jest c</MultiSelectItem>
+                            </MultiSelectGroup>
+                        </MultiSelectContent>
+                    </MultiSelect>
+                </div>
+
+                <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
+                    <Switch
+                        id="create-form-send-to-discord"
+                        className="data-[state=checked]:!bg-blue-accent data-[state=unchecked]:bg-secondary *:bg-primary-foreground *:dark:bg-primary-foreground"
+                        checked={createFormSendToDiscord}
+                        onCheckedChange={setCreateFormSendToDiscord}
+                    />
+                    <Label className="flex flex-col justify-center" htmlFor="create-form-send-to-discord">
+                        Odeslat na Discord
                     </Label>
+                </div>
+
+                <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>                    {/* Preview Panel */}
+                    <div className="flex-1 mb-2 p-4 bg-primary rounded border border-primary overflow-y-auto overscroll-y-auto scrollbar-hidden">
+                        <div className="prose prose-invert max-w-none max-h-40">
+                            <ReactMarkdown
+                                remarkPlugins={[
+                                    [remarkTemplates, varsMarkdown],
+                                    remarkGfm,
+                                    remarkEmoji,
+                                ]}
+                            >
+                                {event.message || ""}
+                            </ReactMarkdown>
+                        </div>
+                    </div>
+
+                    <Button onClick={() => setShowMessageModal(true)} className="px-3 py-2 w-full rounded bg-blue hover:bg-blue-accent text-foreground shadow-inner shadow-white/10">Edituj zprávu</Button>
+                    <MessageModal
+                        message={{
+                            vars: varsMarkdown,
+                            message: event.message || "",
+                            setMessage: (md) => setEvent(e => ({ ...e, message: md })),
+                        }}
+                        open={showMessageModal}
+                        setOpen={setShowMessageModal}
+                    />
+                </div>
+
+                {!isFilledAll && (
+                    <div className="text-xs text-red-accent italic mb-2">
+                        *Vyplň všechna pole
+                    </div>
+                )}
+
+                <div hidden={isEditEvent} >
+                    <Button
+                        disabled={!isFilledAll}
+                        onClick={handleCreateEvent}
+                        className="px-3 py-2 bg-green hover:bg-green-accent rounded w-full text-foreground shadow-inner shadow-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        Create
+                    </Button>
+
+                </div>
+
+                <div hidden={!isEditEvent} >
+                    <div className="text-sm">
+                        <div className="text-xs text-primary-foreground italic">Vytvořil: {event.created_by}</div>
+                    </div>
 
                     <div className="text-sm">
-                        <Label>Týmy:</Label>
-                        <MultiSelect
-                            defaultValues={[
-                                "a",
-                                "b",
-                            ]}
-                        >
-                            <MultiSelectTrigger className="w-full !bg-primary border-none rounded focus-visible:ring-ring">
-                                <MultiSelectValue placeholder="Vyber týmy..." overflowBehavior="wrap-when-open" />
-                            </MultiSelectTrigger>
-                            <MultiSelectContent className="w-full rounded">
-                                <MultiSelectGroup className="border-none">
-                                    <MultiSelectItem value="a">jest a</MultiSelectItem>
-                                    <MultiSelectItem value="b">jest b</MultiSelectItem>
-                                    <MultiSelectItem value="c">jest c</MultiSelectItem>
-                                </MultiSelectGroup>
-                            </MultiSelectContent>
-                        </MultiSelect>
+                        <div className="text-xs text-primary-foreground italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
                     </div>
 
-                    <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
-                        <Switch
-                            id="create-form-send-to-discord"
-                            className="data-[state=checked]:!bg-blue-accent data-[state=unchecked]:bg-secondary *:bg-primary-foreground *:dark:bg-primary-foreground"
-                            checked={createFormSendToDiscord}
-                            onCheckedChange={setCreateFormSendToDiscord}
-                        />
-                        <Label className="flex flex-col justify-center" htmlFor="create-form-send-to-discord">
-                            Odeslat na Discord
-                        </Label>
-                    </div>
-
-                    <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>                    {/* Preview Panel */}
-                        <div className="flex-1 mb-2 p-4 bg-primary rounded border border-primary overflow-y-auto overscroll-y-auto scrollbar-hidden">
-                            <div className="prose prose-invert max-w-none max-h-40">
-                                <ReactMarkdown
-                                    remarkPlugins={[
-                                        [remarkTemplates, varsMarkdown],
-                                        remarkGfm,
-                                        remarkEmoji,
-                                    ]}
-                                >
-                                    {event.message || ""}
-                                </ReactMarkdown>
-                            </div>
-                        </div>
-
-                        <Button onClick={() => setShowMessageModal(true)} className="px-3 py-2 w-full rounded bg-blue hover:bg-blue-accent text-foreground shadow-inner shadow-white/10">Edituj zprávu</Button>
-                        <MessageModal
-                            message={{
-                                vars: varsMarkdown,
-                                message: event.message || "",
-                                setMessage: (md) => setEvent(e => ({ ...e, message: md })),
-                            }}
-                            open={showMessageModal}
-                            setOpen={setShowMessageModal}
-                        />
-                    </div>
-
-                    {!isFilledAll && (
-                        <div className="text-xs text-red-accent italic mb-2">
-                            *Vyplň všechna pole
-                        </div>
-                    )}
-
-                    <div hidden={isEditEvent} >
+                    <div className="flex flex-col justify-between gap-2 mb-2">
                         <Button
-                            disabled={!isFilledAll}
-                            onClick={handleCreateEvent}
-                            className="px-3 py-2 bg-green hover:bg-green-accent rounded w-full text-foreground shadow-inner shadow-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                            onClick={() => handleUpdateEvent(event, nick)}
+                            className="px-3 py-2 bg-blue hover:bg-blue-accent rounded flex-1 text-foreground shadow-inner shadow-white/10"
                         >
-                            Create
+                            Update
                         </Button>
 
-                    </div>
-
-                    <div hidden={!isEditEvent} >
-                        <div className="text-sm">
-                            <div className="text-xs text-primary-foreground italic">Vytvořil: {event.created_by}</div>
-                        </div>
-
-                        <div className="text-sm">
-                            <div className="text-xs text-primary-foreground italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
-                        </div>
-
-                        <div className="flex flex-col justify-between gap-2 mb-2">
-                            <Button
-                                onClick={() => handleUpdateEvent(event, nick)}
-                                className="px-3 py-2 bg-blue hover:bg-blue-accent rounded flex-1 text-foreground shadow-inner shadow-white/10"
-                            >
-                                Update
-                            </Button>
-
-                            <Button
-                                onClick={() => handleDeleteEvent(event, nick)}
-                                className="px-3 py-2 bg-red hover:bg-red-accent rounded flex-1 text-foreground shadow-inner shadow-white/10"
-                            >
-                                Delete
-                            </Button>
-                            <Button
-                                disabled={!!(event.discord_url)}
-                                onClick={() => { sendToDiscord() }}
-                                className="px-3 py-2 bg-discord hover:bg-discord-accent rounded flex-1 text-foreground shadow-inner shadow-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                Send to Discord
-                            </Button>
-                        </div>
+                        <Button
+                            onClick={() => handleDeleteEvent(event, nick)}
+                            className="px-3 py-2 bg-red hover:bg-red-accent rounded flex-1 text-foreground shadow-inner shadow-white/10"
+                        >
+                            Delete
+                        </Button>
+                        <Button
+                            disabled={!!(event.discord_url)}
+                            onClick={() => { sendToDiscord() }}
+                            className="px-3 py-2 bg-discord hover:bg-discord-accent rounded flex-1 text-foreground shadow-inner shadow-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Send to Discord
+                        </Button>
                     </div>
                 </div>
 
