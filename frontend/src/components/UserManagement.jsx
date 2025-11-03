@@ -277,7 +277,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
 
             {/* Create User Modal */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="bg-primary rounded p-6 w-full max-w-2xl border-none">
+                <DialogContent className="!bg-primary rounded p-6 w-full max-w-2xl border-none">
                     <DialogHeader>
                         <DialogTitle className="text-lg font-bold text-foreground">Create New User</DialogTitle>
                         <DialogDescription className="text-secondary-foreground">
@@ -330,7 +330,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
 
             {/* Edit User Modal */}
             <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
-                <DialogContent className="bg-primary rounded p-6 w-full max-w-2xl border-none">
+                <DialogContent className="!bg-primary rounded p-6 w-full max-w-2xl border-none">
                     <DialogHeader>
                         <DialogTitle className="text-lg font-bold text-foreground">Edit User - {selectedUser?.nick}</DialogTitle>
                         <DialogDescription className="text-secondary-foreground">
