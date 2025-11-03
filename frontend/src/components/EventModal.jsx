@@ -268,6 +268,10 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         flex-1 mb-2 p-4
                         bg-primary rounded border border-primary
                         overflow-y-auto overscroll-y-auto scrollbar-hidden
+                        relative
+                        after:content-[''] after:absolute after:inset-0
+                        group-[:has([data-state=checked])]:after:pointer-events-none
+                        group-[:has([data-state=unchecked])]:after:[background:repeating-linear-gradient(-45deg,rgba(0,0,0,0.3),rgba(0,0,0,0.3)_12px,rgba(128,0,0,0.3)_15px,rgba(128,0,0,0.3)_18px)]
                         `}>
                         <div className="prose prose-invert max-w-none max-h-40">
                             <ReactMarkdown
