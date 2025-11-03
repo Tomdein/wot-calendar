@@ -87,8 +87,6 @@ function MessageModalImpl(props: MessageModalProps) {
         onChange: setOpenProp,
     });
 
-    // const [message, setMessage] = useState(localStorage.getItem("defaultMessage") || "");
-
     // If editing default message, save to localStorage, else use setMessage from props
     const handleSetMessage = async () => {
         if (isDefaultMessage) {
@@ -142,12 +140,6 @@ function MessageModalImpl(props: MessageModalProps) {
 
         <Sheet open={open} onOpenChange={handleClose}>
             <SheetContent side={side} className={cn("gap-0 border-none", MessageModalContentVariants({ isMobile }), className)} {...propsMessageModal}>
-                {/* <div
-                    data-slot="message-modal"
-                    data-state={open ? "open" : "closed"}
-                    className={cn("flex flex-col gap-4 pb-4 max-h-[100vh]", className)}
-                    {...propsMessageModal}
-                > */}
                 <SheetHeader>
                     <SheetTitle>Edit {isDefaultMessage ? "default" : "event"} message</SheetTitle>
                     <SheetDescription>{isDefaultMessage ? "Set here the default message - the one that gets loaded when creating a new event" : "Edit the event message"}</SheetDescription>
