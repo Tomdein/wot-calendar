@@ -4,11 +4,11 @@ import { useSelector } from "react-redux";
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { Button } from "@/components/ui/button.tsx";
+import { Input } from "@/components/ui/input.tsx";
+import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog.tsx";
 import { Separator } from "@/components/ui/separator.tsx";
+import { ScrollArea } from "@/components/ui/scroll-area.tsx"
 
 import { TrashIcon, PencilSquareIcon, PlusIcon } from '@heroicons/react/24/solid';
 
@@ -222,7 +222,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                 <h2 className="text-xl font-bold text-white">User Management</h2>
                 <Button
                     onClick={() => setShowCreateModal(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-white transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-green hover:bg-green-accent rounded text-white transition-colors"
                 >
                     <PlusIcon className="w-4 h-4" />
                     Create User
@@ -231,34 +231,34 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
 
             {/* Users List */}
             {/* <div className="bg-gray-800 rounded-lg overflow-hidden border border-gray-700"> */}
-            <div className="bg-gray-800 rounded overflow-hidden">
-                <div className="px-6 py-4 bg-gray-700 border-b border-gray-600">
-                    <h3 className="text-lg font-medium text-white">Users ({users.length})</h3>
+            <div className="bg-primary rounded overflow-hidden">
+                <div className="px-6 py-4 bg-secondary border-b border-tertiary">
+                    <h3 className="text-lg font-medium text-foreground">Users ({users.length})</h3>
                 </div>
                 {/* <ScrollOrDiv className="h-30 [&_.UserManagement-User:not(:last-child)]:border-b [&_.UserManagement-User:not(:last-child)]:border-gray-700"> */}
                 <ScrollOrDiv className={UserManagementVariants({ variant, size, isMobile })}>
                     {users.map((user) => (
-                        <div key={user.id} className="UserManagement-User pl-6 py-4 flex items-center justify-between hover:bg-gray-700 transition-colors">
+                        <div key={user.id} className="UserManagement-User pl-6 py-4 flex items-center justify-between hover:bg-secondary/50 transition-colors">
                             <div className="min-w-0 flex items-center gap-4 overflow-x-hidden">
-                                <div className="w-8 min-w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-medium">
+                                <div className="w-8 min-w-8 h-8 bg-blue rounded-full flex items-center justify-center text-white font-medium">
                                     {user.nick.charAt(0).toUpperCase()}
                                 </div>
                                 <div className="min-w-0">
-                                    <h4 className="text-white font-medium overflow-x-hidden text-ellipsis">{user.nick}</h4>
-                                    <p className="text-gray-400 text-sm">ID: {user.id}</p>
+                                    <h4 className="text-primary-foreground font-medium overflow-x-hidden text-ellipsis">{user.nick}</h4>
+                                    <p className="text-secondary-foreground text-sm">ID: {user.id}</p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 mr-2">
                                 <Button
                                     onClick={() => openEditModal(user)}
-                                    className="p-2 text-gray-400 hover:text-white bg-transparent hover:bg-tertiary transition-colors"
+                                    className="!px-2 !py-1 text-secondary-foreground hover:text-primary-foreground bg-transparent hover:bg-transparent transition-colors"
                                     title="Edit User"
                                 >
                                     <PencilSquareIcon className="w-4 h-4" />
                                 </Button>
                                 <Button
                                     onClick={() => handleDeleteUser(user)}
-                                    className="p-2 text-red-400 hover:text-red-300 bg-transparent hover:bg-tertiary transition-colors"
+                                    className="!px-2 !py-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
                                     title="Delete User"
                                     disabled={loading}
                                 >
@@ -268,7 +268,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                         </div>
                     ))}
                     {users.length === 0 && (
-                        <div className="px-6 py-8 text-center text-gray-400">
+                        <div className="px-6 py-8 text-center text-secondary-foreground">
                             No users found. Create your first user!
                         </div>
                     )}
@@ -277,10 +277,10 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
 
             {/* Create User Modal */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl border-none">
+                <DialogContent className="bg-primary rounded p-6 w-full max-w-2xl border-none">
                     <DialogHeader>
-                        <DialogTitle className="text-lg font-bold text-white">Create New User</DialogTitle>
-                        <DialogDescription>
+                        <DialogTitle className="text-lg font-bold text-foreground">Create New User</DialogTitle>
+                        <DialogDescription className="text-secondary-foreground">
                             Fill in the details below to create a new user.
                         </DialogDescription>
                     </DialogHeader>
@@ -289,15 +289,15 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-1">Username/Nick</label>
+                            <label className="block text-sm font-medium text-primary-foreground mb-1">Username/Nick</label>
                             <Input
                                 type="text"
                                 value={formData.nick}
                                 onChange={(e) => setFormData({ ...formData, nick: e.target.value })}
-                                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full px-3 py-2 bg-secondary rounded text-primary-foreground focus:outline-none focus:ring-1 focus:!ring-secondary-foreground"
                                 placeholder="Enter username"
                             />
-                            <p className="text-xs text-gray-400 mt-1">
+                            <p className="text-xs text-secondary-foreground mt-1">
                                 Username must be unique and 1-64 characters long
                             </p>
                         </div>
@@ -306,14 +306,14 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                     <div className="flex gap-3 mt-6">
                         <Button
                             onClick={() => setShowCreateModal(false)}
-                            className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white transition-colors"
+                            className="flex-1 px-4 py-2 bg-secondary hover:bg-tertiary rounded text-foreground transition-colors"
                         >
                             Cancel
                         </Button>
                         <Button
                             onClick={handleCreateUser}
                             disabled={loading || !formData.nick.trim()}
-                            className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 px-4 py-2 bg-green hover:bg-green-accent rounded-md text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? "Creating..." : "Create"}
                         </Button>
@@ -330,10 +330,10 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
 
             {/* Edit User Modal */}
             <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
-                <DialogContent className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl border-none">
+                <DialogContent className="bg-primary rounded p-6 w-full max-w-2xl border-none">
                     <DialogHeader>
-                        <DialogTitle className="text-lg font-bold text-white">Edit User - {selectedUser?.nick}</DialogTitle>
-                        <DialogDescription>
+                        <DialogTitle className="text-lg font-bold text-foreground">Edit User - {selectedUser?.nick}</DialogTitle>
+                        <DialogDescription className="text-secondary-foreground">
                             Update the details below to edit the user.
                         </DialogDescription>
                     </DialogHeader>
@@ -342,31 +342,31 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-1">Username/Nick</label>
+                            <label className="block text-sm font-medium text-primary-foreground mb-1">Username/Nick</label>
                             <Input
                                 type="text"
                                 value={formData.nick}
                                 onChange={(e) => setFormData({ ...formData, nick: e.target.value })}
-                                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full px-3 py-2 bg-secondary border border-secondary-foreground rounded-md text-primary-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 placeholder="Enter username"
                             />
-                            <p className="text-xs text-gray-400 mt-1">
+                            <p className="text-xs text-secondary-foreground mt-1">
                                 Username must be unique and 1-64 characters long
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex gap-3 mt-6">
+                    <div className="flex gap-3 mt-2">
                         <Button
                             onClick={() => setShowEditModal(false)}
-                            className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md text-white transition-colors"
+                            className="flex-1 px-4 py-2 bg-secondary hover:bg-tertiary rounded-md text-foreground transition-colors"
                         >
                             Cancel
                         </Button>
                         <Button
                             onClick={handleUpdateUser}
                             disabled={loading || !formData.nick.trim()}
-                            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 px-4 py-2 bg-blue hover:bg-blue-accent rounded-md text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? "Updating..." : "Update"}
                         </Button>
