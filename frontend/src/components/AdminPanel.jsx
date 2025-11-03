@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
 
-import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs.tsx"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx"
 import { Separator } from "@/components/ui/separator.tsx";
 
@@ -44,45 +44,44 @@ export default function AdminPanel({ open, setOpen }) {
 
                     <Separator className="data-[orientation=horizontal]:w-(calc(100%)) bg-primary" />
 
-                    <TabGroup selectedIndex={selectedTab} onChange={setSelectedTab}>
-                        <TabList className="flex space-x-1 rounded p-1 pt-4 mb-4">
+                    <Tabs defaultValue="teams">
+                        <TabsList className="flex justify-stretch space-x-4 rounded p-1 my-4 !bg-transparent !h-auto">
                             {tabs.map((tab) => {
                                 const IconComponent = tab.icon;
                                 return (
-                                    <Tab
-                                        key={tab.id}
-                                        className={({ selected }) =>
-                                            `w-full rounded py-2.5 px-4 text-sm font-medium leading-5 transition-all duration-200
-                            ${selected
-                                                ? "bg-blue-600 text-white shadow"
-                                                : "text-gray-300 hover:bg-gray-700 hover:text-white"
-                                            }
-                                    flex items-center justify-center gap-2`
-                                        }
+                                    <TabsTrigger
+                                        value={tab.id}
+                                        className={`
+                                            grow py-2.5 px-4 !rounded
+                                            leading-5
+                                            flex items-center justify-center gap-2
+                                            data-[state=active]:!bg-blue data-[state=active]:!text-primary-foreground data-[state=active]:!shadow
+                                            data-[state=inactive]:!text-secondary-foreground hover:data-[state=inactive]:!text-primary-foreground
+                                            data-[state=inactive]:!bg-transparent hover:data-[state=inactive]:!bg-secondary
+
+                                            relative
+                                            before:absolute before:my-2 before:-inset-2
+                                            first:before:border-x before:border-r before:border-primary
+                                            `}
                                     >
                                         <IconComponent className="w-5 h-5" />
                                         {tab.name}
-                                    </Tab>
+                                    </TabsTrigger>
                                 );
                             })}
-                        </TabList>
+                        </TabsList>
 
                         <Separator className="data-[orientation=horizontal]:w-(calc(100%)) bg-primary mb-4" />
 
-                        <TabPanels>
-                            {tabs.map((tab) => {
-                                const ComponentToRender = tab.component;
-                                return (
-                                    <TabPanel
-                                        key={tab.id}
-                                        className="rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900"
-                                    >
-                                        <ComponentToRender {...tab.props} />
-                                    </TabPanel>
-                                );
-                            })}
-                        </TabPanels>
-                    </TabGroup>
+                        {tabs.map((tab) => {
+                            const ComponentToRender = tab.component;
+                            return (
+                                <TabsContent value={tab.id}>
+                                    <ComponentToRender {...tab.props} />
+                                </TabsContent>
+                            );
+                        })}
+                    </Tabs>
                 </div>
             </SheetContent>
         </Sheet>
