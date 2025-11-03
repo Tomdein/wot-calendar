@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Separator } from "@/components/ui/separator.tsx";
 
 import { TrashIcon, PencilSquareIcon, PlusIcon } from '@heroicons/react/24/solid';
 
@@ -284,6 +285,8 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                         </DialogDescription>
                     </DialogHeader>
 
+                    <Separator className="data-[orientation=horizontal]:w-(calc(100%)) bg-secondary" />
+
                     <div className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-300 mb-1">Username/Nick</label>
@@ -334,6 +337,8 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                             Update the details below to edit the user.
                         </DialogDescription>
                     </DialogHeader>
+
+                    <Separator className="data-[orientation=horizontal]:w-(calc(100%)) bg-secondary" />
 
                     <div className="space-y-4">
                         <div>
