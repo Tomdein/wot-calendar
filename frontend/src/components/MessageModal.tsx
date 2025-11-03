@@ -149,7 +149,7 @@ function MessageModalImpl(props: MessageModalProps) {
 
                 <div className="px-4 py-4 overflow-y-auto w-full">
                     <MarkdownEditor
-                        vars={{ vars }}
+                        vars={vars || {}}
                         markdown={message}
                         setMarkdown={setMessage}
                     />
