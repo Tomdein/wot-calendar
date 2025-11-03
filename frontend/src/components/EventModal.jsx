@@ -163,7 +163,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
             {...props}
         >
             <DialogContent
-                className={twMerge(`EventModal p-0 rounded-4xl max-md:rounded-r-4xl max-h-[80vh] overflow-y-auto flex items-start gap-0 border-none w-fit sm:max-w-none`, className)}
+                className={twMerge(`EventModal !bg-background p-0 rounded-4xl max-md:rounded-r-4xl max-h-[80vh] overflow-y-auto flex items-start gap-0 border-none w-fit sm:max-w-none`, className)}
                 showCloseButton={false}
                 ref={scrollRefCallback}
                 onScroll={updateScrollState}
