@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Dialog, DialogPanel } from "@headlessui/react";
 import { Description, Field, Input, Label, Button } from "@headlessui/react";
-import { twMerge } from "tailwind-merge";
+
+import { cn } from "@/lib/utils";
 
 export default function NickModal({ show, onClose, nick, setNick, className = "", ...props }) {
     const [nickInput, setNickInput] = useState(nick || "");
@@ -11,8 +12,8 @@ export default function NickModal({ show, onClose, nick, setNick, className = ""
     };
 
     return (
-        <Dialog open={show} onClose={onClose} className={twMerge(`fixed inset-0 z-10 flex items-center justify-center bg-black/70 ${className}`)} {...props}>
-            <DialogPanel className="bg-gray-800/70 p-4 rounded-4xl w-80">
+        <Dialog open={show} onClose={onClose} className={cn(`fixed inset-0 z-10 flex items-center justify-center bg-black/70 ${className}`)} {...props}>
+            <DialogPanel className="bg-gray-800/70 p-4 rounded w-80">
                 <Field>
                     <Label className="text-sm/6 font-medium text-white">In-game Nick</Label>
                     <Description className="text-sm/6 text-white/50">Zadej PŘESNĚ svůj in-game nick</Description>
