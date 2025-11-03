@@ -1,12 +1,17 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
-import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator.tsx";
 import { ScrollArea } from "@/components/ui/scroll-area"
+
 import { TrashIcon, PencilSquareIcon, PlusIcon, UserPlusIcon, XMarkIcon } from '@heroicons/react/24/solid';
+
 import { API_URL } from "../utils/const";
 
 const TeamManagementVariants = cva("", {
@@ -322,7 +327,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                 <h2 className="text-xl font-bold text-white">Team Management</h2>
                 <Button
                     onClick={() => setShowCreateModal(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md text-white transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-white transition-colors"
                 >
                     <PlusIcon className="w-4 h-4" />
                     Create Team
@@ -330,7 +335,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             </div>
 
             {/* Teams List */}
-            <div className="bg-gray-800 rounded-lg overflow-hidden">
+            <div className="bg-gray-800 rounded overflow-hidden">
                 <div className="px-6 py-4 bg-gray-700 border-b border-gray-600">
                     <h3 className="text-lg font-medium text-white">Teams ({teams.length})</h3>
                 </div>
@@ -339,7 +344,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                         <div key={team.id} className="TeamManagement-Team pl-6 py-4 flex items-center justify-between bg-transparent hover:bg-gray-700 transition-colors">
                             <div className="min-w-0 flex items-center gap-4 overflow-x-hidden">
                                 <div
-                                    className="w-6 min-w-6 h-6 rounded-full border-2 border-gray-400"
+                                    className="w-6 min-w-6 h-6 rounded border-2 border-gray-400/50"
                                     style={{ backgroundColor: team.color }}
                                 />
                                 <div className="min-w-0">
@@ -390,6 +395,9 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                             Fill in the details below to create a new team.
                         </DialogDescription>
                     </DialogHeader>
+
+                    <Separator className="data-[orientation=horizontal]:w-(calc(100%)) bg-secondary" />
+
                     <div className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-300 mb-1">Team Name</label>
@@ -453,6 +461,9 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                             Edit the details of the team below.
                         </DialogDescription>
                     </DialogHeader>
+
+                    <Separator className="data-[orientation=horizontal]:w-(calc(100%)) bg-secondary" />
+
                     <div className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-300 mb-1">Team Name</label>
@@ -516,6 +527,9 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                             Add or remove members from the team.
                         </DialogDescription>
                     </DialogHeader>
+
+                    <Separator className="data-[orientation=horizontal]:w-(calc(100%)) bg-secondary" />
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <h3 className="text-white font-medium mb-3">Current Members ({teamMembers.length})</h3>
