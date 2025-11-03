@@ -113,6 +113,14 @@
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
     --color-tertiary: var(--tertiary);
+
+    --color-red: var(--red);
+    --color-red-accent: var(--red-accent);
+    --color-green: var(--green);
+    --color-green-accent: var(--green-accent);
+    --color-blue: var(--blue);
+    --color-blue-accent: var(--blue-accent);
+
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
     --color-accent: var(--accent);
@@ -159,6 +167,22 @@
     /*gray-500*/
     --tertiary: oklch(44.6% 0.03 256.802);
     /*gray-600*/
+
+    --red: oklch(50.5% 0.213 27.518);
+    /*red-700*/
+    --red-accent: oklch(63.7% 0.237 25.331);
+    /*red-500*/
+
+    --green: oklch(52.7% 0.154 150.069);
+    /*green-700*/
+    --green-accent: oklch(62.7% 0.194 149.214);
+    /*green-600*/
+
+    --blue: oklch(48.8% 0.243 264.376);
+    /*blue-700*/
+    --blue-accent: oklch(54.6% 0.245 262.881);
+    /*blue-600*/
+
     --muted: oklch(0.97 0 0);
     --muted-foreground: oklch(0.556 0 0);
     --accent: oklch(37.3% 0.034 259.733);
