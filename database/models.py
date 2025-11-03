@@ -1,4 +1,6 @@
-from sqlalchemy import Boolean, Column, Integer, String, Enum, Date, Time, DateTime, ForeignKey, Index, func, select, and_, or_, desc
+from sqlalchemy import Boolean, Column, Integer, String, Enum, Date, Table, Time, DateTime, ForeignKey, Index, func, select, and_, or_, desc
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.ext.mutable import MutableList
 from datetime import datetime
 from sqlalchemy.orm import relationship
 from sqlalchemy.schema import CheckConstraint
@@ -8,18 +10,42 @@ from .schemas.schedule import ReserveTypeEnum, ReserveStatusEnum
 
 
 # ============================== Frontend/Backend SYSTEM MODELS ==============================
+
+# Association object for many-to-many relationships
+class TeamMember(Base):
+    __tablename__ = "team_members"
+    user_id = Column(ForeignKey("users.id"), primary_key=True)
+    team_id = Column(ForeignKey("teams.id"), primary_key=True)
+
+    role = Column(String) # 'commander' or 'member'
+
+    user = relationship("User", back_populates="team_links")
+    team = relationship("Team", back_populates="member_links")
+
 class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
     nick = Column(String, unique=True, nullable=False, index=True)
 
+    team_links = relationship("TeamMember", back_populates="user", cascade="all, delete-orphan")
+
+class Team(Base):
+    __tablename__ = "teams"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, unique=True, nullable=False, index=True)
+    color = Column(String, nullable=False)
+
+    member_links = relationship("TeamMember", back_populates="team", cascade="all, delete-orphan")
+
 class Event(Base):
     __tablename__ = 'event'
 
     __table_args__ = (
         CheckConstraint('event_at >= CURRENT_DATE', name='chk_event_at_future'),
-        CheckConstraint("NOT((type IS NULL OR type = '') AND (type_id IS NULL))", name='chk_event_type_valid')
+        CheckConstraint("NOT((type IS NULL OR type = '') AND (type_id IS NULL))", name='chk_event_type_valid'),
+        CheckConstraint("NOT(team IS NULL AND (commander IS NULL OR commander = ''))", name='chk_event_team_or_commander'),
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -28,7 +54,8 @@ class Event(Base):
     event_at = Column(DateTime(timezone=True), nullable=False)
     type = Column(String, nullable=True)
     type_id = Column(Integer, nullable=True)
-    commander = Column(String, nullable=False)
+    team = Column(Integer, ForeignKey('teams.id'), nullable=True)
+    commander = Column(String, nullable=True)
 
     created_eventEdit_id = Column(Integer, ForeignKey('event_edit_history.id'), nullable=False)
     last_modified_eventEdit_id = Column(Integer, ForeignKey('event_edit_history.id'), nullable=True)

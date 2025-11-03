@@ -12,8 +12,11 @@ export const api = createApi({
         }),
         getEventTypes: builder.query({
             query: () => `/events/types`,
+        }),
+        getTeams: builder.query({
+            query: () => `/teams`,
         })
     }),
 });
 
-export const { useGetEventsQuery, useGetEventTypesQuery } = api;
+export const { useGetEventsQuery, useGetEventTypesQuery, useGetTeamsQuery } = api;

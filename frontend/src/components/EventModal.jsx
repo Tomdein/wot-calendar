@@ -1,15 +1,32 @@
-import { useRef, useState, useEffect, use } from "react";
+import { useRef, useState, useEffect } from "react";
 import { twMerge } from 'tailwind-merge';
 import { useSelector } from "react-redux";
 import { format } from "date-fns";
-import { Dialog, DialogPanel, DialogTitle, Switch, Input, Button, RadioGroup, Radio } from "@headlessui/react";
-import { CheckCircleIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid'
-import Collapsible from "./Collapsible";
-import CollapsibleHorizontal from "./CollapsibleHorizontal";
-import MarkdownEditor from "./MarkdownEditor";
-import { is } from "date-fns/locale";
+import { ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon } from '@heroicons/react/24/solid'
 
-import { API_URL } from "../utils/const";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkEmoji from 'remark-emoji';
+import { remarkTemplates } from "../utils/remarkTemplates";
+
+import { MessageModal } from "@/components/MessageModal.tsx";
+
+import {
+    MultiSelect,
+    MultiSelectContent,
+    MultiSelectGroup,
+    MultiSelectItem,
+    MultiSelectTrigger,
+    MultiSelectValue,
+} from "@/components/ui/multi-select";
+
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 import {
     handleCreateEvent as handleCreateEventFunc,
@@ -18,9 +35,27 @@ import {
     sendToDiscord as sendToDiscordFunc
 } from "../utils/handlersDiscord";
 
-export default function EventModal({ show, onClose, isEditEvent, event, setEvent, eventTypes, className = "", ...props }) {
+const eventTypesConst = [
+    {
+        value: 1,
+        label: "Šarvátky (SH10)",
+    },
+    {
+        value: 2,
+        label: "Šarvátky (SH8)",
+    },
+    {
+        value: 3,
+        label: "Ofenzívy",
+    },
+]
+
+export default function EventModal({ show, onClose, isEditEvent, event, setEvent, eventTypes, teams = [], className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
+    const [openSelectEventType, setOpenSelectEventType] = useState(false);
+    const [valueSelectEventType, setValueSelectEventType] = useState(null);
+    const [showMessageModal, setShowMessageModal] = useState(false);
 
     // For equal height columns in event modal
     // const leftRef = useRef(null);
@@ -31,7 +66,12 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     const [canScrollUp, setCanScrollUp] = useState(false)
     const [canScrollDown, setCanScrollDown] = useState(false)
 
-    const varsMarkdown = { ...event, nick: nick };
+    const varsMarkdown = {
+        ...event,
+        nick: nick,
+        time: event.event_at ? format(new Date(event.event_at), "HH:mm") : 'time error',
+        date: event.event_at ? format(new Date(event.event_at), "dd.MM.yyyy") : 'date error'
+    };
 
     useEffect(() => {
         if (leftRef) {
@@ -43,6 +83,19 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     useEffect(() => {
         updateScrollState();
     }, [show]);
+
+    // Initialize selectedTeams when event or teams change
+    useEffect(() => {
+        if (event.team && teams.data && teams.data.length > 0 && (!event.selectedTeams || event.selectedTeams.length === 0)) {
+            const team = teams.data.find(t => t.id === event.team);
+            if (team) {
+                setEvent(prev => ({
+                    ...prev,
+                    selectedTeams: [team]
+                }));
+            }
+        }
+    }, [event.team, teams.data, setEvent]);
 
     const scrollRefCallback = (node) => {
         if (!node) return;
@@ -104,207 +157,237 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
     return (
         <Dialog
             open={show}
-            onClose={onClose}
+            onOpenChange={(open) => { if (!open) onClose(); }}
             onFocus={updateScrollState}
             onResize={updateScrollState}
-            className={twMerge(`fixed inset-0 z-10 flex items-center justify-center bg-black/70 ${className}`)}
             {...props}
         >
-            <div className="relative">
-                <DialogPanel
-                    className="max-h-[80vh] overflow-y-auto flex items-start"
-                    ref={scrollRefCallback}
-                    onScroll={updateScrollState}
-                    onResize={updateScrollState}
-                >
-                    {/* LEFT panel - natural height */}
-                    <div ref={(node) => setLeftRef(node)} className="bg-gray-800/70 p-4 rounded-l-4xl max-md:rounded-r-4xl w-80 text-md/6 ">
-                        <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
-                        <label className="block mb-2">
-                            Datum a čas:
-                            <Input
-                                type="datetime-local"
-                                value={format(event.event_at, "yyyy-MM-dd'T'HH:mm:ss")}
-                                onChange={(e) =>
-                                    setEvent({ ...event, event_at: e.target.value })
-                                }
-                                className="w-full text-sm px-3 py-1.5 rounded-full bg-gray-700 text-white" />
-                        </label>
+            <DialogContent
+                className={twMerge(`EventModal p-0 rounded-4xl max-md:rounded-r-4xl max-h-[80vh] overflow-y-auto flex items-start gap-0 border-none w-fit sm:max-w-none`, className)}
+                showCloseButton={false}
+                ref={scrollRefCallback}
+                onScroll={updateScrollState}
+                onResize={updateScrollState}
+            >
+                {/* LEFT panel - natural height */}
+                <div ref={(node) => setLeftRef(node)} className="EventModalLeftPanel p-4 flex flex-col flex-none gap-2 rounded-l-4xl max-md:rounded-r-4xl w-70 text-md/6 text-primary-foreground">
+                    <DialogTitle className="EventModalTitle text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
+                    <Label className="EventModalDateTime text-sm">
+                        Datum a čas:
+                        <Input
+                            type="datetime-local"
+                            value={format(event.event_at, "yyyy-MM-dd'T'HH:mm:ss")}
+                            onChange={(e) =>
+                                setEvent({ ...event, event_at: e.target.value })
+                            }
+                            className="w-full text-sm px-3 py-1.5 rounded-full bg-primary hover:bg-secondary border-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]" />
+                    </Label>
 
-                        <label className="block mb-2">
-                            Událost:
-                            <div className="w-full px-0">
-                                <div className="mx-auto w-full max-w-md">
-                                    <RadioGroup value={event.type} onChange={(value) => setEvent({ ...event, type: value })} aria-label="Server size" className="space-y-2">
-                                        {eventTypes.map((t) => (
-                                            <Radio
-                                                key={t}
-                                                value={t}
-                                                className="group relative flex cursor-pointer rounded-full bg-gray-700 px-4 py-1.5 text-white shadow-md transition focus:not-data-focus:outline-none data-checked:bg-gray-700/50 data-focus:outline data-focus:outline-white"
-                                            >
-                                                <div className="flex w-full items-center justify-between">
-                                                    <div className="text-sm/6">
-                                                        <p className="font-semibold text-white">{t}</p>
-                                                        {/* <div className="flex gap-2 text-white/50">
-                                                        <div>{t}</div>
-                                                    </div> */}
-                                                    </div>
-                                                    <CheckCircleIcon className="size-6 fill-white opacity-0 transition group-data-checked:opacity-100" />
-                                                </div>
-                                            </Radio>
-                                        ))}
-                                    </RadioGroup>
-                                </div>
-                            </div>
-                        </label>
+                    <Label className="EventModalType text-sm">
+                        Událost:
+                        <Popover
+                            open={openSelectEventType}
+                            onOpenChange={setOpenSelectEventType}
+                        >
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    aria-expanded={openSelectEventType}
+                                    className="w-full justify-between bg-primary rounded-full border-none px-3.5 py-1.5 text-sm focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] data-[state=open]:border-ring data-[state=open]:ring-ring/50 data-[state=open]:ring-[3px]"
+                                >
+                                    {valueSelectEventType
+                                        ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
+                                        : "Select event type..."}
+                                    <ChevronUpDownIcon className="opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="EventModalPopover w-full p-0 border-none bg-transparent">
+                                <Command className="EventModalPopover bg-primary border-none">
+                                    <CommandInput placeholder="Search event type..." className="h-9" />
+                                    <CommandList>
+                                        <CommandEmpty>No event type found.</CommandEmpty>
+                                        <CommandGroup>
+                                            {eventTypesConst.map((eventType) => (
+                                                <CommandItem
+                                                    className="EventModalPopover"
+                                                    key={eventType.value}
+                                                    value={String(eventType.value)}
+                                                    // onSelect={setValueSelectEventType}
+                                                    onSelect={(currentValue) => {
+                                                        setValueSelectEventType(Number(currentValue) === valueSelectEventType ? null : Number(currentValue))
+                                                        setOpenSelectEventType(false)
+                                                    }}
+                                                >
+                                                    {eventType.label}
+                                                    <CheckIcon
+                                                        className={twMerge(
+                                                            "ml-auto",
+                                                            valueSelectEventType === eventType.value ? "opacity-100" : "opacity-0"
+                                                        )}
+                                                    />
+                                                </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                    </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
+                    </Label>
 
-                        <label className="block mb-2">
-                            Velitel:
-                            <Input
-                                type="text"
-                                value={event.commander}
-                                onChange={(e) =>
-                                    setEvent({ ...event, commander: e.target.value })
-                                }
-                                className="w-full text-sm px-3.5 py-1.5 rounded-full bg-gray-700 text-white"
-                            />
-                        </label>
+                    <Label className="EventModalCommander text-sm">
+                        Velitel:
+                        <Input
+                            type="text"
+                            value={event.commander}
+                            onChange={(e) =>
+                                setEvent({ ...event, commander: e.target.value })
+                            }
+                            className="w-full text-sm px-3.5 py-1.5 rounded-full bg-primary hover:bg-secondary border-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                        />
+                    </Label>
 
-                        <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
-                            <Switch
-                                checked={createFormSendToDiscord}
-                                onChange={setCreateFormSendToDiscord}
-                                className="group inline-flex h-7 w-14 cursor-pointer rounded-full bg-gray-700 p-1 ease-in-out focus:not-data-focus:outline-none transition duration-200 data-checked:bg-blue-500 data-focus:outline data-focus:outline-white"
-                            >
-                                <span
-                                    aria-hidden="true"
-                                    className="pointer-events-none size-5 translate-x-0 rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out group-data-checked:translate-x-7">
+                    <div className="EventModalTeams text-sm">
+                        <Label>Týmy:</Label>
+                        <MultiSelect
+                            defaultValues={[
+                                "a",
+                                "b",
+                            ]}
+                        >
+                            <MultiSelectTrigger className="w-full bg-primary border-none rounded-full focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                                <MultiSelectValue placeholder="Vyber týmy..." overflowBehavior="wrap-when-open" />
+                            </MultiSelectTrigger>
+                            <MultiSelectContent className="w-full rounded-2xl">
+                                <MultiSelectGroup className="border-none">
+                                    <MultiSelectItem value="a" className=" ">jest a</MultiSelectItem>
+                                    <MultiSelectItem value="b" className=" ">jest b</MultiSelectItem>
+                                    <MultiSelectItem value="c" className=" ">jest c</MultiSelectItem>
+                                </MultiSelectGroup>
+                            </MultiSelectContent>
+                        </MultiSelect>
+                    </div>
 
-                                </span>
-                            </Switch>
-                            <div className="flex flex-col justify-center">
-                                Odeslat na Discord
+                    <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
+                        <Switch
+                            id="create-form-send-to-discord"
+                            className="data-[state=checked]:bg-blue-500 data-[state=unchecked]:bg-primary"
+                            checked={createFormSendToDiscord}
+                            onCheckedChange={setCreateFormSendToDiscord}
+                        />
+                        <Label className="flex flex-col justify-center" htmlFor="create-form-send-to-discord">
+                            Odeslat na Discord
+                        </Label>
+                    </div>
+
+                    <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>                    {/* Preview Panel */}
+                        <div className="flex-1 mb-2 p-4 bg-gray-900 rounded border border-primary overflow-y-auto overscroll-y-auto scrollbar-hidden">
+                            <div className="prose prose-invert max-w-none max-h-40">
+                                <ReactMarkdown
+                                    remarkPlugins={[
+                                        [remarkTemplates, varsMarkdown],
+                                        remarkGfm,
+                                        remarkEmoji,
+                                    ]}
+                                >
+                                    {event.message || ""}
+                                </ReactMarkdown>
                             </div>
                         </div>
 
-                        <div className={`${(!isFilledAll ? "mb-4" : "mb-10")} md:hidden`}>
-                            <Collapsible title="Zpráva">
-                                <div className="flex flex-col">
-                                    <MarkdownEditor
-                                        vars={varsMarkdown}
-                                        markdown={event.message || ""}
-                                        setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
-                                    />
+                        <Button onClick={() => setShowMessageModal(true)} className="px-3 py-2 w-full rounded bg-blue-600 hover:bg-blue-700">Edituj zprávu</Button>
+                        <MessageModal
+                            message={{
+                                vars: varsMarkdown,
+                                message: event.message || "",
+                                setMessage: (md) => setEvent(e => ({ ...e, message: md })),
+                            }}
+                            open={showMessageModal}
+                            setOpen={setShowMessageModal}
+                        />
+                    </div>
 
-                                    <div className="cursor-pointer mt-2">
-                                        <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
-                                    </div>
-                                </div>
-                            </Collapsible>
+                    {!isFilledAll && (
+                        <div className="text-xs text-red-300 italic mb-2">
+                            *Vyplň všechna pole
+                        </div>
+                    )}
+
+                    <div hidden={isEditEvent} >
+                        <Button
+                            disabled={!isFilledAll}
+                            onClick={handleCreateEvent}
+                            className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Create
+                        </Button>
+
+                    </div>
+
+                    <div hidden={!isEditEvent} >
+                        <div className="text-sm">
+                            <div className="text-xs text-gray-300 italic">Vytvořil: {event.created_by}</div>
                         </div>
 
-                        {!isFilledAll && (
-                            <div className="text-xs text-red-300 italic mb-2">
-                                *Vyplň všechna pole
-                            </div>
-                        )}
+                        <div className="text-sm">
+                            <div className="text-xs text-gray-300 italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
+                        </div>
 
-                        <div hidden={isEditEvent} >
+                        <div className="flex flex-col justify-between gap-2 mb-2">
                             <Button
-                                disabled={!isFilledAll}
-                                onClick={handleCreateEvent}
-                                className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                                onClick={() => handleUpdateEvent(event, nick)}
+                                className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full flex-1"
                             >
-                                Create
+                                Update
                             </Button>
 
-                        </div>
-
-                        <div hidden={!isEditEvent} >
-                            <div className="block mb-2">
-                                <div className="text-xs text-gray-300 italic">Vytvořil: {event.created_by}</div>
-                            </div>
-
-                            <div className="block mb-4">
-                                <div className="text-xs text-gray-300 italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
-                            </div>
-
-                            <div className="flex flex-col justify-between gap-2 mb-2">
-                                <Button
-                                    onClick={() => handleUpdateEvent(event, nick)}
-                                    className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full flex-1"
-                                >
-                                    Update
-                                </Button>
-
-                                <Button
-                                    onClick={() => handleDeleteEvent(event, nick)}
-                                    className="px-3 py-2 bg-red-600 hover:bg-red-700 rounded-full flex-1"
-                                >
-                                    Delete
-                                </Button>
-                                <Button
-                                    disabled={!!(event.discord_url)}
-                                    onClick={() => { sendToDiscord() }}
-                                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded-full flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    Send to Discord
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* RIGHT panel - locked to left panel height */}
-                    <div
-                        className="hidden md:flex flex-col bg-gray-700 rounded-r-4xl overflow-hidden"
-                        style={{ height: leftHeight }}
-                    >
-                        <div className="flex-1 overflow-auto">
-                            <CollapsibleHorizontal title="Zpráva">
-                                <MarkdownEditor
-                                    vars={varsMarkdown}
-                                    markdown={event.message || ""}
-                                    setMarkdown={(md) => setEvent(e => ({ ...e, message: md }))}
-                                />
-
-                                <div className="cursor-pointer mt-2">
-                                    <div onClick={handleLoadDefaultMessage} className="place-self-center max-w-xs text-center rounded-full px-3 py-1.5 bg-green-600 hover:bg-green-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Load default message</div>
-                                </div>
-                            </CollapsibleHorizontal>
-                        </div>
-                    </div>
-
-                    <div className="*:absolute *:flex *:flex-row *:justify-center *:items-center *:h-[10%] *:w-80 *:from-blue-800 *:to-transparent *:left-1/2 *:-translate-x-1/2 *:z-10">
-                        {/* Up arrow */}
-                        {canScrollUp && (
-                            <div
-                                className="top-0 bg-gradient-to-b"
-                                onClick={() => {
-                                    if (!scrollRef.current) return;
-                                    scrollRef.current.scrollBy({ top: -300, behavior: 'smooth' });
-                                    updateScrollState();
-                                }}
+                            <Button
+                                onClick={() => handleDeleteEvent(event, nick)}
+                                className="px-3 py-2 bg-red-600 hover:bg-red-700 rounded-full flex-1"
                             >
-                                <ChevronUpIcon className="w-6 h-6 text-gray-300 animate-bounce" />
-                            </div>
-                        )}
-
-                        {/* Down arrow */}
-                        {canScrollDown && (
-                            <div
-                                className="bottom-0 bg-gradient-to-t"
-                                onClick={() => {
-                                    if (!scrollRef.current) return;
-                                    scrollRef.current.scrollBy({ top: 300, behavior: 'smooth' });
-                                    updateScrollState();
-                                }}
+                                Delete
+                            </Button>
+                            <Button
+                                disabled={!!(event.discord_url)}
+                                onClick={() => { sendToDiscord() }}
+                                className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded-full flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                <ChevronDownIcon className="w-6 h-6 text-gray-300 animate-bounce" />
-                            </div>
-                        )}
+                                Send to Discord
+                            </Button>
+                        </div>
                     </div>
-                </DialogPanel>
-            </div>
+                </div>
+
+                <div className="EventModalScrollArrows *:absolute *:flex *:flex-row *:justify-center *:items-center *:h-[10%] *:w-80 *:from-blue-800 *:to-transparent *:left-1/2 *:-translate-x-1/2 *:z-10">
+                    {/* Up arrow */}
+                    {canScrollUp && (
+                        <div
+                            className="top-0 bg-gradient-to-b"
+                            onClick={() => {
+                                if (!scrollRef.current) return;
+                                scrollRef.current.scrollBy({ top: -300, behavior: 'smooth' });
+                                updateScrollState();
+                            }}
+                        >
+                            <ChevronUpIcon className="w-6 h-6 text-gray-300 animate-bounce" />
+                        </div>
+                    )}
+
+                    {/* Down arrow */}
+                    {canScrollDown && (
+                        <div
+                            className="bottom-0 bg-gradient-to-t"
+                            onClick={() => {
+                                if (!scrollRef.current) return;
+                                scrollRef.current.scrollBy({ top: 300, behavior: 'smooth' });
+                                updateScrollState();
+                            }}
+                        >
+                            <ChevronDownIcon className="w-6 h-6 text-gray-300 animate-bounce" />
+                        </div>
+                    )}
+                </div>
+            </DialogContent>
         </Dialog >
     );
 }

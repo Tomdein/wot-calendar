@@ -4,6 +4,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkEmoji from 'remark-emoji';
 import { remarkTemplates } from "../utils/remarkTemplates";
+
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import { EmojiPicker } from '@ferrucc-io/emoji-picker';
 
 export default function MarkdownEditor({ vars, markdown, setMarkdown }) {
@@ -96,8 +99,8 @@ export default function MarkdownEditor({ vars, markdown, setMarkdown }) {
                     </div>
 
                     <div className="relative w-full">
-                        <textarea
-                            className="w-full field-sizing-content p-2 rounded border bg-gray-800 text-white pr-10"
+                        <Textarea
+                            className="w-full field-sizing-content p-2 rounded border border-primary !ring-secondary bg-gray-800 text-white pr-10"
                             value={markdown}
                             onChange={(e) => setMarkdown(e.target.value)}
                             onSelect={(event) => { emojiCursorPos.current = event.target.selectionStart; }}
@@ -130,7 +133,7 @@ export default function MarkdownEditor({ vars, markdown, setMarkdown }) {
                     </div>
 
                     {/* Preview Panel */}
-                    <div className="flex-1 p-4 bg-gray-900 rounded border overflow-visible">
+                    <div className="flex-1 p-4 bg-gray-900 rounded border border-primary overflow-visible">
                         <div className="prose prose-invert max-w-none">
                             <ReactMarkdown
                                 remarkPlugins={[
@@ -156,12 +159,12 @@ export default function MarkdownEditor({ vars, markdown, setMarkdown }) {
                         onEmojiSelect={handleEmojiSelect}>
                         <EmojiPicker.Header>
                             <EmojiPicker.Input placeholder="Search emoji" />
-                            <button
+                            <Button
                                 onClick={() => setShowEmojiPopover(false)}
-                                className="text-gray-400 hover:text-white"
+                                className="bg-transparent hover:bg-gray-600 text-gray-400 hover:text-white"
                             >
                                 ✕
-                            </button>
+                            </Button>
                         </EmojiPicker.Header>
                         <EmojiPicker.Group>
                             <EmojiPicker.List />
