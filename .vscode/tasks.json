@@ -2,6 +2,16 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "docker-desktop",
+            "type": "shell",
+            "command": "start",
+            "args": [
+                "'C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe'"
+            ],
+            "isBackground": false,
+            "problemMatcher": []
+        },
+        {
             "label": "redis & postgres",
             "type": "shell",
             "command": "docker-compose",
@@ -9,6 +19,9 @@
                 "-f",
                 "${workspaceFolder}/docker-compose-dev.yml",
                 "up"
+            ],
+            "dependsOn": [
+                "docker-desktop"
             ],
             "isBackground": true,
             "problemMatcher": [
@@ -148,6 +161,7 @@
         {
             "label": "start-all",
             "dependsOn": [
+                "docker-desktop",
                 "discord-bot",
                 "scheduler-wot",
                 "frontend"
