@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 
@@ -7,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area"
+
 import { TrashIcon, PencilSquareIcon, PlusIcon } from '@heroicons/react/24/solid';
+
 import { API_URL } from "../utils/const";
 
 const UserManagementVariants = cva("", {
@@ -218,7 +221,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                 <h2 className="text-xl font-bold text-white">User Management</h2>
                 <Button
                     onClick={() => setShowCreateModal(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md text-white transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-white transition-colors"
                 >
                     <PlusIcon className="w-4 h-4" />
                     Create User
@@ -227,7 +230,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
 
             {/* Users List */}
             {/* <div className="bg-gray-800 rounded-lg overflow-hidden border border-gray-700"> */}
-            <div className="bg-gray-800 rounded-lg overflow-hidden">
+            <div className="bg-gray-800 rounded overflow-hidden">
                 <div className="px-6 py-4 bg-gray-700 border-b border-gray-600">
                     <h3 className="text-lg font-medium text-white">Users ({users.length})</h3>
                 </div>
