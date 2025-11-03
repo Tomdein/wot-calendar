@@ -1,4 +1,5 @@
-"use client";
+"use client"
+
 import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -16,24 +17,48 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from "react"
 import { Badge } from "@/components/ui/badge"
 
-const MultiSelectContext = createContext(null)
+type MultiSelectContextType = {
+  open: boolean
+  setOpen: (open: boolean) => void
+  selectedValues: Set<string>
+  toggleValue: (value: string) => void
+  items: Map<string, ReactNode>
+  onItemAdded: (value: string, label: ReactNode) => void
+}
+const MultiSelectContext = createContext<MultiSelectContextType | null>(null)
 
 export function MultiSelect({
   children,
   values,
   defaultValues,
-  onValuesChange
+  onValuesChange,
+}: {
+  children: ReactNode
+  values?: string[]
+  defaultValues?: string[]
+  onValuesChange?: (values: string[]) => void
 }) {
   const [open, setOpen] = useState(false)
-  const [internalValues, setInternalValues] = useState(new Set(values ?? defaultValues))
+  const [internalValues, setInternalValues] = useState(
+    new Set<string>(values ?? defaultValues),
+  )
   const selectedValues = values ? new Set(values) : internalValues
-  const [items, setItems] = useState(new Map())
+  const [items, setItems] = useState<Map<string, ReactNode>>(new Map())
 
-  function toggleValue(value) {
-    const getNewSet = (prev) => {
+  function toggleValue(value: string) {
+    const getNewSet = (prev: Set<string>) => {
       const newSet = new Set(prev)
       if (newSet.has(value)) {
         newSet.delete(value)
@@ -46,10 +71,10 @@ export function MultiSelect({
     onValuesChange?.([...getNewSet(selectedValues)])
   }
 
-  const onItemAdded = useCallback((value, label) => {
+  const onItemAdded = useCallback((value: string, label: ReactNode) => {
     setItems(prev => {
       if (prev.get(value) === label) return prev
-      return new Map(prev).set(value, label);
+      return new Map(prev).set(value, label)
     })
   }, [])
 
@@ -62,19 +87,23 @@ export function MultiSelect({
         toggleValue,
         items,
         onItemAdded,
-      }}>
-      <Popover open={open} onOpenChange={setOpen}>
+      }}
+    >
+      <Popover open={open} onOpenChange={setOpen} modal={true}>
         {children}
       </Popover>
     </MultiSelectContext>
-  );
+  )
 }
 
 export function MultiSelectTrigger({
   className,
   children,
   ...props
-}) {
+}: {
+  className?: string
+  children?: ReactNode
+} & ComponentPropsWithoutRef<typeof Button>) {
   const { open } = useMultiSelectContext()
 
   return (
@@ -85,14 +114,15 @@ export function MultiSelectTrigger({
         role={props.role ?? "combobox"}
         aria-expanded={props["aria-expanded"] ?? open}
         className={cn(
-          "flex h-auto min-h-9 w-fit items-center justify-between gap-2 overflow-hidden rounded-md border border-input bg-transparent px-3 py-1.5 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[placeholder]:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
-          className
-        )}>
+          "flex h-auto min-h-9 w-fit items-center justify-between gap-2 overflow-hidden rounded-md border border-gray-200 bg-transparent px-3 py-1.5 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-gray-950 focus-visible:ring-[3px] focus-visible:ring-gray-950/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-red-500 aria-invalid:ring-red-500/20 data-[placeholder]:text-gray-500 dark:bg-gray-200/30 dark:hover:bg-gray-200/50 dark:aria-invalid:ring-red-500/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-gray-500 dark:border-gray-800 dark:focus-visible:border-gray-300 dark:focus-visible:ring-gray-300/50 dark:aria-invalid:border-red-900 dark:aria-invalid:ring-red-900/20 dark:data-[placeholder]:text-gray-400 dark:dark:bg-gray-800/30 dark:dark:hover:bg-gray-800/50 dark:dark:aria-invalid:ring-red-900/40 dark:[&_svg:not([class*='text-'])]:text-gray-400",
+          className,
+        )}
+      >
         {children}
         <ChevronsUpDownIcon className="size-4 shrink-0 opacity-50" />
       </Button>
     </PopoverTrigger>
-  );
+  )
 }
 
 export function MultiSelectValue({
@@ -101,11 +131,15 @@ export function MultiSelectValue({
   className,
   overflowBehavior = "wrap-when-open",
   ...props
-}) {
+}: {
+  placeholder?: string
+  clickToRemove?: boolean
+  overflowBehavior?: "wrap" | "wrap-when-open" | "cutoff"
+} & Omit<ComponentPropsWithoutRef<"div">, "children">) {
   const { selectedValues, toggleValue, items, open } = useMultiSelectContext()
   const [overflowAmount, setOverflowAmount] = useState(0)
-  const valueRef = useRef(null)
-  const overflowRef = useRef(null)
+  const valueRef = useRef<HTMLDivElement>(null)
+  const overflowRef = useRef<HTMLDivElement>(null)
 
   const shouldWrap =
     overflowBehavior === "wrap" ||
@@ -116,13 +150,15 @@ export function MultiSelectValue({
 
     const containerElement = valueRef.current
     const overflowElement = overflowRef.current
-    const items = containerElement.querySelectorAll("[data-selected-item]")
+    const items = containerElement.querySelectorAll<HTMLElement>(
+      "[data-selected-item]",
+    )
 
     if (overflowElement != null) overflowElement.style.display = "none"
     items.forEach(child => child.style.removeProperty("display"))
     let amount = 0
     for (let i = items.length - 1; i >= 0; i--) {
-      const child = items[i]
+      const child = items[i]!
       if (containerElement.scrollWidth <= containerElement.clientWidth) {
         break
       }
@@ -133,24 +169,27 @@ export function MultiSelectValue({
     setOverflowAmount(amount)
   }, [])
 
-  const handleResize = useCallback((node) => {
-    valueRef.current = node
+  const handleResize = useCallback(
+    (node: HTMLDivElement) => {
+      valueRef.current = node
 
-    const observer = new ResizeObserver(checkOverflow)
-    observer.observe(node)
+      const observer = new ResizeObserver(checkOverflow)
+      observer.observe(node)
 
-    return () => {
-      observer.disconnect()
-      valueRef.current = null
-    };
-  }, [checkOverflow])
+      return () => {
+        observer.disconnect()
+        valueRef.current = null
+      }
+    },
+    [checkOverflow],
+  )
 
   if (selectedValues.size === 0 && placeholder) {
     return (
-      <span className="min-w-0 overflow-hidden font-normal text-muted-foreground">
+      <span className="min-w-0 overflow-hidden font-normal text-gray-500 dark:text-gray-400">
         {placeholder}
       </span>
-    );
+    )
   }
 
   return (
@@ -160,8 +199,9 @@ export function MultiSelectValue({
       className={cn(
         "flex w-fit gap-1.5 overflow-hidden",
         shouldWrap && "h-full flex-wrap",
-        className
-      )}>
+        className,
+      )}
+    >
       {[...selectedValues]
         .filter(value => items.has(value))
         .map(value => (
@@ -177,10 +217,11 @@ export function MultiSelectValue({
                     toggleValue(value)
                   }
                 : undefined
-            }>
+            }
+          >
             {items.get(value)}
             {clickToRemove && (
-              <XIcon className="size-2 text-muted-foreground group-hover:text-destructive" />
+              <XIcon className="size-2 text-gray-500 group-hover:text-red-500 dark:text-gray-400 dark:group-hover:text-red-900" />
             )}
           </Badge>
         ))}
@@ -189,18 +230,22 @@ export function MultiSelectValue({
           display: overflowAmount > 0 && !shouldWrap ? "block" : "none",
         }}
         variant="outline"
-        ref={overflowRef}>
+        ref={overflowRef}
+      >
         +{overflowAmount}
       </Badge>
     </div>
-  );
+  )
 }
 
 export function MultiSelectContent({
   search = true,
   children,
   ...props
-}) {
+}: {
+  search?: boolean | { placeholder?: string; emptyMessage?: string }
+  children: ReactNode
+} & Omit<ComponentPropsWithoutRef<typeof Command>, "children">) {
   const canSearch = typeof search === "object" ? true : search
 
   return (
@@ -210,13 +255,14 @@ export function MultiSelectContent({
           <CommandList>{children}</CommandList>
         </Command>
       </div>
-      <PopoverContent className="min-w-[var(--radix-popover-trigger-width)] p-0 border-none">
+      <PopoverContent className="min-w-[var(--radix-popover-trigger-width)] p-0">
         <Command {...props}>
           {canSearch ? (
             <CommandInput
               placeholder={
                 typeof search === "object" ? search.placeholder : undefined
-              } />
+              }
+            />
           ) : (
             <button autoFocus className="sr-only" />
           )}
@@ -231,7 +277,7 @@ export function MultiSelectContent({
         </Command>
       </PopoverContent>
     </>
-  );
+  )
 }
 
 export function MultiSelectItem({
@@ -240,7 +286,10 @@ export function MultiSelectItem({
   badgeLabel,
   onSelect,
   ...props
-}) {
+}: {
+  badgeLabel?: ReactNode
+  value: string
+} & Omit<ComponentPropsWithoutRef<typeof CommandItem>, "value">) {
   const { toggleValue, selectedValues, onItemAdded } = useMultiSelectContext()
   const isSelected = selectedValues.has(value)
 
@@ -254,29 +303,34 @@ export function MultiSelectItem({
       onSelect={() => {
         toggleValue(value)
         onSelect?.(value)
-      }}>
-      <CheckIcon className={cn("mr-2 size-4", isSelected ? "opacity-100" : "opacity-0")} />
+      }}
+    >
+      <CheckIcon
+        className={cn("mr-2 size-4", isSelected ? "opacity-100" : "opacity-0")}
+      />
       {children}
     </CommandItem>
-  );
+  )
 }
 
 export function MultiSelectGroup(
-  props,
+  props: ComponentPropsWithoutRef<typeof CommandGroup>,
 ) {
-  return <CommandGroup {...props} />;
+  return <CommandGroup {...props} />
 }
 
 export function MultiSelectSeparator(
-  props,
+  props: ComponentPropsWithoutRef<typeof CommandSeparator>,
 ) {
-  return <CommandSeparator {...props} />;
+  return <CommandSeparator {...props} />
 }
 
 function useMultiSelectContext() {
   const context = useContext(MultiSelectContext)
   if (context == null) {
-    throw new Error("useMultiSelectContext must be used within a MultiSelectContext")
+    throw new Error(
+      "useMultiSelectContext must be used within a MultiSelectContext",
+    )
   }
   return context
 }
