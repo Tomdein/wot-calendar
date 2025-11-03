@@ -163,16 +163,16 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
             {...props}
         >
             <DialogContent
-                className={twMerge(`EventModal !bg-background p-0 rounded-4xl max-md:rounded-r-4xl max-h-[80vh] overflow-y-auto flex items-start gap-0 border-none w-fit sm:max-w-none`, className)}
+                className={twMerge(`!bg-background p-0 rounded border-none max-h-[80vh] overflow-y-auto flex items-start gap-0 w-fit sm:max-w-none`, className)}
                 showCloseButton={false}
                 ref={scrollRefCallback}
                 onScroll={updateScrollState}
                 onResize={updateScrollState}
             >
                 {/* LEFT panel - natural height */}
-                <div ref={(node) => setLeftRef(node)} className="EventModalLeftPanel p-4 flex flex-col flex-none gap-2 rounded-l-4xl max-md:rounded-r-4xl w-70 text-md/6 text-primary-foreground">
-                    <DialogTitle className="EventModalTitle text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
-                    <Label className="EventModalDateTime text-sm">
+                <div ref={(node) => setLeftRef(node)} className="p-4 flex flex-col flex-none gap-2 rounded-l w-80 text-sm/6 text-primary-foreground">
+                    <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
+                    <Label className="text-sm">
                         Datum a čas:
                         <Input
                             type="datetime-local"
@@ -180,10 +180,10 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             onChange={(e) =>
                                 setEvent({ ...event, event_at: e.target.value })
                             }
-                            className="w-full text-sm px-3 py-1.5 rounded-full bg-primary hover:bg-secondary border-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]" />
+                            className="w-full text-sm px-3 py-1.5 rounded bg-primary hover:bg-secondary border-none focus-visible:ring-ring" />
                     </Label>
 
-                    <Label className="EventModalType text-sm">
+                    <Label className="text-sm">
                         Událost:
                         <Popover
                             open={openSelectEventType}
@@ -194,7 +194,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                     variant="outline"
                                     role="combobox"
                                     aria-expanded={openSelectEventType}
-                                    className="w-full justify-between bg-primary rounded-full border-none px-3.5 py-1.5 text-sm focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] data-[state=open]:border-ring data-[state=open]:ring-ring/50 data-[state=open]:ring-[3px]"
+                                    className="w-full justify-between !bg-primary rounded border-none px-3.5 py-1.5 text-sm focus-visible:ring-ring data-[state=open]:ring-ring"
                                 >
                                     {valueSelectEventType
                                         ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
@@ -202,15 +202,14 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                     <ChevronUpDownIcon className="opacity-50" />
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="EventModalPopover w-full p-0 border-none bg-transparent">
-                                <Command className="EventModalPopover bg-primary border-none">
+                            <PopoverContent className="w-full p-0 border-none bg-transparent">
+                                <Command className="bg-primary border-none">
                                     <CommandInput placeholder="Search event type..." className="h-9" />
                                     <CommandList>
                                         <CommandEmpty>No event type found.</CommandEmpty>
                                         <CommandGroup>
                                             {eventTypesConst.map((eventType) => (
                                                 <CommandItem
-                                                    className="EventModalPopover"
                                                     key={eventType.value}
                                                     value={String(eventType.value)}
                                                     // onSelect={setValueSelectEventType}
@@ -235,7 +234,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         </Popover>
                     </Label>
 
-                    <Label className="EventModalCommander text-sm">
+                    <Label className="text-sm">
                         Velitel:
                         <Input
                             type="text"
@@ -243,11 +242,11 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             onChange={(e) =>
                                 setEvent({ ...event, commander: e.target.value })
                             }
-                            className="w-full text-sm px-3.5 py-1.5 rounded-full bg-primary hover:bg-secondary border-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                            className="rounded bg-primary focus-visible:ring-2 focus-visible:!ring-ring"
                         />
                     </Label>
 
-                    <div className="EventModalTeams text-sm">
+                    <div className="text-sm">
                         <Label>Týmy:</Label>
                         <MultiSelect
                             defaultValues={[
@@ -255,14 +254,14 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 "b",
                             ]}
                         >
-                            <MultiSelectTrigger className="w-full bg-primary border-none rounded-full focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]">
+                            <MultiSelectTrigger className="w-full !bg-primary border-none rounded focus-visible:ring-ring">
                                 <MultiSelectValue placeholder="Vyber týmy..." overflowBehavior="wrap-when-open" />
                             </MultiSelectTrigger>
-                            <MultiSelectContent className="w-full rounded-2xl">
+                            <MultiSelectContent className="w-full rounded">
                                 <MultiSelectGroup className="border-none">
-                                    <MultiSelectItem value="a" className=" ">jest a</MultiSelectItem>
-                                    <MultiSelectItem value="b" className=" ">jest b</MultiSelectItem>
-                                    <MultiSelectItem value="c" className=" ">jest c</MultiSelectItem>
+                                    <MultiSelectItem value="a">jest a</MultiSelectItem>
+                                    <MultiSelectItem value="b">jest b</MultiSelectItem>
+                                    <MultiSelectItem value="c">jest c</MultiSelectItem>
                                 </MultiSelectGroup>
                             </MultiSelectContent>
                         </MultiSelect>
@@ -271,7 +270,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
                         <Switch
                             id="create-form-send-to-discord"
-                            className="data-[state=checked]:bg-blue-500 data-[state=unchecked]:bg-primary"
+                            className="data-[state=checked]:!bg-blue-accent data-[state=unchecked]:bg-secondary *:bg-primary-foreground *:dark:bg-primary-foreground"
                             checked={createFormSendToDiscord}
                             onCheckedChange={setCreateFormSendToDiscord}
                         />
@@ -281,7 +280,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     </div>
 
                     <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>                    {/* Preview Panel */}
-                        <div className="flex-1 mb-2 p-4 bg-gray-900 rounded border border-primary overflow-y-auto overscroll-y-auto scrollbar-hidden">
+                        <div className="flex-1 mb-2 p-4 bg-primary rounded border border-primary overflow-y-auto overscroll-y-auto scrollbar-hidden">
                             <div className="prose prose-invert max-w-none max-h-40">
                                 <ReactMarkdown
                                     remarkPlugins={[
@@ -295,7 +294,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             </div>
                         </div>
 
-                        <Button onClick={() => setShowMessageModal(true)} className="px-3 py-2 w-full rounded bg-blue-600 hover:bg-blue-700">Edituj zprávu</Button>
+                        <Button onClick={() => setShowMessageModal(true)} className="px-3 py-2 w-full rounded bg-blue hover:bg-blue-accent text-foreground shadow-inner shadow-white/10">Edituj zprávu</Button>
                         <MessageModal
                             message={{
                                 vars: varsMarkdown,
@@ -308,7 +307,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     </div>
 
                     {!isFilledAll && (
-                        <div className="text-xs text-red-300 italic mb-2">
+                        <div className="text-xs text-red-accent italic mb-2">
                             *Vyplň všechna pole
                         </div>
                     )}
@@ -317,7 +316,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         <Button
                             disabled={!isFilledAll}
                             onClick={handleCreateEvent}
-                            className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-3 py-2 bg-green hover:bg-green-accent rounded w-full text-foreground shadow-inner shadow-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Create
                         </Button>
@@ -326,31 +325,31 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                     <div hidden={!isEditEvent} >
                         <div className="text-sm">
-                            <div className="text-xs text-gray-300 italic">Vytvořil: {event.created_by}</div>
+                            <div className="text-xs text-primary-foreground italic">Vytvořil: {event.created_by}</div>
                         </div>
 
                         <div className="text-sm">
-                            <div className="text-xs text-gray-300 italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
+                            <div className="text-xs text-primary-foreground italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
                         </div>
 
                         <div className="flex flex-col justify-between gap-2 mb-2">
                             <Button
                                 onClick={() => handleUpdateEvent(event, nick)}
-                                className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded-full flex-1"
+                                className="px-3 py-2 bg-blue hover:bg-blue-accent rounded flex-1 text-foreground shadow-inner shadow-white/10"
                             >
                                 Update
                             </Button>
 
                             <Button
                                 onClick={() => handleDeleteEvent(event, nick)}
-                                className="px-3 py-2 bg-red-600 hover:bg-red-700 rounded-full flex-1"
+                                className="px-3 py-2 bg-red hover:bg-red-accent rounded flex-1 text-foreground shadow-inner shadow-white/10"
                             >
                                 Delete
                             </Button>
                             <Button
                                 disabled={!!(event.discord_url)}
                                 onClick={() => { sendToDiscord() }}
-                                className="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded-full flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-3 py-2 bg-discord hover:bg-discord-accent rounded flex-1 text-foreground shadow-inner shadow-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Send to Discord
                             </Button>
@@ -358,7 +357,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     </div>
                 </div>
 
-                <div className="EventModalScrollArrows *:absolute *:flex *:flex-row *:justify-center *:items-center *:h-[10%] *:w-80 *:from-blue-800 *:to-transparent *:left-1/2 *:-translate-x-1/2 *:z-10">
+                <div className="*:absolute *:flex *:flex-row *:justify-center *:items-center *:h-[10%] *:w-80 *:from-blue *:to-transparent *:left-1/2 *:-translate-x-1/2 *:z-10">
                     {/* Up arrow */}
                     {canScrollUp && (
                         <div
@@ -369,7 +368,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 updateScrollState();
                             }}
                         >
-                            <ChevronUpIcon className="w-6 h-6 text-gray-300 animate-bounce" />
+                            <ChevronUpIcon className="w-6 h-6 text-secondary-foreground animate-bounce" />
                         </div>
                     )}
 
@@ -383,7 +382,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 updateScrollState();
                             }}
                         >
-                            <ChevronDownIcon className="w-6 h-6 text-gray-300 animate-bounce" />
+                            <ChevronDownIcon className="w-6 h-6 text-secondary-foreground animate-bounce" />
                         </div>
                     )}
                 </div>
