@@ -263,19 +263,8 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     </MultiSelect>
                 </div>
 
-                <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
-                    <Switch
-                        id="create-form-send-to-discord"
-                        className="data-[state=checked]:!bg-blue-accent data-[state=unchecked]:bg-secondary *:bg-primary-foreground *:dark:bg-primary-foreground"
-                        checked={createFormSendToDiscord}
-                        onCheckedChange={setCreateFormSendToDiscord}
-                    />
-                    <Label htmlFor="create-form-send-to-discord" className="flex flex-col justify-center">
-                        Odeslat na Discord
-                    </Label>
-                </div>
-
-                <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>                    {/* Preview Panel */}
+                {/* Preview Panel */}
+                <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>
                     <div className="flex-1 mb-2 p-4 bg-primary rounded border border-primary overflow-y-auto overscroll-y-auto scrollbar-hidden">
                         <div className="prose prose-invert max-w-none max-h-40">
                             <ReactMarkdown
@@ -288,6 +277,19 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                 {event.message || ""}
                             </ReactMarkdown>
                         </div>
+                    </div>
+
+
+                    <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
+                        <Switch
+                            id="create-form-send-to-discord"
+                            className="data-[state=checked]:!bg-blue-accent data-[state=unchecked]:bg-secondary *:bg-primary-foreground *:dark:bg-primary-foreground"
+                            checked={createFormSendToDiscord}
+                            onCheckedChange={setCreateFormSendToDiscord}
+                        />
+                        <Label htmlFor="create-form-send-to-discord" className="flex flex-col justify-center">
+                            Odeslat na Discord
+                        </Label>
                     </div>
 
                     <Button onClick={() => setShowMessageModal(true)} className="px-3 py-2 w-full rounded bg-blue hover:bg-blue-accent text-foreground shadow-inner shadow-white/10">Edituj zprávu</Button>
