@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
+import { useConfirmDialog } from "@/hooks/use-confirm-dialog.tsx";
 import { useControllableState } from "@/hooks/use-controllable-state.tsx";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetFooter, SheetTitle } from "@/components/ui/sheet.tsx"
@@ -39,7 +40,6 @@ interface BaseModalProps extends React.ComponentProps<"div"> {
 
 type MessageModalProps = BaseModalProps;
 
-import { useConfirmDialog } from "@/hooks/use-confirm-dialog.tsx";
 
 function MessageModalImpl(props: MessageModalProps) {
     const {
