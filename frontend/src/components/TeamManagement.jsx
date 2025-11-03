@@ -542,7 +542,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                             className="p-1 text-red-400 hover:text-red-300  bg-transparent hover:bg-tertiary transition-colors"
                                             disabled={loading}
                                         >
-                                            <XMarkIcon className="w-4 h-4" />
+                                            <XMarkIcon className="w-4 h-4 stroke-current stroke-2" />
                                         </Button>
                                     </div>
                                 ))}
@@ -564,7 +564,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                             className="p-1 text-green-400 hover:text-green-300  bg-transparent hover:bg-tertiary transition-colors"
                                             disabled={loading}
                                         >
-                                            <PlusIcon className="w-4 h-4" />
+                                            <PlusIcon className="w-4 h-4 stroke-current stroke-2" />
                                         </Button>
                                     </div>
                                 ))}
