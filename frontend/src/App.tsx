@@ -359,7 +359,7 @@ export default function App() {
                               <div className="text-sm text-gray-400">{format(date, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
                             </div>
                             <a
-                              className={`flex-1 ${grayOut} ${event ? "cursor-pointer" : "cursor-default"}`}
+                              className={`w-full flex-1 ${grayOut} ${event ? "cursor-pointer" : "cursor-default"}`}
                               href={`${isAndroid ? event?.discord_url : event?.discord_url?.replace("https://discord.com", "discord://")}`}
                               data-href-alt-timeout={undefined}
                               onClick={(e) => {

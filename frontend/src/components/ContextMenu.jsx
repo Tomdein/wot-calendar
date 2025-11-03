@@ -1,4 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
+
+import { Button } from '@/components/ui/button';
+
 import { twMerge } from 'tailwind-merge';
 
 // Inspired a tiny bit by: https://medium.com/@iambharathpadhu/mastering-popovers-building-an-accessible-popover-component-in-react-with-just-html-a6e95c0be2fb
@@ -23,16 +26,15 @@ export default function ContextMenu({ children, content, enabled, ...props }) {
                 }
             }}
         >
-            <button
+            <Button
                 ref={triggerRef}
-                className={`${isVisible ? '*:z-56' : ''} h-full w-full flex flex-col`}
-                onClick={toggleVisibility}
+                className={`${isVisible ? '*:z-56' : ''} h-full w-full flex flex-col p-0 bg-transparent border-0 shadow-none hover:bg-transparent focus:ring-0`}
                 aria-haspopup="true"
                 aria-expanded={isVisible}
                 aria-controls="popover-content"
             >
                 {children}
-            </button>
+            </Button>
             {isVisible && (
                 <div>
                     <div
