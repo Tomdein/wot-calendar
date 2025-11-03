@@ -4,11 +4,11 @@ import { useSelector } from "react-redux";
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button.tsx";
+import { Input } from "@/components/ui/input.tsx";
+import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog.tsx";
 import { Separator } from "@/components/ui/separator.tsx";
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { ScrollArea } from "@/components/ui/scroll-area.tsx"
 
 import { TrashIcon, PencilSquareIcon, PlusIcon, UserPlusIcon, XMarkIcon } from '@heroicons/react/24/solid';
 
@@ -388,7 +388,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
 
             {/* Create Team Modal */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="bg-primary rounded p-6 w-full max-w-2xl border-none">
+                <DialogContent className="!bg-primary rounded p-6 w-full max-w-2xl border-none">
                     <DialogHeader>
                         <DialogTitle className="text-lg font-bold text-foreground">Create New Team</DialogTitle>
                         <DialogDescription>
@@ -454,7 +454,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
 
             {/* Edit Team Modal */}
             <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
-                <DialogContent className="bg-primary rounded p-6 w-full max-w-2xl border-none">
+                <DialogContent className="!bg-primary rounded p-6 w-full max-w-2xl border-none">
                     <DialogHeader>
                         <DialogTitle className="text-lg font-bold text-foreground"> Edit Team - {selectedTeam?.name}</DialogTitle>
                         <DialogDescription>
@@ -520,7 +520,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
 
             {/* Team Members Modal */}
             <Dialog open={showMembersModal} onOpenChange={setShowMembersModal}>
-                <DialogContent className="bg-primary rounded p-6 w-full max-w-2xl border-none">
+                <DialogContent className="!bg-primary rounded p-6 w-full max-w-2xl border-none">
                     <DialogHeader>
                         <DialogTitle className="text-lg font-bold text-foreground"> Manage Members - {selectedTeam?.name}</DialogTitle>
                         <DialogDescription>
