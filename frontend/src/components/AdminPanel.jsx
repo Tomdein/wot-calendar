@@ -45,7 +45,7 @@ export default function AdminPanel({ open, setOpen }) {
                     <Separator className="data-[orientation=horizontal]:w-(calc(100%)) bg-primary" />
 
                     <TabGroup selectedIndex={selectedTab} onChange={setSelectedTab}>
-                        <TabList className="flex space-x-1 rounded p-1 pt-4 mb-6">
+                        <TabList className="flex space-x-1 rounded p-1 pt-4 mb-4">
                             {tabs.map((tab) => {
                                 const IconComponent = tab.icon;
                                 return (
@@ -66,6 +66,8 @@ export default function AdminPanel({ open, setOpen }) {
                                 );
                             })}
                         </TabList>
+
+                        <Separator className="data-[orientation=horizontal]:w-(calc(100%)) bg-primary mb-4" />
 
                         <TabPanels>
                             {tabs.map((tab) => {
