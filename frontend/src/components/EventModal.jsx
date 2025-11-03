@@ -170,83 +170,81 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                 onResize={updateScrollState}
             >
                 <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
-                <Label className="text-sm">
-                    Datum a čas:
-                    <Input
-                        type="datetime-local"
-                        value={format(event.event_at, "yyyy-MM-dd'T'HH:mm:ss")}
-                        onChange={(e) =>
-                            setEvent({ ...event, event_at: e.target.value })
-                        }
-                        className="w-full text-sm px-3 py-1.5 rounded bg-primary hover:bg-secondary border-none focus-visible:ring-ring" />
-                </Label>
+                <Label htmlFor="event-datetime" className="text-sm">Datum a čas:</Label>
+                <Input
+                    id="event-datetime"
+                    type="datetime-local"
+                    value={format(event.event_at, "yyyy-MM-dd'T'HH:mm:ss")}
+                    onChange={(e) =>
+                        setEvent({ ...event, event_at: e.target.value })
+                    }
+                    className="text-sm px-3 py-1.5 rounded bg-primary hover:bg-secondary border-none focus-visible:ring-ring" />
 
-                <Label className="text-sm">
-                    Událost:
-                    <Popover
-                        open={openSelectEventType}
-                        onOpenChange={setOpenSelectEventType}
-                    >
-                        <PopoverTrigger asChild>
-                            <Button
-                                variant="outline"
-                                role="combobox"
-                                aria-expanded={openSelectEventType}
-                                className="w-full justify-between !bg-primary rounded border-none px-3.5 py-1.5 text-sm focus-visible:ring-ring data-[state=open]:ring-ring"
-                            >
-                                {valueSelectEventType
-                                    ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
-                                    : "Select event type..."}
-                                <ChevronUpDownIcon className="opacity-50" />
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-full p-0 border-none bg-transparent">
-                            <Command className="bg-primary border-none">
-                                <CommandInput placeholder="Search event type..." className="h-9" />
-                                <CommandList>
-                                    <CommandEmpty>No event type found.</CommandEmpty>
-                                    <CommandGroup>
-                                        {eventTypesConst.map((eventType) => (
-                                            <CommandItem
-                                                key={eventType.value}
-                                                value={String(eventType.value)}
-                                                // onSelect={setValueSelectEventType}
-                                                onSelect={(currentValue) => {
-                                                    setValueSelectEventType(Number(currentValue) === valueSelectEventType ? null : Number(currentValue))
-                                                    setOpenSelectEventType(false)
-                                                }}
-                                            >
-                                                {eventType.label}
-                                                <CheckIcon
-                                                    className={twMerge(
-                                                        "ml-auto",
-                                                        valueSelectEventType === eventType.value ? "opacity-100" : "opacity-0"
-                                                    )}
-                                                />
-                                            </CommandItem>
-                                        ))}
-                                    </CommandGroup>
-                                </CommandList>
-                            </Command>
-                        </PopoverContent>
-                    </Popover>
-                </Label>
+                <Label htmlFor="event-type" className="text-sm">Událost:</Label>
+                <Popover
+                    id="event-type"
+                    open={openSelectEventType}
+                    onOpenChange={setOpenSelectEventType}
+                >
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={openSelectEventType}
+                            className="justify-between !bg-primary rounded border-none px-3.5 py-1.5 text-sm focus-visible:ring-ring data-[state=open]:ring-ring"
+                        >
+                            {valueSelectEventType
+                                ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
+                                : "Select event type..."}
+                            <ChevronUpDownIcon className="opacity-50" />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="p-0 border-none bg-transparent">
+                        <Command className="bg-primary border-none">
+                            <CommandInput placeholder="Search event type..." className="h-9" />
+                            <CommandList>
+                                <CommandEmpty>No event type found.</CommandEmpty>
+                                <CommandGroup>
+                                    {eventTypesConst.map((eventType) => (
+                                        <CommandItem
+                                            key={eventType.value}
+                                            value={String(eventType.value)}
+                                            // onSelect={setValueSelectEventType}
+                                            onSelect={(currentValue) => {
+                                                setValueSelectEventType(Number(currentValue) === valueSelectEventType ? null : Number(currentValue))
+                                                setOpenSelectEventType(false)
+                                            }}
+                                        >
+                                            {eventType.label}
+                                            <CheckIcon
+                                                className={twMerge(
+                                                    "ml-auto",
+                                                    valueSelectEventType === eventType.value ? "opacity-100" : "opacity-0"
+                                                )}
+                                            />
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
 
-                <Label className="text-sm">
-                    Velitel:
-                    <Input
-                        type="text"
-                        value={event.commander}
-                        onChange={(e) =>
-                            setEvent({ ...event, commander: e.target.value })
-                        }
-                        className="rounded bg-primary focus-visible:ring-2 focus-visible:!ring-ring"
-                    />
-                </Label>
+                <Label htmlFor="event-commander" className="text-sm">Velitel:</Label>
+                <Input
+                    id="event-commander"
+                    type="text"
+                    value={event.commander}
+                    onChange={(e) =>
+                        setEvent({ ...event, commander: e.target.value })
+                    }
+                    className="rounded bg-primary focus-visible:ring-2 focus-visible:!ring-ring"
+                />
 
                 <div className="text-sm">
-                    <Label>Týmy:</Label>
+                    <Label htmlFor="event-teams" className="text-sm">Týmy:</Label>
                     <MultiSelect
+                        id="event-teams"
                         defaultValues={[
                             "a",
                             "b",
@@ -272,7 +270,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         checked={createFormSendToDiscord}
                         onCheckedChange={setCreateFormSendToDiscord}
                     />
-                    <Label className="flex flex-col justify-center" htmlFor="create-form-send-to-discord">
+                    <Label htmlFor="create-form-send-to-discord" className="flex flex-col justify-center">
                         Odeslat na Discord
                     </Label>
                 </div>
