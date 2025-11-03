@@ -157,7 +157,7 @@ function MessageModalImpl(props: MessageModalProps) {
 
                 <Separator className="data-[orientation=horizontal]:w-(calc(100%)) bg-primary mx-4" />
 
-                <SheetFooter className="flex flex-row justify-stretch gap-4 px-4">
+                <SheetFooter className="flex flex-row justify-stretch gap-4 px-4 mt-0">
                     <div className="flex flex-row justify-center flex-1">
                         <Button onClick={handleGenerateSampleMessage} className="gap-2 max-w-xs rounded px-3 py-1.5 bg-red-600 hover:bg-red-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Generate sample</Button>
                     </div>

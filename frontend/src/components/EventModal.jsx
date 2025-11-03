@@ -281,7 +281,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     </div>
 
                     <div className={`${(!isFilledAll ? "mb-4" : "mb-10")}`}>                    {/* Preview Panel */}
-                        <div className="flex-1 mb-2 p-4 bg-gray-900 rounded border overflow-hidden">
+                        <div className="flex-1 mb-2 p-4 bg-gray-900 rounded border border-primary overflow-y-auto overscroll-y-auto scrollbar-hidden">
                             <div className="prose prose-invert max-w-none max-h-40">
                                 <ReactMarkdown
                                     remarkPlugins={[
