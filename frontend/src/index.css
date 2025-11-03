@@ -121,6 +121,9 @@
     --color-blue: var(--blue);
     --color-blue-accent: var(--blue-accent);
 
+    --color-discord: var(--discord);
+    --color-discord-accent: var(--discord-accent);
+
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
     --color-accent: var(--accent);
@@ -182,6 +185,15 @@
     /*blue-700*/
     --blue-accent: oklch(54.6% 0.245 262.881);
     /*blue-600*/
+
+    --discord: oklch(0.5774 0.2091 273.85);
+    /*discord logo color*/
+    /* --discord-accent: oklch(0.5294 0.1744 274.62); */
+    /*Darker*/
+    --discord-accent: oklch(0.6576 0.1664 276.62);
+    /*Lighter*/
+    /* --discord-accent: oklch(0.7648 0.1119 278.9); */
+    /*Lightest*/
 
     --muted: oklch(0.97 0 0);
     --muted-foreground: oklch(0.556 0 0);
