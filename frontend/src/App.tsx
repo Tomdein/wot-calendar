@@ -5,6 +5,8 @@ import { useSelector, useDispatch } from 'react-redux'
 
 import { useIsMobile } from "./hooks/use-mobile.ts";
 
+import { toast } from "sonner";
+
 // Slices
 import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
 import { setNick, setIsAdmin, setIsSuperAdmin } from './components/nick/authSlice'
@@ -25,6 +27,7 @@ import defaultTheme from 'tailwindcss/defaultTheme'
 
 // Shadcn Components
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar.tsx"
+import { Toaster } from "@/components/ui/sonner.tsx";
 
 // Components
 import EventModal from "./components/EventModal";
@@ -110,6 +113,23 @@ export default function App() {
         "Authorization": `Bearer ${localStorage.getItem("token")}`
       }
     });
+
+    if (!resp.ok) {
+      console.error("Failed to fetch auth info:", resp.statusText);
+      toast("Chyba při přihlašování. Zkus to prosím znovu.",
+        {
+          description: `Status: ${resp.status} ${resp.statusText}`,
+          duration: 8000,
+          classNames: {
+            title: "!text-destructive !text-center",
+            description: "!text-destructive/90 !text-center",
+            content: "grow",
+          },
+        }
+      );
+      isLoggingIn.current = false;
+      return;
+    }
 
     const data = await resp.json();
 
@@ -205,6 +225,7 @@ export default function App() {
 
   return (
     <>
+      <Toaster position="top-center" />
       <SidebarProvider defaultOpen={false}>
         <SidebarApp openAdminPanel={showAdminPanel} setOpenAdminPanel={setShowAdminPanel} />
         <SidebarInset className="relative z-0"> {/*Create a new stacking context*/}
