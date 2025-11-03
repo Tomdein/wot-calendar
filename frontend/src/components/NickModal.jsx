@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Dialog, DialogPanel } from "@headlessui/react";
-import { Description, Field, Input, Label, Button } from "@headlessui/react";
 
-import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/components/ui/dialog"
+import { Field, FieldLabel, } from "@/components/ui/field.tsx";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 export default function NickModal({ show, onClose, nick, setNick, className = "", ...props }) {
     const [nickInput, setNickInput] = useState(nick || "");
@@ -12,15 +13,24 @@ export default function NickModal({ show, onClose, nick, setNick, className = ""
     };
 
     return (
-        <Dialog open={show} onClose={onClose} className={cn(`fixed inset-0 z-10 flex items-center justify-center bg-black/70 ${className}`)} {...props}>
-            <DialogPanel className="bg-gray-800/70 p-4 rounded w-80">
+        <Dialog open={show} onOpenChange={() => { onClose() }} className={className} {...props}>
+            <DialogContent className="bg-background rounded border-none">
+                <DialogHeader>
+                    <DialogTitle>In-game Nick</DialogTitle>
+                    <DialogDescription>
+                        Zadej PŘESNĚ svůj in-game nick
+                    </DialogDescription>
+                </DialogHeader>
+
                 <Field>
-                    <Label className="text-sm/6 font-medium text-white">In-game Nick</Label>
-                    <Description className="text-sm/6 text-white/50">Zadej PŘESNĚ svůj in-game nick</Description>
-                    <Input type="text" defaultValue={nickInput} onChange={e => setNickInput(e.target.value)} className="mt-1 mb-5 block w-full rounded-full border-none bg-gray-700 px-3 py-1.5 text-sm/6 text-white data-focus:outline " />
+                    <FieldLabel htmlFor="nick" className="text-foreground">Nick</FieldLabel>
+                    <Input id="nick" type="text" defaultValue={nickInput} onChange={e => setNickInput(e.target.value)} className="rounded border-none bg-primary text-primary-foreground" />
                 </Field>
-                <Button onClick={() => handleSetNick(nickInput)} className="gap-2 rounded-full px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-sm/6 font-semibold text-white shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline w-full">Save</Button>
-            </DialogPanel>
+
+                <DialogFooter>
+                    <Button onClick={() => handleSetNick(nickInput)} className="grow rounded bg-blue hover:bg-blue-accent text-foreground shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline">Save</Button>
+                </DialogFooter>
+            </DialogContent>
         </Dialog>
     );
 }
