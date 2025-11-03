@@ -352,24 +352,24 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                     <p className="text-gray-400 text-sm">ID: {team.id}</p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 mr-2">
                                 <Button
                                     onClick={() => openMembersModal(team)}
-                                    className="p-2 text-blue-400 hover:text-blue-300 bg-transparent hover:bg-tertiary transition-colors"
+                                    className="!px-2 !py-1 text-blue hover:text-blue-accent bg-transparent hover:bg-transparent transition-colors"
                                     title="Manage Members"
                                 >
                                     <UserPlusIcon className="w-4 h-4" />
                                 </Button>
                                 <Button
                                     onClick={() => openEditModal(team)}
-                                    className="p-2 text-gray-400 hover:text-white  bg-transparent hover:bg-tertiary transition-colors"
+                                    className="!px-2 !py-1 text-secondary-foreground hover:text-primary-foreground bg-transparent hover:bg-transparent transition-colors"
                                     title="Edit Team"
                                 >
                                     <PencilSquareIcon className="w-4 h-4" />
                                 </Button>
                                 <Button
                                     onClick={() => handleDeleteTeam(team)}
-                                    className="p-2 text-red-400 hover:text-red-300  bg-transparent hover:bg-tertiary transition-colors"
+                                    className="!px-2 !py-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
                                     title="Delete Team"
                                     disabled={loading}
                                 >
