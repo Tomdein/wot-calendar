@@ -55,6 +55,7 @@ export default function AdminPanel({ open, setOpen }) {
                                             grow py-2.5 px-4 !rounded
                                             leading-5
                                             flex items-center justify-center gap-2
+                                            focus-visible:!ring-ring
                                             data-[state=active]:!bg-blue data-[state=active]:!text-primary-foreground data-[state=active]:!shadow
                                             data-[state=inactive]:!text-secondary-foreground hover:data-[state=inactive]:!text-primary-foreground
                                             data-[state=inactive]:!bg-transparent hover:data-[state=inactive]:!bg-secondary
@@ -76,7 +77,7 @@ export default function AdminPanel({ open, setOpen }) {
                         {tabs.map((tab) => {
                             const ComponentToRender = tab.component;
                             return (
-                                <TabsContent value={tab.id}>
+                                <TabsContent value={tab.id} className="focus-visible:!ring-ring">
                                     <ComponentToRender {...tab.props} />
                                 </TabsContent>
                             );

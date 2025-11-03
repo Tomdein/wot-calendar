@@ -178,7 +178,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     onChange={(e) =>
                         setEvent({ ...event, event_at: e.target.value })
                     }
-                    className="text-sm px-3 py-1.5 rounded bg-primary hover:bg-secondary border-none focus-visible:ring-ring" />
+                    className="text-sm px-3 py-1.5 rounded !bg-primary hover:bg-secondary border-none focus-visible:ring-ring" />
 
                 <Label htmlFor="event-type" className="text-sm">Událost:</Label>
                 <Popover
@@ -238,7 +238,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     onChange={(e) =>
                         setEvent({ ...event, commander: e.target.value })
                     }
-                    className="rounded bg-primary focus-visible:ring-2 focus-visible:!ring-ring"
+                    className="rounded !bg-primary border-none focus-visible:ring-2 focus-visible:!ring-ring"
                 />
 
                 <Label htmlFor="event-teams" className="text-sm mb-1">Týmy:</Label>
@@ -249,7 +249,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                         "b",
                     ]}
                 >
-                    <MultiSelectTrigger className="w-full !bg-primary border-none rounded focus-visible:ring-ring">
+                    <MultiSelectTrigger className="w-full !bg-primary border-none rounded focus-visible:!ring-ring">
                         <MultiSelectValue placeholder="Vyber týmy..." overflowBehavior="wrap-when-open" />
                     </MultiSelectTrigger>
                     <MultiSelectContent className="w-full rounded">
@@ -290,7 +290,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     <div className={`${(!isFilledAll ? "mb-2" : "max-md:mb-2 mb-8")} text-sm flex flex-row gap-2`}>
                         <Switch
                             id="create-form-send-to-discord"
-                            className="data-[state=checked]:!bg-blue-accent data-[state=unchecked]:bg-secondary *:bg-primary-foreground *:dark:bg-primary-foreground"
+                            className="data-[state=checked]:!bg-blue-accent data-[state=unchecked]:bg-secondary *:bg-primary-foreground *:dark:bg-primary-foreground focus-visible:!ring-ring"
                             checked={createFormSendToDiscord}
                             onCheckedChange={setCreateFormSendToDiscord}
                         />
