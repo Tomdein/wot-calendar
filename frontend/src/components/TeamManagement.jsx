@@ -324,10 +324,10 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             {...props}>
             {/* Header */}
             <div className="flex justify-between items-center">
-                <h2 className="text-xl font-bold text-white">Team Management</h2>
+                <h2 className="text-xl font-bold text-foreground">Team Management</h2>
                 <Button
                     onClick={() => setShowCreateModal(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-white transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-green hover:bg-green-accent rounded text-white transition-colors"
                 >
                     <PlusIcon className="w-4 h-4" />
                     Create Team
@@ -335,21 +335,21 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             </div>
 
             {/* Teams List */}
-            <div className="bg-gray-800 rounded overflow-hidden">
-                <div className="px-6 py-4 bg-gray-700 border-b border-gray-600">
-                    <h3 className="text-lg font-medium text-white">Teams ({teams.length})</h3>
+            <div className="bg-primary rounded overflow-hidden">
+                <div className="px-6 py-4 bg-secondary border-b border-tertiary">
+                    <h3 className="text-lg font-medium text-foreground">Teams ({teams.length})</h3>
                 </div>
                 <ScrollOrDiv className={TeamManagementVariants({ variant, size, isMobile })}>
                     {teams.map((team) => (
-                        <div key={team.id} className="TeamManagement-Team pl-6 py-4 flex items-center justify-between bg-transparent hover:bg-gray-700 transition-colors">
+                        <div key={team.id} className="TeamManagement-Team pl-6 py-4 flex items-center justify-between bg-transparent hover:bg-secondary/50 transition-colors">
                             <div className="min-w-0 flex items-center gap-4 overflow-x-hidden">
                                 <div
-                                    className="w-6 min-w-6 h-6 rounded border-2 border-gray-400/50"
+                                    className="w-6 min-w-6 h-6 rounded border-2 border-secondary-foreground/50"
                                     style={{ backgroundColor: team.color }}
                                 />
                                 <div className="min-w-0">
-                                    <h4 className="text-white font-medium overflow-x-hidden text-ellipsis">{team.name}</h4>
-                                    <p className="text-gray-400 text-sm">ID: {team.id}</p>
+                                    <h4 className="text-foreground font-medium overflow-x-hidden text-ellipsis">{team.name}</h4>
+                                    <p className="text-secondary-foreground text-sm">ID: {team.id}</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2 mr-2">
@@ -379,7 +379,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                         </div>
                     ))}
                     {teams.length === 0 && (
-                        <div className="px-6 py-8 text-center text-gray-400">
+                        <div className="px-6 py-8 text-center text-secondary-foreground">
                             No teams found. Create your first team!
                         </div>
                     )}
@@ -388,9 +388,9 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
 
             {/* Create Team Modal */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="bg-gray-800 rounded p-6 w-full max-w-2xl border-none">
+                <DialogContent className="bg-primary rounded p-6 w-full max-w-2xl border-none">
                     <DialogHeader>
-                        <DialogTitle className="text-lg font-bold text-white">Create New Team</DialogTitle>
+                        <DialogTitle className="text-lg font-bold text-foreground">Create New Team</DialogTitle>
                         <DialogDescription>
                             Fill in the details below to create a new team.
                         </DialogDescription>
@@ -400,29 +400,29 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-1">Team Name</label>
+                            <label className="block text-sm font-medium text-primary-foreground mb-1">Team Name</label>
                             <Input
                                 type="text"
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full px-3 py-2 bg-secondary border border-secondary rounded text-primary-foreground focus:outline-none focus:ring-1 focus:ring-blue-accent"
                                 placeholder="Enter team name"
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-1">Team Color</label>
+                            <label className="block text-sm font-medium text-primary-foreground mb-1">Team Color</label>
                             <div className="flex items-center gap-2">
                                 <Input
                                     type="color"
                                     value={formData.color}
                                     onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                                    className="w-12 h-8 rounded border border-gray-600 bg-gray-700"
+                                    className="w-12 h-8 rounded border border-secondary bg-secondary"
                                 />
                                 <Input
                                     type="text"
                                     value={formData.color}
                                     onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                                    className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="flex-1 px-3 py-2 bg-secondary border border-tertiary rounded text-primary-foreground focus:outline-none focus:ring-1 focus:ring-blue-accent"
                                 />
                             </div>
                         </div>
@@ -431,14 +431,14 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                     <div className="flex gap-3 mt-6">
                         <Button
                             onClick={() => setShowEditModal(false)}
-                            className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded text-white  bg-transparent hover:bg-tertiary transition-colors"
+                            className="flex-1 px-4 py-2 bg-secondary hover:bg-tertiary rounded text-foreground transition-colors"
                         >
                             Cancel
                         </Button>
                         <Button
                             onClick={handleUpdateTeam}
                             disabled={loading || !formData.name.trim()}
-                            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-white  bg-transparent hover:bg-tertiary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 px-4 py-2 bg-blue hover:bg-blue-accent rounded text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? "Updating..." : "Update"}
                         </Button>
@@ -454,9 +454,9 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
 
             {/* Edit Team Modal */}
             <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
-                <DialogContent className="bg-gray-800 rounded p-6 w-full max-w-2xl border-none">
+                <DialogContent className="bg-primary rounded p-6 w-full max-w-2xl border-none">
                     <DialogHeader>
-                        <DialogTitle className="text-lg font-bold text-white"> Edit Team - {selectedTeam?.name}</DialogTitle>
+                        <DialogTitle className="text-lg font-bold text-foreground"> Edit Team - {selectedTeam?.name}</DialogTitle>
                         <DialogDescription>
                             Edit the details of the team below.
                         </DialogDescription>
@@ -466,29 +466,29 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-1">Team Name</label>
+                            <label className="block text-sm font-medium text-primary-foreground mb-1">Team Name</label>
                             <Input
                                 type="text"
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full px-3 py-2 bg-secondary border border-tertiary rounded text-primary-foreground focus:outline-none focus:ring-1 focus:ring-blue"
                                 placeholder="Enter team name"
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-300 mb-1">Team Color</label>
+                            <label className="block text-sm font-medium text-primary-foreground mb-1">Team Color</label>
                             <div className="flex items-center gap-2">
                                 <Input
                                     type="color"
                                     value={formData.color}
                                     onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                                    className="w-12 h-8 rounded border border-gray-600 bg-gray-700"
+                                    className="w-12 h-8 rounded border border-tertiary bg-secondary"
                                 />
                                 <Input
                                     type="text"
                                     value={formData.color}
                                     onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                                    className="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="flex-1 px-3 py-2 bg-secondary border border-tertiary rounded text-primary-foreground focus:outline-none focus:ring-1 focus:ring-blue"
                                 />
                             </div>
                         </div>
@@ -497,14 +497,14 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                     <div className="flex gap-3 mt-6">
                         <Button
                             onClick={() => setShowEditModal(false)}
-                            className="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded text-white  bg-transparent hover:bg-tertiary transition-colors"
+                            className="flex-1 px-4 py-2 bg-secondary hover:bg-tertiary rounded text-primary-foreground transition-colors"
                         >
                             Cancel
                         </Button>
                         <Button
                             onClick={handleUpdateTeam}
                             disabled={loading || !formData.name.trim()}
-                            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-white  bg-transparent hover:bg-tertiary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 px-4 py-2 bg-blue hover:bg-blue-accent rounded text-primary-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? "Updating..." : "Update"}
                         </Button>
@@ -520,9 +520,9 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
 
             {/* Team Members Modal */}
             <Dialog open={showMembersModal} onOpenChange={setShowMembersModal}>
-                <DialogContent className="bg-gray-800 rounded p-6 w-full max-w-2xl border-none">
+                <DialogContent className="bg-primary rounded p-6 w-full max-w-2xl border-none">
                     <DialogHeader>
-                        <DialogTitle className="text-lg font-bold text-white"> Manage Members - {selectedTeam?.name}</DialogTitle>
+                        <DialogTitle className="text-lg font-bold text-foreground"> Manage Members - {selectedTeam?.name}</DialogTitle>
                         <DialogDescription>
                             Add or remove members from the team.
                         </DialogDescription>
@@ -532,14 +532,14 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <h3 className="text-white font-medium mb-3">Current Members ({teamMembers.length})</h3>
-                            <div className="bg-gray-700 rounded max-h-64 overflow-y-auto">
+                            <h3 className="text-primary-foreground font-medium mb-3">Current Members ({teamMembers.length})</h3>
+                            <div className="bg-secondary rounded max-h-64 overflow-y-auto">
                                 {teamMembers.map((member) => (
-                                    <div key={member.id} className="px-4 py-3 flex items-center justify-between border-b border-gray-600 last:border-b-0">
-                                        <span className="text-white">{member.nick || member.name}</span>
+                                    <div key={member.id} className="px-4 py-3 flex items-center justify-between border-b border-tertiary last:border-b-0">
+                                        <span className="text-primary-foreground">{member.nick || member.name}</span>
                                         <Button
                                             onClick={() => handleRemoveMember(member.id)}
-                                            className="p-1 text-red-400 hover:text-red-300  bg-transparent hover:bg-tertiary transition-colors"
+                                            className="p-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
                                             disabled={loading}
                                         >
                                             <XMarkIcon className="w-4 h-4 stroke-current stroke-2" />
@@ -547,21 +547,21 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                     </div>
                                 ))}
                                 {teamMembers.length === 0 && (
-                                    <div className="px-4 py-6 text-center text-gray-400">
+                                    <div className="px-4 py-6 text-center text-secondary-foreground">
                                         No members in this team
                                     </div>
                                 )}
                             </div>
                         </div>
                         <div>
-                            <h3 className="text-white font-medium mb-3">Add Members ({availableUsers.length})</h3>
-                            <div className="bg-gray-700 rounded max-h-64 overflow-y-auto">
+                            <h3 className="text-primary-foreground font-medium mb-3">Add Members ({availableUsers.length})</h3>
+                            <div className="bg-secondary rounded max-h-64 overflow-y-auto">
                                 {availableUsers.map((user) => (
-                                    <div key={user.id} className="px-4 py-3 flex items-center justify-between border-b border-gray-600 last:border-b-0">
-                                        <span className="text-white">{user.nick}</span>
+                                    <div key={user.id} className="px-4 py-3 flex items-center justify-between border-b border-tertiary last:border-b-0">
+                                        <span className="text-primary-foreground">{user.nick}</span>
                                         <Button
                                             onClick={() => handleAddMember(user.id)}
-                                            className="p-1 text-green-400 hover:text-green-300  bg-transparent hover:bg-tertiary transition-colors"
+                                            className="p-1 text-green hover:text-green-accent bg-transparent hover:bg-transparent transition-colors"
                                             disabled={loading}
                                         >
                                             <PlusIcon className="w-4 h-4 stroke-current stroke-2" />
@@ -569,7 +569,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                     </div>
                                 ))}
                                 {availableUsers.length === 0 && (
-                                    <div className="px-4 py-6 text-center text-gray-400">
+                                    <div className="px-4 py-6 text-center text-secondary-foreground">
                                         All users are already members
                                     </div>
                                 )}
