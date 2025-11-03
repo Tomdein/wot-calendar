@@ -100,7 +100,7 @@ export default function MarkdownEditor({ vars, markdown, setMarkdown }) {
 
                     <div className="relative w-full">
                         <Textarea
-                            className="w-full field-sizing-content p-2 rounded border border-primary bg-gray-800 text-white pr-10"
+                            className="w-full field-sizing-content p-2 rounded border border-primary !ring-secondary bg-gray-800 text-white pr-10"
                             value={markdown}
                             onChange={(e) => setMarkdown(e.target.value)}
                             onSelect={(event) => { emojiCursorPos.current = event.target.selectionStart; }}
