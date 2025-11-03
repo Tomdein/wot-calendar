@@ -7,8 +7,8 @@ import { Separator } from "@/components/ui/separator.tsx";
 
 import { UserGroupIcon, UsersIcon } from '@heroicons/react/24/solid';
 
-import TeamManagement from "./TeamManagement";
-import UserManagement from "./UserManagement";
+import TeamManagement from "@/components/TeamManagement";
+import UserManagement from "@/components/UserManagement";
 
 export default function AdminPanel({ open, setOpen }) {
     const [selectedTab, setSelectedTab] = useState(0);

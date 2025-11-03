@@ -12,7 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area.tsx"
 
 import { TrashIcon, PencilSquareIcon, PlusIcon, UserPlusIcon, XMarkIcon } from '@heroicons/react/24/solid';
 
-import { API_URL } from "../utils/const";
+import { API_URL } from "@/utils/const";
 
 const TeamManagementVariants = cva("", {
     variants: {
