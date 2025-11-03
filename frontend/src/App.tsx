@@ -31,7 +31,7 @@ import { Toaster } from "@/components/ui/sonner.tsx";
 
 // Components
 import EventModal from "./components/EventModal";
-import NickModal from "./components/NickModal";
+import NickModal from "./components/NickModal.tsx";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import ContextMenu from "./components/ContextMenu";
 import TokenSender from "./components/token/tokenSender";
@@ -517,18 +517,15 @@ export default function App() {
 
               {/* Nick Modal props: show, onClose, nick, setNick, setIsAdmin, API_URL */}
               <NickModal
-                show={showNickModal}
-                onClose={() => { setShowNickModal(false); }}
-                nick={nick}
-                setNick={(nick) => { dispatch(setNick(nick)); }}
-                className="z-100"
+                open={showNickModal}
+                setOpen={setShowNickModal}
+                nick={{ nick: nick, setNick: (nick) => { dispatch(setNick(nick)); } }}
               />
 
               <MessageModal
                 isDefaultMessage={true}
                 open={showDefaultMessageModal}
                 setOpen={setShowDefaultMessageModal}
-                className="z-100"
               />
 
               {/* EventModal props: show, onClose, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn */}
