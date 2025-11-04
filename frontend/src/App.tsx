@@ -38,6 +38,7 @@ import TokenSender from "./components/token/tokenSender";
 import AdminPanel from "./components/AdminPanel";
 import MessageModal from "./components/MessageModal.tsx";
 import SidebarApp from "./components/SidebarApp.tsx";
+import EventCard from "./components/event/EventCard.tsx";
 
 import { handleDeleteEvent, sendToDiscord } from "./utils/handlersDiscord";
 
