@@ -259,6 +259,72 @@ export default function App() {
               </div>
             }
 
+            <EventCard date={new Date()} events={[{
+              "id": 2,
+              "deleted": false,
+              "event_at": new Date("2025-11-11 20:00:00+00"),
+              "event_to": new Date("2025-11-11 22:00:00+00"),
+              "event": {
+                "type": "Ofenzívy",
+                "type_id": 3,
+              },
+              "team": { "id": 1 },
+              "created_eventEdit_id": null,
+              "last_modified_eventEdit_id": null,
+              "last_modified_eventEdit_id_nonuser": null,
+              "discord_event": {
+                "discord_event_id": null,
+                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_event": null,
+                "guild_id": null,
+                "channel_id": null,
+                "message_id": null,
+              }
+            }, {
+              "id": 3,
+              "deleted": false,
+              "event_at": new Date("2025-11-11 20:00:00+00"),
+              "event_to": new Date("2025-11-11 22:00:00+00"),
+              "event": {
+                "type": "Šarvátky (SH8)",
+                "type_id": 2,
+              },
+              "team": { "id": 2 },
+              "created_eventEdit_id": null,
+              "last_modified_eventEdit_id": null,
+              "last_modified_eventEdit_id_nonuser": null,
+              "discord_event": {
+                "discord_event_id": null,
+                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_event": null,
+                "guild_id": null,
+                "channel_id": null,
+                "message_id": null,
+              }
+            }, {
+              "id": 4,
+              "deleted": false,
+              "event_at": new Date("2025-11-11 20:00:00+00"),
+              "event_to": new Date("2025-11-11 22:00:00+00"),
+              "event": {
+                "type": "Šarvátky (SH8)",
+                "type_id": 2,
+              },
+              "team": { "id": 2 },
+              "created_eventEdit_id": null,
+              "last_modified_eventEdit_id": null,
+              "last_modified_eventEdit_id_nonuser": null,
+              "discord_event": {
+                "discord_event_id": null,
+                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_event": null,
+                "guild_id": null,
+                "channel_id": null,
+                "message_id": null,
+              }
+            }]} />
+
+
             <AdminPanel open={showAdminPanel} setOpen={setShowAdminPanel} />
             <div className="bg-gray-900 text-white px-4 pb-4">
               {/* TODO: md:items-center instead of flex-col or not */}
