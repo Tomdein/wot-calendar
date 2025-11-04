@@ -4,6 +4,7 @@ import { api } from "./api";
 import tokenReducer from "@/components/token/tokenSlice";
 import authReducer from "@/components/nick/authSlice";
 import eventReducer from "@/components/event/eventSlice";
+import eventTypesReducer from "@/components/event/eventTypesSlice.tsx";
 import usersOnlineReducer from "@/components/users/usersOnlineSlice";
 import heartbeatsReducer from "@/components/general-info/heartbeatsSlice";
 
@@ -18,6 +19,7 @@ export const store = configureStore({
         token: tokenReducer,
         auth: authReducer,
         events: eventReducer,
+        eventTypes: eventTypesReducer,
         general: generalReducer,
     },
     middleware: (getDefaultMiddleware) =>
