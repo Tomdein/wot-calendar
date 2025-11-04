@@ -213,6 +213,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                             onSelect={(currentValue) => {
                                                 setValueSelectEventType(Number(currentValue) === valueSelectEventType ? null : Number(currentValue))
                                                 setOpenSelectEventType(false)
+                                                setEvent({ ...event, type: eventTypesConst.find((type) => type.value === Number(currentValue)).label, type_id: Number(currentValue) })
                                             }}
                                         >
                                             {eventType.label}

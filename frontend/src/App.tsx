@@ -61,7 +61,7 @@ export default function App() {
   // Event form state
   const [editEvent, setEditEvent] = useState({
     id: "", event_at: (() => { var d = new Date(); d.setHours(19, 50, 0, 0); return d; })(),
-    type: "", type_id: null, team: null, commander: nick, created_by: "", last_modified_by: "",
+    type: "", type_id: null, commander: nick, created_by: "", last_modified_by: "",
     discord_url: "", message: localStorage.getItem("defaultMessage") || "",
     selectedTeams: [] // For UI multi-select support
   });
