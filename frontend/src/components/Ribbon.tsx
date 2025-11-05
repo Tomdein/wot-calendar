@@ -21,7 +21,11 @@ import { Slot } from "@radix-ui/react-slot"
  *
  * -------------------------------------------------------------------------------- */
 
-export const RibbonContainer = ({ asChild, className, ...props }) => {
+export const RibbonContainer = ({ asChild, className, ...props }
+    : React.ComponentProps<"div"> & {
+        asChild?: boolean
+    }
+) => {
     const Comp = asChild ? Slot : "div";
     return (
         <Comp
@@ -32,7 +36,10 @@ export const RibbonContainer = ({ asChild, className, ...props }) => {
     );
 };
 
-export const RibbonContent = ({ asChild, className, ...props }) => {
+export const RibbonContent = ({ asChild, className, ...props }
+    : React.ComponentProps<"div"> & {
+        asChild?: boolean
+    }) => {
     const Comp = asChild ? Slot : "div";
     return (
         <Comp
@@ -46,7 +53,19 @@ export const RibbonContent = ({ asChild, className, ...props }) => {
 export const RightCornerRibbon = ({ children, hidden = false, withStripes = false, animate = false, hoverScale = 1.2,
     ribbonHeight = 31, ribbonWidth = 99, stripeHeight = 10,
     className = "", classNameRibbon = "", classNameStripe = "", ...props
-}) => {
+}
+    : React.ComponentProps<"div"> & {
+        hidden?: boolean
+        withStripes?: boolean
+        animate?: boolean
+        hoverScale?: number
+        ribbonHeight?: number
+        ribbonWidth?: number
+        stripeHeight?: number
+        className?: string
+        classNameRibbon?: string
+        classNameStripe?: string
+    }) => {
     // Take centered coordinates -> Edge is [-w/2, h/2] without stripes, [-w/2, h/2 + stripeHeight] with stripes
     // Take rotation matrix for 45 degrees -> [x', y'] = 1/√2[1,-1; 1,1] and solve for y' = 0 -> your shift for both x, y
     const shiftNoStripes = Math.round((-ribbonHeight + ribbonWidth) / (2 * Math.sqrt(2)));
