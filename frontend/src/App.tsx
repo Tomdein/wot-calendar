@@ -21,7 +21,7 @@ import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons
 import { FaDiscord, FaAngleDoubleUp, FaAngleDoubleDown } from "react-icons/fa";
 import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
-import { RibbonContainer, RightCornerRibbon } from "./components/Ribbon.tsx";
+import { RibbonContainer, CornerRibbon } from "./components/Ribbon.tsx";
 
 import defaultTheme from 'tailwindcss/defaultTheme'
 
@@ -558,7 +558,7 @@ export default function App() {
                                   }
                                 </div>
 
-                                <RightCornerRibbon hidden={!event?.discord_url} withStripes animate className="z-15"
+                                <CornerRibbon hidden={!event?.discord_url} position="topRight" withStripes animate className="z-15"
                                   classNameRibbon="fill-indigo-500 group-hover:fill-blue-500"
                                   classNameStripe="fill-indigo-700 group-hover:fill-blue-700"
                                   ribbonHeight={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 21 : undefined}
@@ -569,7 +569,7 @@ export default function App() {
                                   <div className="flex items-center justify-center">
                                     <FaDiscord className="inline h-4 w-4 text-white" />
                                   </div>
-                                </RightCornerRibbon>
+                                </CornerRibbon>
                               </RibbonContainer>
                             </a>
                           </ContextMenu>
