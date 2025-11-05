@@ -110,6 +110,7 @@ export const CornerRibbon = ({ children, position, hidden = false, withStripes =
                 ["--txh" as string]: `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
                 ["--tyh" as string]: `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
                 ["--s" as string]: hoverScale,
+                ["--s2" as string]: 1 + (hoverScale - 1) / 2,
             }}
             {...props}
         >
@@ -120,7 +121,7 @@ export const CornerRibbon = ({ children, position, hidden = false, withStripes =
                     {withStripes ? <polygon points={`${ribbonWidth} 0, ${ribbonWidth} ${stripeHeight}, ${ribbonWidth - stripeHeight} ${stripeHeight}`} /> : <></>}
                 </svg>
                 {/* Shadow */}
-                <svg height={ribbonHeight} width={ribbonWidth} className="absolute fill-gray-900 opacity-50 origin-bottom scale-100 transition duration-300 group-hover/ribbon:scale-[var(--s)]">
+                <svg height={ribbonHeight} width={ribbonWidth} className="absolute fill-gray-900 opacity-50 origin-bottom scale-100 transition duration-300 group-hover/ribbon:scale-y-[var(--s)] group-hover/ribbon:scale-x-[var(--s2)]">
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Ribbon */}
