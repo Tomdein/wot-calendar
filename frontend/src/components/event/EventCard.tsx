@@ -69,7 +69,9 @@ export default function EventCard(props: EventCardProps) {
   // const cachedValue = useMemo(calculateValue, dependencies)
   // const cachedValue = useMemo(calculateValue, date)
   const itemsRef = useRef<Array<HTMLButtonElement | null>>([]);
+  const ribbonsRef = useRef<Array<HTMLDivElement | null>>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [ribbonFocused, setRibbonFocused] = useState(false);
 
   // Focus first element immediately when mounted
   useEffect(() => {
@@ -80,27 +82,57 @@ export default function EventCard(props: EventCardProps) {
 
   // Focus the new element when index changes
   useEffect(() => {
-    const el = itemsRef.current[currentIndex];
-    if (el) el.focus();
+    itemsRef.current[currentIndex]?.focus();
   }, [currentIndex]);
 
+  // Focus the ribbon when ribbon is focused
+  useEffect(() => {
+    if (!!ribbonFocused) {
+      ribbonsRef.current[currentIndex]?.focus();
+    }
+    else {
+      itemsRef.current[currentIndex]?.focus();
+    }
+  }, [ribbonFocused]);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      setCurrentIndex((prev) => (prev + 1) % itemsRef.current.length);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      setCurrentIndex((prev) => (prev - 1 + itemsRef.current.length) % itemsRef.current.length);
-    } else if (e.key === "Home") {
+    if (orientation === "horizontal") {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setCurrentIndex((prev) => (prev - 1 + itemsRef.current.length) % itemsRef.current.length);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setCurrentIndex((prev) => (prev + 1) % itemsRef.current.length);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setRibbonFocused(true);
+      }
+    }
+
+    if (e.key === "Home") {
       e.preventDefault();
       setCurrentIndex(0);
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      setCurrentIndex(0);
-      itemsRef.current[0]?.blur();
     } else if (e.key === "End") {
       e.preventDefault();
       setCurrentIndex(itemsRef.current.length - 1);
+    }
+    else if (e.key === "Escape") {
+      e.preventDefault();
+      setRibbonFocused(false);
+      setCurrentIndex(0);
+      itemsRef.current[0]?.blur();
+    }
+  };
+
+  const handleKeyDownRibbon = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (orientation === "horizontal") {
+      if (e.key === "Enter" || e.key === "Space") {
+        e.preventDefault();
+        console.warn("Ribbon action not implemented yet.");
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setRibbonFocused(false);
+      }
     }
   };
 
@@ -181,7 +213,7 @@ export default function EventCard(props: EventCardProps) {
                 data-event-type-id={ev.event.type_id}
                 data-event-type-name={evType.name}
                 data-event-deleted={ev.deleted ? "true" : "false"}
-                tabIndex={i === currentIndex ? 0 : -1}
+                tabIndex={i === currentIndex && !ribbonFocused ? 0 : -1}
                 aria-label={`Event ${ev.id} ${evType.name} ${ev.event_at}`}
                 onKeyDown={handleKeyDown}
                 onClick={() => onOpen([ev])}
@@ -227,11 +259,19 @@ export default function EventCard(props: EventCardProps) {
                   </div>
                 </RibbonContent>
 
-                <CornerRibbon hidden={false} position="topRight" withStripes animate
+                <CornerRibbon
+                  ref={(el) => { ribbonsRef.current[i] = el; return; }} // return needed as TS expects to return void
+                  hidden={false}
+                  tabIndex={i === currentIndex && !!ribbonFocused ? 0 : -1}
+                  position="topRight"
+                  withStripes
+                  animate
+                  className="focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0"
                   classNameRibbon="fill-discord group-hover/ribbon:fill-discord-accent"
                   classNameStripe="fill-discord-dark group-hover/ribbon:fill-discord"
                   ribbonHeight={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 21 : 15}
                   ribbonWidth={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 80 : 50}
+                  onKeyDown={handleKeyDownRibbon}
                 // onClick={() => window.open(event?.discord_url, "_blank")}
                 // onClick={() => window.open(event?.discord_url.replace("https://discord.com", "discord://"), "_blank")}
                 >
