@@ -50,11 +50,31 @@ export const RibbonContent = ({ asChild, className, ...props }
     );
 };
 
-export const RightCornerRibbon = ({ children, hidden = false, withStripes = false, animate = false, hoverScale = 1.2,
+const CornerRibbonVariants = cva("absolute flex justify-center items-center cursor-pointer", {
+    variants: {
+        position: {
+            topLeft: "top-(--t) left-(--l) rotate-135",
+            topRight: "top-(--t) right-(--r) -rotate-135",
+            bottomLeft: "bottom-(--b) left-(--l) rotate-45",
+            bottomRight: "bottom-(--b) right-(--r) -rotate-45",
+        },
+        animate: {
+            true: "transition duration-200 ease-in-out group-hover/ribbon:translate-x-(--txh) group-hover/ribbon:translate-y-(--tyh) group-hover/ribbon:scale-(--s)",
+            false: "",
+        },
+    },
+    defaultVariants: {
+        position: "topRight",
+        animate: false,
+    },
+});
+
+export const CornerRibbon = ({ children, position, hidden = false, withStripes = false, animate, hoverScale = 1.2,
     ribbonHeight = 31, ribbonWidth = 99, stripeHeight = 10,
     className, classNameRibbon, classNameStripe, ...props
 }
     : React.ComponentProps<"div"> & {
+        position: "topLeft" | "topRight" | "bottomLeft" | "bottomRight"
         hidden?: boolean
         withStripes?: boolean
         animate?: boolean
@@ -74,18 +94,19 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
     const shiftStripesHover = Math.round((-ribbonHeight + ribbonWidth - 2 * stripeHeight) * hoverScale / (2 * Math.sqrt(2)));
     const ribbonMaxWidth = ribbonWidth - ribbonHeight;
 
+    const rotateContent = position === "topLeft" || position === "topRight" ? "rotate-180" : "";
+
     if (hidden) {
         return null;
     }
 
     return (
-        <div data-slot="ribbon" className={cn(`absolute flex justify-center items-center -rotate-45 cursor-pointer transition duration-300 ease-in-out
-                bottom-[var(--b)] right-[var(--r)]
-                ${animate ? "group-hover/ribbon:translate-x-[var(--txh)] group-hover/ribbon:translate-y-[var(--tyh)] group-hover/ribbon:scale-[var(--s)]" : ""}
-                `, className)}
+        <div data-slot="ribbon" className={cn(CornerRibbonVariants({ position, animate }), className)}
             style={{
                 ["--b" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
+                ["--t" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
                 ["--r" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
+                ["--l" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
                 ["--txh" as string]: `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
                 ["--tyh" as string]: `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
                 ["--s" as string]: hoverScale,
@@ -107,7 +128,7 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Content */}
-                <div className={`absolute box-border px-2 overflow-hidden`}
+                <div className={`absolute box-border px-2 overflow-hidden ${rotateContent}`}
                     style={{ maxWidth: ribbonMaxWidth, maxHeight: ribbonHeight }}>
                     {children}
                 </div>
