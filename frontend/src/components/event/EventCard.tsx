@@ -11,24 +11,28 @@ const eventTypes: EventTypesType[] = [
   {
     "id": 0,
     "name": "Unknown",
+    "name_short": "--",
     "color": "#FFFFFF",
     "image_url": "emblem_195x195.png"
   },
   {
     "id": 1,
     "name": "Šarvátky (SH10)",
+    "name_short": "SH10",
     "color": "#FF00FF",
     "image_url": "/bg-advances.png"
   },
   {
     "id": 2,
     "name": "Šarvátky (SH8)",
+    "name_short": "SH8",
     "color": "#FFFF00",
     "image_url": "/bg-advances.png"
   },
   {
     "id": 3,
     "name": "Ofenzívy",
+    "name_short": "Of",
     "color": "#00FFFF",
     "image_url": "/bg-stronghold.jpg"
   }
@@ -52,10 +56,10 @@ const teams: TeamType[] = [
   }
 ];
 
-type EventCardProps = { date: Date, orientation: "vertical" | "horizontal", imgPos: "centered" | "uncentered" } & { events?: Array<EventType> } & React.HTMLAttributes<HTMLDivElement>;
+type EventCardProps = { date: Date, orientation: "vertical" | "horizontal", imgPos: "centered" | "uncentered", colorEventName: boolean } & { events?: Array<EventType> } & React.HTMLAttributes<HTMLDivElement>;
 
 export default function EventCard(props: EventCardProps) {
-  const { date, orientation = "horizontal", imgPos = "centered", events: events, className, ...propsEvent } = props;
+  const { date, orientation = "horizontal", imgPos = "centered", colorEventName = true, events: events, className, ...propsEvent } = props;
 
   // const cachedValue = useMemo(calculateValue, dependencies)
   // const cachedValue = useMemo(calculateValue, date)
@@ -128,10 +132,6 @@ export default function EventCard(props: EventCardProps) {
       data-num-events={N}
       aria-label={`Event card at ${date}`}
       className="relative m-4 size-30 bg-primary rounded"
-    //   onClick={() => onOpen(events)}
-    //   onKeyDown={(e) => {
-    //     if (e.key === "Enter" || e.key === " ") onOpen(events);
-    //   }}
     >
 
       {/* slices - new stacking order [relative z-0] - */}
@@ -160,7 +160,8 @@ export default function EventCard(props: EventCardProps) {
             }
           }
 
-          const evType = eventTypes.find(et => et.id === ev.event.type_id) ?? { "name": "Event", "image_url": "emblem_195x195.png", "color": "#FF8904" }; // orange-400
+          const evType = eventTypes.find(et => et.id === ev.event.type_id) ?? { "name": "Event", "name_short": "Ev", "image_url": "emblem_195x195.png", "color": "#FF8904" }; // orange-400
+          const evTeam = teams.find(t => t.id === ev.team.id) ?? { id: 0, name: "Team", color: "#f00" }; // gray-500
 
           return (
             <button
@@ -176,8 +177,6 @@ export default function EventCard(props: EventCardProps) {
               data-event-deleted={ev.deleted ? "true" : "false"}
               tabIndex={i === currentIndex ? 0 : -1}
               aria-label={`Event ${ev.id} ${evType.name} ${ev.event_at}`}
-              tabIndex={i === currentIndex ? 0 : -1}
-              aria-selected={i === currentIndex}
               onKeyDown={handleKeyDown}
               onClick={() => onOpen([ev])}
               className={`
@@ -194,10 +193,14 @@ export default function EventCard(props: EventCardProps) {
               <div
                 className={`
                   size-full bg-cover pointer-events-auto
-                  relative
+                  relative [contain:layout]
+                  before:bg-black/30
+                  before:fixed before:inset-0 before:rounded-xs
+                  before:transition-all before:duration-200 before:ease-in-out
+                  hover:before:bg-black/15 group-focus/slice:before:bg-black/15
                   after:absolute after:inset-x-2/10 after:bottom-1/10
                   after:h-1/15 after:bg-(--team-color)
-                  after:rounded-xs
+                  after:rounded-xs after:z-2
                   `}
                 role="img"
                 aria-label={`${evType.name} ${ev.event_at ?? ""}`}
@@ -206,8 +209,15 @@ export default function EventCard(props: EventCardProps) {
                   backgroundPosition: bgPos,
                   boxShadow: "0 6px 18px rgba(2,6,23,0.6)",
                   ["--team-color" as string]: evType.color,
+                  ["--event-color" as string]: evTeam.color,
                 }}
-              />
+              >
+                <div className={`mx-[2px] h-2/3 flex flex-col items-center justify-center absolute inset-0 overflow-hidden`}>
+                  <span className={`${colorEventName ? 'text-(--event-color)/80' : ''} text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out`}>{evType.name_short}</span>
+                  <span className="text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out">{format(new Date(ev.event_at), "HH:mm")}</span>
+                  <span className="text-xs italic group-hover/slice:text-base transition-all duration-200 ease-in-out">{ev.team.commander ? ev.team.commander : ""}</span>
+                </div>
+              </div>
             </button>
           );
         })}

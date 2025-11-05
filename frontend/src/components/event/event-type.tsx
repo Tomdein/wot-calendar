@@ -89,6 +89,7 @@ type EventPatchBaseType = {
 export type EventTypesType = {
     id: number;
     name: string;
+    name_short: string;
     color: string;
     image_url: string | null;
 };
