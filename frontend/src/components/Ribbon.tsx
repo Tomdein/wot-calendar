@@ -1,4 +1,4 @@
-import { twMerge } from 'tailwind-merge';
+import { cn } from '@/lib/utils';
 
 import { Slot } from "@radix-ui/react-slot"
 
@@ -30,7 +30,7 @@ export const RibbonContainer = ({ asChild, className, ...props }
     return (
         <Comp
             data-slot="ribbon-container"
-            className={twMerge(`relative size-full group/ribbon ${className}`)}
+            className={cn("relative size-full group/ribbon", className)}
             {...props}
         />
     );
@@ -44,7 +44,7 @@ export const RibbonContent = ({ asChild, className, ...props }
     return (
         <Comp
             data-slot="ribbon-content"
-            className={twMerge(`relative ${className}`)}
+            className={cn("relative", className)}
             {...props}
         />
     );
@@ -52,7 +52,7 @@ export const RibbonContent = ({ asChild, className, ...props }
 
 export const RightCornerRibbon = ({ children, hidden = false, withStripes = false, animate = false, hoverScale = 1.2,
     ribbonHeight = 31, ribbonWidth = 99, stripeHeight = 10,
-    className = "", classNameRibbon = "", classNameStripe = "", ...props
+    className, classNameRibbon, classNameStripe, ...props
 }
     : React.ComponentProps<"div"> & {
         hidden?: boolean
@@ -79,11 +79,10 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
     }
 
     return (
-        <div data-slot="ribbon" className={twMerge(`absolute flex justify-center items-center -rotate-45 cursor-pointer transition duration-300 ease-in-out
+        <div data-slot="ribbon" className={cn(`absolute flex justify-center items-center -rotate-45 cursor-pointer transition duration-300 ease-in-out
                 bottom-[var(--b)] right-[var(--r)]
                 ${animate ? "group-hover/ribbon:translate-x-[var(--txh)] group-hover/ribbon:translate-y-[var(--tyh)] group-hover/ribbon:scale-[var(--s)]" : ""}
-                ${className}
-                `)}
+                `, className)}
             style={{
                 ["--b" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
                 ["--r" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
@@ -95,7 +94,7 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
         >
             <div className="relative z-0 flex justify-center items-center stroke-0">
                 {/* Stripes */}
-                <svg height={ribbonHeight} width={ribbonWidth} transform="translate(0,-10)" className={twMerge(`absolute fill-red-900 transition-colors duration-300 group-hover/ribbon:fill-red-700 stroke-0 ${classNameStripe}`)}>
+                <svg height={ribbonHeight} width={ribbonWidth} transform="translate(0,-10)" className={cn(`absolute fill-red-900 transition-colors duration-300 group-hover/ribbon:fill-red-700 stroke-0`, classNameStripe)}>
                     {withStripes ? <polygon points={`0 0, 0 ${stripeHeight}, ${stripeHeight} ${stripeHeight}`} /> : <></>}
                     {withStripes ? <polygon points={`${ribbonWidth} 0, ${ribbonWidth} ${stripeHeight}, ${ribbonWidth - stripeHeight} ${stripeHeight}`} /> : <></>}
                 </svg>
@@ -104,13 +103,13 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Ribbon */}
-                <svg height={ribbonHeight} width={ribbonWidth} className={twMerge(`absolute fill-red-700 transition-colors duration-300 group-hover/ribbon:fill-red-500 ${classNameRibbon}`)}>
+                <svg height={ribbonHeight} width={ribbonWidth} className={cn(`absolute fill-red-700 transition-colors duration-300 group-hover/ribbon:fill-red-500`, classNameRibbon)}>
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Content */}
                 <div className={`absolute box-border px-2 overflow-hidden`}
                     style={{ maxWidth: ribbonMaxWidth, maxHeight: ribbonHeight }}>
-                    <span className="block overflow-hidden">{children}</span>
+                    {children}
                 </div>
             </div>
         </div>
