@@ -85,6 +85,10 @@ export default function EventCard(props: EventCardProps) {
     } else if (e.key === "Home") {
       e.preventDefault();
       setCurrentIndex(0);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      setCurrentIndex(0);
+      itemsRef.current[0]?.blur();
     } else if (e.key === "End") {
       e.preventDefault();
       setCurrentIndex(itemsRef.current.length - 1);
@@ -170,6 +174,7 @@ export default function EventCard(props: EventCardProps) {
               data-event-type-id={ev.event.type_id}
               data-event-type-name={evType.name}
               data-event-deleted={ev.deleted ? "true" : "false"}
+              tabIndex={i === currentIndex ? 0 : -1}
               aria-label={`Event ${ev.id} ${evType.name} ${ev.event_at}`}
               tabIndex={i === currentIndex ? 0 : -1}
               aria-selected={i === currentIndex}
