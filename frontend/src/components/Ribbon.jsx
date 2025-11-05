@@ -40,17 +40,22 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
             {...props}
         >
             <div className="relative flex justify-center items-center stroke-0">
+                {/* Ribbon */}
                 <svg height={ribbonHeight} width={ribbonWidth} className={twMerge(`absolute z-2 fill-red-700 transition-colors duration-300 group-hover:fill-red-500 ${classNameRibbon}`)}>
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
+                {/* Shadow */}
                 <svg height={ribbonHeight} width={ribbonWidth} className="absolute z-1 fill-gray-900 opacity-50 origin-bottom scale-100 transition duration-300 group-hover:scale-[var(--s)]">
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
+                {/* Content */}
                 <div className={`absolute z-3 box-border px-2 overflow-hidden`}
                     style={{ maxWidth: ribbonMaxWidth, maxHeight: ribbonHeight }}>
                     <span className="block overflow-hidden">{children}</span>
                 </div>
             </div>
+
+            {/* Stripes */}
             <svg height={ribbonHeight} width={ribbonWidth} transform="translate(0,-10)" className={twMerge(`absolute fill-red-900 transition-colors duration-300 group-hover:fill-red-700 stroke-0 ${classNameStripe}`)}>
                 {withStripes ? <polygon points={`0 0, 0 ${stripeHeight}, ${stripeHeight} ${stripeHeight}`} /> : <></>}
                 {withStripes ? <polygon points={`${ribbonWidth} 0, ${ribbonWidth} ${stripeHeight}, ${ribbonWidth - stripeHeight} ${stripeHeight}`} /> : <></>}
