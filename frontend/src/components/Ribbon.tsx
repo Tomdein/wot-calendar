@@ -51,7 +51,7 @@ export const RibbonContent = ({ asChild, className, ...props }
     );
 };
 
-const CornerRibbonVariants = cva("absolute flex justify-center items-center cursor-pointer", {
+const CornerRibbonVariants = cva("absolute flex justify-center items-center cursor-pointer transition duration-200 ease-out", {
     variants: {
         position: {
             topLeft: "top-(--t) left-(--l) rotate-135",
@@ -122,18 +122,18 @@ export const CornerRibbon = ({ children, position, hidden = false, withStripes =
             }}
             {...props}
         >
-            <div className="relative z-0 flex justify-center items-center stroke-0">
+            <div className="relative z-0 flex justify-center items-center stroke-0 transition-[inherit] duration-[inherit] ease-[inherit]">
                 {/* Stripes */}
-                <svg height={ribbonHeight} width={ribbonWidth} transform={`translate(0,${-stripeHeight})`} className={cn(`absolute fill-red-900 transition-colors duration-300 group-hover/ribbon:fill-red-700 stroke-0`, classNameStripe)}>
+                <svg height={ribbonHeight} width={ribbonWidth} transform={`translate(0,${-stripeHeight})`} className={cn(`absolute fill-red-900 transition-colors-[inherit] duration-[inherit] ease-[inherit] group-hover/ribbon:fill-red-700 stroke-0`, classNameStripe)}>
                     {withStripes ? <polygon points={`0 0, 0 ${stripeHeight}, ${stripeHeight} ${stripeHeight}`} /> : <></>}
                     {withStripes ? <polygon points={`${ribbonWidth} 0, ${ribbonWidth} ${stripeHeight}, ${ribbonWidth - stripeHeight} ${stripeHeight}`} /> : <></>}
                 </svg>
                 {/* Shadow */}
-                <svg height={ribbonHeight} width={ribbonWidth} className="absolute fill-gray-900 opacity-50 origin-bottom scale-100 transition duration-300 group-hover/ribbon:scale-y-[var(--s)] group-hover/ribbon:scale-x-[var(--s2)]">
+                <svg height={ribbonHeight} width={ribbonWidth} className="absolute fill-gray-900 opacity-50 origin-bottom scale-100 transition-[inherit] duration-[inherit] ease-[inherit] group-hover/ribbon:scale-y-[var(--s)] group-hover/ribbon:scale-x-[var(--s2)]">
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Ribbon */}
-                <svg height={ribbonHeight} width={ribbonWidth} className={cn(`absolute fill-red-700 transition-colors duration-300 group-hover/ribbon:fill-red-500`, classNameRibbon)}>
+                <svg height={ribbonHeight} width={ribbonWidth} className={cn(`absolute fill-red-700 transition-colors-[inherit] duration-[inherit] ease-[inherit] group-hover/ribbon:fill-red-500`, classNameRibbon)}>
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Content */}
