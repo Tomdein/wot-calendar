@@ -75,6 +75,11 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
             {...props}
         >
             <div className="relative z-0 flex justify-center items-center stroke-0">
+                {/* Stripes */}
+                <svg height={ribbonHeight} width={ribbonWidth} transform="translate(0,-10)" className={twMerge(`absolute fill-red-900 transition-colors duration-300 group-hover/ribbon:fill-red-700 stroke-0 ${classNameStripe}`)}>
+                    {withStripes ? <polygon points={`0 0, 0 ${stripeHeight}, ${stripeHeight} ${stripeHeight}`} /> : <></>}
+                    {withStripes ? <polygon points={`${ribbonWidth} 0, ${ribbonWidth} ${stripeHeight}, ${ribbonWidth - stripeHeight} ${stripeHeight}`} /> : <></>}
+                </svg>
                 {/* Shadow */}
                 <svg height={ribbonHeight} width={ribbonWidth} className="absolute fill-gray-900 opacity-50 origin-bottom scale-100 transition duration-300 group-hover/ribbon:scale-[var(--s)]">
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
@@ -89,13 +94,6 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
                     <span className="block overflow-hidden">{children}</span>
                 </div>
             </div>
-
-            {/* Stripes */}
-            <svg height={ribbonHeight} width={ribbonWidth} transform="translate(0,-10)" className={twMerge(`absolute fill-red-900 transition-colors duration-300 group-hover/ribbon:fill-red-700 stroke-0 ${classNameStripe}`)}>
-                {withStripes ? <polygon points={`0 0, 0 ${stripeHeight}, ${stripeHeight} ${stripeHeight}`} /> : <></>}
-                {withStripes ? <polygon points={`${ribbonWidth} 0, ${ribbonWidth} ${stripeHeight}, ${ribbonWidth - stripeHeight} ${stripeHeight}`} /> : <></>}
-            </svg>
-            {/* <span style={{ color: "#ffffffff", fontFamily: "sans" }} className="rightCornerRibbonText">{children}</span> */}
         </div>
     );
 };
