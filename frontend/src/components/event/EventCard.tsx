@@ -1,10 +1,15 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import defaultTheme from 'tailwindcss/defaultTheme'
 
 import { format } from "date-fns";
 
 import { toast } from "sonner";
+import { FaDiscord } from "react-icons/fa";
+
 import type { EventType, EventTypesType } from "@/components/event/event-type.tsx";
 import type { TeamType } from "@/components/teams/team-type.tsx";
+
+import { RibbonContainer, RibbonContent, CornerRibbon } from "@/components/Ribbon";
 
 
 const eventTypes: EventTypesType[] = [
@@ -140,7 +145,7 @@ export default function EventCard(props: EventCardProps) {
         data-num-events={N}
         className={`
           relative z-0
-          flex ${orientation === "horizontal" ? "flex-row" : "flex-col"} gap-0
+          flex ${orientation === "horizontal" ? "flex-row-reverse" : "flex-col"} gap-0
           size-full
       `}
       >
@@ -164,61 +169,79 @@ export default function EventCard(props: EventCardProps) {
           const evTeam = teams.find(t => t.id === ev.team.id) ?? { id: 0, name: "Team", color: "#f00" }; // gray-500
 
           return (
-            <button
-              type="button"
-              key={ev.id}
-              ref={(el) => { itemsRef.current[i] = el; return; }} // return needed as TS expects to return void
-              data-slot="event-card-slice"
-              data-event-id={ev.id}
-              data-slice-index={i}
-              data-team-id={ev.team.id}
-              data-event-type-id={ev.event.type_id}
-              data-event-type-name={evType.name}
-              data-event-deleted={ev.deleted ? "true" : "false"}
-              tabIndex={i === currentIndex ? 0 : -1}
-              aria-label={`Event ${ev.id} ${evType.name} ${ev.event_at}`}
-              onKeyDown={handleKeyDown}
-              onClick={() => onOpen([ev])}
-              className={`
-                group/slice pointer-events-auto cursor-pointer
-                flex-1
-                first:rounded-l last:rounded-r overflow-hidden
-                hover:scale-y-110 hover:flex-2 hover:z-1
-                focus:scale-y-110 focus:flex-2 focus:z-1
-                focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0
-                transition-all duration-200 ease-out
-                `}
-              style={{ ["--team-color" as string]: evType.color + "80" }}
-            >
-              <div
+            <RibbonContainer asChild>
+              <button
+                type="button"
+                key={ev.id}
+                ref={(el) => { itemsRef.current[i] = el; return; }} // return needed as TS expects to return void
+                data-slot="event-card-slice"
+                data-event-id={ev.id}
+                data-slice-index={i}
+                data-team-id={ev.team.id}
+                data-event-type-id={ev.event.type_id}
+                data-event-type-name={evType.name}
+                data-event-deleted={ev.deleted ? "true" : "false"}
+                tabIndex={i === currentIndex ? 0 : -1}
+                aria-label={`Event ${ev.id} ${evType.name} ${ev.event_at}`}
+                onKeyDown={handleKeyDown}
+                onClick={() => onOpen([ev])}
                 className={`
-                  size-full bg-cover pointer-events-auto
-                  relative [contain:layout]
-                  before:bg-black/30
-                  before:fixed before:inset-0 before:rounded-xs
-                  before:transition-all before:duration-200 before:ease-in-out
-                  hover:before:bg-black/15 group-focus/slice:before:bg-black/15
-                  after:absolute after:inset-x-2/10 after:bottom-1/10
-                  after:h-1/15 after:bg-(--team-color)
-                  after:rounded-xs after:z-2
+                  size-full
+                  flex-1
+                  group/slice pointer-events-auto cursor-pointer
+                  first:rounded-l last:rounded-r
+                  hover:scale-y-110 hover:flex-2 hover:z-1
+                  focus:scale-y-110 focus:flex-2 focus:z-1
+                  focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0
+                  transition-all duration-200 ease-out
                   `}
-                role="img"
-                aria-label={`${evType.name} ${ev.event_at ?? ""}`}
-                style={{
-                  backgroundImage: `url("${evType.image_url}")`,
-                  backgroundPosition: bgPos,
-                  boxShadow: "0 6px 18px rgba(2,6,23,0.6)",
-                  ["--team-color" as string]: evType.color,
-                  ["--event-color" as string]: evTeam.color,
-                }}
+                style={{ ["--team-color" as string]: evType.color + "80" }}
               >
-                <div className={`mx-[2px] h-2/3 flex flex-col items-center justify-center absolute inset-0 overflow-hidden`}>
-                  <span className={`${colorEventName ? 'text-(--event-color)/80' : ''} text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out`}>{evType.name_short}</span>
-                  <span className="text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out">{format(new Date(ev.event_at), "HH:mm")}</span>
-                  <span className="text-xs italic group-hover/slice:text-base transition-all duration-200 ease-in-out">{ev.team.commander ? ev.team.commander : ""}</span>
-                </div>
-              </div>
-            </button>
+                <RibbonContent asChild>
+                  <div
+                    className={`
+                    size-full bg-cover pointer-events-auto
+                    relative [contain:layout]
+                    before:bg-black/30
+                    before:fixed before:inset-0 before:rounded-xs
+                    before:transition-all before:duration-200 before:ease-in-out
+                    hover:before:bg-black/15 group-focus/slice:before:bg-black/15
+                    after:absolute after:inset-x-2/10 after:bottom-1/10
+                    after:h-1/15 after:bg-(--team-color)
+                    after:rounded-xs after:z-2
+                    `}
+                    role="img"
+                    aria-label={`${evType.name} ${ev.event_at ?? ""}`}
+                    style={{
+                      backgroundImage: `url("${evType.image_url}")`,
+                      backgroundPosition: bgPos,
+                      ["--team-color" as string]: evType.color,
+                      ["--event-color" as string]: evTeam.color,
+                    }}
+                  >
+                    <div className={`mx-[2px] h-2/3 flex flex-col items-center justify-center absolute inset-0 overflow-hidden`}>
+                      <span className={`${colorEventName ? 'text-(--event-color)/80' : ''} text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out`}>{evType.name_short}</span>
+                      <span className="text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out">{format(new Date(ev.event_at), "HH:mm")}</span>
+                      <span className="text-xs italic group-hover/slice:text-base transition-all duration-200 ease-in-out">{ev.team.commander ? ev.team.commander : ""}</span>
+                    </div>
+                  </div>
+                </RibbonContent>
+
+                <CornerRibbon hidden={false} position="topRight" withStripes animate
+                  classNameRibbon="fill-discord group-hover/ribbon:fill-discord-accent"
+                  classNameStripe="fill-discord-dark group-hover/ribbon:fill-discord"
+                  ribbonHeight={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 21 : 15}
+                  ribbonWidth={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 80 : 50}
+                // onClick={() => window.open(event?.discord_url, "_blank")}
+                // onClick={() => window.open(event?.discord_url.replace("https://discord.com", "discord://"), "_blank")}
+                >
+                  <div className="flex items-center justify-center size-full">
+                    <FaDiscord className="inline h-3 w-3 text-white" />
+                  </div>
+                </CornerRibbon>
+              </button>
+
+            </RibbonContainer>
           );
         })}
       </div>
