@@ -1,12 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 
-import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 
 import { toast } from "sonner";
 import type { EventType, EventTypesType } from "@/components/event/event-type.tsx";
 import type { TeamType } from "@/components/teams/team-type.tsx";
-import { cva } from "class-variance-authority";
 
 
 const eventTypes: EventTypesType[] = [
@@ -61,18 +59,37 @@ export default function EventCard(props: EventCardProps) {
 
   // const cachedValue = useMemo(calculateValue, dependencies)
   // const cachedValue = useMemo(calculateValue, date)
+  const itemsRef = useRef<Array<HTMLButtonElement | null>>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-  //     return (
-  //         <div {...propsEvent}>
-  //             {events.map((event) => (
-  //                 <div key={event.id}>
-  //                     <h3>{event.title}</h3>
-  //                     <p>{event.description}</p>
-  //                 </div>
-  //             ))}
-  //         </div>
-  //     );
-  // }
+  // Focus first element immediately when mounted
+  useEffect(() => {
+    if (itemsRef.current[0]) {
+      itemsRef.current[0].focus();
+    }
+  }, []);
+
+  // Focus the new element when index changes
+  useEffect(() => {
+    const el = itemsRef.current[currentIndex];
+    if (el) el.focus();
+  }, [currentIndex]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setCurrentIndex((prev) => (prev + 1) % itemsRef.current.length);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setCurrentIndex((prev) => (prev - 1 + itemsRef.current.length) % itemsRef.current.length);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setCurrentIndex(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setCurrentIndex(itemsRef.current.length - 1);
+    }
+  };
 
   const onOpen = (events: Array<EventType>) => {
     console.log("Event details opening not implemented yet for events:", events);
@@ -145,6 +162,7 @@ export default function EventCard(props: EventCardProps) {
             <button
               type="button"
               key={ev.id}
+              ref={(el) => { itemsRef.current[i] = el; return; }} // return needed as TS expects to return void
               data-slot="event-card-slice"
               data-event-id={ev.id}
               data-slice-index={i}
@@ -153,14 +171,20 @@ export default function EventCard(props: EventCardProps) {
               data-event-type-name={evType.name}
               data-event-deleted={ev.deleted ? "true" : "false"}
               aria-label={`Event ${ev.id} ${evType.name} ${ev.event_at}`}
+              tabIndex={i === currentIndex ? 0 : -1}
+              aria-selected={i === currentIndex}
+              onKeyDown={handleKeyDown}
+              onClick={() => onOpen([ev])}
               className={`
-                group/slice pointer-events-auto
+                group/slice pointer-events-auto cursor-pointer
                 flex-1
                 first:rounded-l last:rounded-r overflow-hidden
-                hover:scale-y-110 hover:flex-2
-                focus:z-1
+                hover:scale-y-110 hover:flex-2 hover:z-1
+                focus:scale-y-110 focus:flex-2 focus:z-1
+                focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0
                 transition-all duration-200 ease-out
                 `}
+              style={{ ["--team-color" as string]: evType.color + "80" }}
             >
               <div
                 className={`
