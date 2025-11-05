@@ -1,3 +1,4 @@
+import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 import { Slot } from "@radix-ui/react-slot"
@@ -96,6 +97,13 @@ export const CornerRibbon = ({ children, position, hidden = false, withStripes =
 
     const rotateContent = position === "topLeft" || position === "topRight" ? "rotate-180" : "";
 
+    const transformXHover = position === "topRight" || position === "bottomRight" ?
+        `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`
+        : `${withStripes ? -(shiftStripes - shiftStripesHover) : -(shiftNoStripes - shiftNoStripesHover)}px`;
+    const transformYHover = position === "bottomLeft" || position === "bottomRight" ?
+        `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`
+        : `${withStripes ? -(shiftStripes - shiftStripesHover) : -(shiftNoStripes - shiftNoStripesHover)}px`;
+
     if (hidden) {
         return null;
     }
@@ -107,8 +115,8 @@ export const CornerRibbon = ({ children, position, hidden = false, withStripes =
                 ["--t" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
                 ["--r" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
                 ["--l" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
-                ["--txh" as string]: `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
-                ["--tyh" as string]: `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
+                ["--txh" as string]: transformXHover,
+                ["--tyh" as string]: transformYHover,
                 ["--s" as string]: hoverScale,
                 ["--s2" as string]: 1 + (hoverScale - 1) / 2,
             }}
