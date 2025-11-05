@@ -39,17 +39,17 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
             }}
             {...props}
         >
-            <div className="relative flex justify-center items-center stroke-0">
+            <div className="relative z-0 flex justify-center items-center stroke-0">
                 {/* Shadow */}
-                <svg height={ribbonHeight} width={ribbonWidth} className="absolute z-1 fill-gray-900 opacity-50 origin-bottom scale-100 transition duration-300 group-hover:scale-[var(--s)]">
+                <svg height={ribbonHeight} width={ribbonWidth} className="absolute fill-gray-900 opacity-50 origin-bottom scale-100 transition duration-300 group-hover:scale-[var(--s)]">
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Ribbon */}
-                <svg height={ribbonHeight} width={ribbonWidth} className={twMerge(`absolute z-2 fill-red-700 transition-colors duration-300 group-hover:fill-red-500 ${classNameRibbon}`)}>
+                <svg height={ribbonHeight} width={ribbonWidth} className={twMerge(`absolute fill-red-700 transition-colors duration-300 group-hover:fill-red-500 ${classNameRibbon}`)}>
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Content */}
-                <div className={`absolute z-3 box-border px-2 overflow-hidden`}
+                <div className={`absolute box-border px-2 overflow-hidden`}
                     style={{ maxWidth: ribbonMaxWidth, maxHeight: ribbonHeight }}>
                     <span className="block overflow-hidden">{children}</span>
                 </div>
