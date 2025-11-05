@@ -40,12 +40,12 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
             {...props}
         >
             <div className="relative flex justify-center items-center stroke-0">
-                {/* Ribbon */}
-                <svg height={ribbonHeight} width={ribbonWidth} className={twMerge(`absolute z-2 fill-red-700 transition-colors duration-300 group-hover:fill-red-500 ${classNameRibbon}`)}>
-                    <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
-                </svg>
                 {/* Shadow */}
                 <svg height={ribbonHeight} width={ribbonWidth} className="absolute z-1 fill-gray-900 opacity-50 origin-bottom scale-100 transition duration-300 group-hover:scale-[var(--s)]">
+                    <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
+                </svg>
+                {/* Ribbon */}
+                <svg height={ribbonHeight} width={ribbonWidth} className={twMerge(`absolute z-2 fill-red-700 transition-colors duration-300 group-hover:fill-red-500 ${classNameRibbon}`)}>
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Content */}
