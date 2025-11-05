@@ -2,6 +2,25 @@ import { twMerge } from 'tailwind-merge';
 
 import { Slot } from "@radix-ui/react-slot"
 
+
+/* -------------------------------------------------------------------------------- *
+ * USAGE:
+    * RibbonContainer: Wraps the content that will have the ribbon
+    * RibbonContent: The content that the ribbon is attached to
+    * RightCornerRibbon: The actual ribbon component to be placed in the corner
+ *
+ * EXAMPLE:
+    <RibbonContainer>
+        <RibbonContent>
+            Content Here
+        </RibbonContent>
+        <RightCornerRibbon>
+            Ribbon content
+        </RightCornerRibbon>
+    </RibbonContainer>
+ *
+ * -------------------------------------------------------------------------------- */
+
 export const RibbonContainer = ({ asChild, className, ...props }) => {
     const Comp = asChild ? Slot : "div";
     return (
