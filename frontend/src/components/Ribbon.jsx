@@ -1,8 +1,7 @@
 import { twMerge } from 'tailwind-merge';
 
-export const RibbonContainer = ({ children, className = "", ...props }) => {
     return (
-        <div {...props} className={twMerge(`group relative min-h-[85px] min-w-[85px] ${className}`)}>
+        <div {...props} className={twMerge(`group/ribbon relative min-h-[85px] min-w-[85px] ${className}`)}>
             {children}
         </div>
     );
@@ -27,7 +26,7 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
     return (
         <div className={twMerge(`absolute flex justify-center items-center -rotate-45 cursor-pointer transition duration-300 ease-in-out
                 bottom-[var(--b)] right-[var(--r)]
-                ${animate ? "group-hover:translate-x-[var(--txh)] group-hover:translate-y-[var(--tyh)] group-hover:scale-[var(--s)]" : ""}
+                ${animate ? "group-hover/ribbon:translate-x-[var(--txh)] group-hover/ribbon:translate-y-[var(--tyh)] group-hover/ribbon:scale-[var(--s)]" : ""}
                 ${className}
                 `)}
             style={{
@@ -41,11 +40,11 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
         >
             <div className="relative z-0 flex justify-center items-center stroke-0">
                 {/* Shadow */}
-                <svg height={ribbonHeight} width={ribbonWidth} className="absolute fill-gray-900 opacity-50 origin-bottom scale-100 transition duration-300 group-hover:scale-[var(--s)]">
+                <svg height={ribbonHeight} width={ribbonWidth} className="absolute fill-gray-900 opacity-50 origin-bottom scale-100 transition duration-300 group-hover/ribbon:scale-[var(--s)]">
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Ribbon */}
-                <svg height={ribbonHeight} width={ribbonWidth} className={twMerge(`absolute fill-red-700 transition-colors duration-300 group-hover:fill-red-500 ${classNameRibbon}`)}>
+                <svg height={ribbonHeight} width={ribbonWidth} className={twMerge(`absolute fill-red-700 transition-colors duration-300 group-hover/ribbon:fill-red-500 ${classNameRibbon}`)}>
                     <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
                 </svg>
                 {/* Content */}
@@ -56,7 +55,7 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
             </div>
 
             {/* Stripes */}
-            <svg height={ribbonHeight} width={ribbonWidth} transform="translate(0,-10)" className={twMerge(`absolute fill-red-900 transition-colors duration-300 group-hover:fill-red-700 stroke-0 ${classNameStripe}`)}>
+            <svg height={ribbonHeight} width={ribbonWidth} transform="translate(0,-10)" className={twMerge(`absolute fill-red-900 transition-colors duration-300 group-hover/ribbon:fill-red-700 stroke-0 ${classNameStripe}`)}>
                 {withStripes ? <polygon points={`0 0, 0 ${stripeHeight}, ${stripeHeight} ${stripeHeight}`} /> : <></>}
                 {withStripes ? <polygon points={`${ribbonWidth} 0, ${ribbonWidth} ${stripeHeight}, ${ribbonWidth - stripeHeight} ${stripeHeight}`} /> : <></>}
             </svg>
