@@ -25,6 +25,7 @@ export const RibbonContainer = ({ asChild, className, ...props }) => {
     const Comp = asChild ? Slot : "div";
     return (
         <Comp
+            data-slot="ribbon-container"
             className={twMerge(`relative size-full group/ribbon ${className}`)}
             {...props}
         />
@@ -35,6 +36,7 @@ export const RibbonContent = ({ asChild, className, ...props }) => {
     const Comp = asChild ? Slot : "div";
     return (
         <Comp
+            data-slot="ribbon-content"
             className={twMerge(`relative ${className}`)}
             {...props}
         />
@@ -58,7 +60,7 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
     }
 
     return (
-        <div className={twMerge(`absolute flex justify-center items-center -rotate-45 cursor-pointer transition duration-300 ease-in-out
+        <div data-slot="ribbon" className={twMerge(`absolute flex justify-center items-center -rotate-45 cursor-pointer transition duration-300 ease-in-out
                 bottom-[var(--b)] right-[var(--r)]
                 ${animate ? "group-hover/ribbon:translate-x-[var(--txh)] group-hover/ribbon:translate-y-[var(--tyh)] group-hover/ribbon:scale-[var(--s)]" : ""}
                 ${className}
