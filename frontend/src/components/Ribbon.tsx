@@ -54,13 +54,13 @@ export const RibbonContent = ({ asChild, className, ...props }
 const CornerRibbonVariants = cva("absolute flex justify-center items-center cursor-pointer transition duration-200 ease-out", {
     variants: {
         position: {
-            topLeft: "top-(--t) left-(--l) rotate-135",
-            topRight: "top-(--t) right-(--r) -rotate-135",
-            bottomLeft: "bottom-(--b) left-(--l) rotate-45",
-            bottomRight: "bottom-(--b) right-(--r) -rotate-45",
+            topLeft: "top-(--t) left-(--l) origin-(--ribbon-transform-origin) rotate-135",
+            topRight: "top-(--t) right-(--r) origin-(--ribbon-transform-origin) -rotate-135",
+            bottomLeft: "bottom-(--b) left-(--l) origin-(--ribbon-transform-origin) rotate-45",
+            bottomRight: "bottom-(--b) right-(--r) origin-(--ribbon-transform-origin) -rotate-45",
         },
         animate: {
-            true: "transition duration-200 ease-in-out group-hover/ribbon:translate-x-(--txh) group-hover/ribbon:translate-y-(--tyh) group-hover/ribbon:scale-(--s)",
+            true: "transition duration-200 ease-in-out group-hover/ribbon:scale-120",
             false: "",
         },
     },
@@ -87,22 +87,13 @@ export const CornerRibbon = ({ children, position, hidden = false, withStripes =
         classNameRibbon?: string
         classNameStripe?: string
     }) => {
-    // Take centered coordinates -> Edge is [-w/2, h/2] without stripes, [-w/2, h/2 + stripeHeight] with stripes
-    // Take rotation matrix for 45 degrees -> [x', y'] = 1/√2[1,-1; 1,1] and solve for y' = 0 -> your shift for both x, y
-    const shiftNoStripes = Math.round((-ribbonHeight + ribbonWidth) / (2 * Math.sqrt(2)));
-    const shiftStripes = Math.round((-ribbonHeight + ribbonWidth - 2 * stripeHeight) / (2 * Math.sqrt(2)));
-    const shiftNoStripesHover = Math.round((-ribbonHeight + ribbonWidth) * hoverScale / (2 * Math.sqrt(2)));
-    const shiftStripesHover = Math.round((-ribbonHeight + ribbonWidth - 2 * stripeHeight) * hoverScale / (2 * Math.sqrt(2)));
-    const ribbonMaxWidth = ribbonWidth - ribbonHeight;
+    const ribbonFullHeight = ribbonHeight + (withStripes ? stripeHeight : 0);
 
+    const origin_offset_x_direction = ribbonWidth / 2;
+
+    const ribbonMaxWidth = ribbonWidth - ribbonHeight;
     const rotateContent = position === "topLeft" || position === "topRight" ? "rotate-180" : "";
 
-    const transformXHover = position === "topRight" || position === "bottomRight" ?
-        `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`
-        : `${withStripes ? -(shiftStripes - shiftStripesHover) : -(shiftNoStripes - shiftNoStripesHover)}px`;
-    const transformYHover = position === "bottomLeft" || position === "bottomRight" ?
-        `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`
-        : `${withStripes ? -(shiftStripes - shiftStripesHover) : -(shiftNoStripes - shiftNoStripesHover)}px`;
 
     if (hidden) {
         return null;
@@ -111,34 +102,52 @@ export const CornerRibbon = ({ children, position, hidden = false, withStripes =
     return (
         <div data-slot="ribbon" className={cn(CornerRibbonVariants({ position, animate }), className)}
             style={{
-                ["--b" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
-                ["--t" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
-                ["--r" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
-                ["--l" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
-                ["--txh" as string]: transformXHover,
-                ["--tyh" as string]: transformYHover,
+                ["--b" as string]: `${origin_offset_x_direction - ribbonFullHeight}px`,
+                ["--t" as string]: `${-origin_offset_x_direction}px`,
+                ["--r" as string]: `${-origin_offset_x_direction}px`,
+                ["--l" as string]: `${-origin_offset_x_direction}px`,
                 ["--s" as string]: hoverScale,
                 ["--s2" as string]: 1 + (hoverScale - 1) / 2,
+                ["--ribbon-height" as string]: `${ribbonFullHeight}px`,
+                ["--ribbon-width" as string]: `${ribbonWidth}px`,
+                ["--origin-offset-x-direction" as string]: `${origin_offset_x_direction}px`,
+                ["--origin-offset-y-direction" as string]: `${origin_offset_x_direction}px`,
+                ["--ribbon-transform-origin" as string]: `${origin_offset_x_direction}px ${origin_offset_x_direction}px`,
             }}
             {...props}
         >
-            <div className="relative z-0 flex justify-center items-center stroke-0 transition-[inherit] duration-[inherit] ease-[inherit]">
-                {/* Stripes */}
-                <svg height={ribbonHeight} width={ribbonWidth} transform={`translate(0,${-stripeHeight})`} className={cn(`absolute fill-red-900 transition-colors-[inherit] duration-[inherit] ease-[inherit] group-hover/ribbon:fill-red-700 stroke-0`, classNameStripe)}>
-                    {withStripes ? <polygon points={`0 0, 0 ${stripeHeight}, ${stripeHeight} ${stripeHeight}`} /> : <></>}
-                    {withStripes ? <polygon points={`${ribbonWidth} 0, ${ribbonWidth} ${stripeHeight}, ${ribbonWidth - stripeHeight} ${stripeHeight}`} /> : <></>}
-                </svg>
-                {/* Shadow */}
-                <svg height={ribbonHeight} width={ribbonWidth} className="absolute fill-gray-900 opacity-50 origin-bottom scale-100 transition-[inherit] duration-[inherit] ease-[inherit] group-hover/ribbon:scale-y-[var(--s)] group-hover/ribbon:scale-x-[var(--s2)]">
-                    <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
-                </svg>
-                {/* Ribbon */}
-                <svg height={ribbonHeight} width={ribbonWidth} className={cn(`absolute fill-red-700 transition-colors-[inherit] duration-[inherit] ease-[inherit] group-hover/ribbon:fill-red-500`, classNameRibbon)}>
-                    <polygon points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`} />
+            <div className="
+                before:absolute before:w-(--ribbon-width) before:h-(--ribbon-height) before:border before:border-green
+                after:size-[2px] after:bg-red after:absolute after:top-0 after:left-0 after:translate-x-(--origin-offset-x-direction) after:translate-y-(--origin-offset-y-direction)
+                size-full relative z-0 flex justify-center items-center stroke-0 transition-[inherit] duration-[inherit] ease-[inherit]">
+                <svg height={ribbonFullHeight} width={ribbonWidth}>
+
+                    {/* Stripes */}
+                    <g className={cn(`absolute fill-red-900 transition-colors-[inherit] duration-[inherit] ease-[inherit] group-hover/ribbon:fill-red-700 stroke-0`, classNameStripe)}>
+                        {withStripes ? <polygon
+                            height={ribbonHeight}
+                            width={ribbonWidth}
+                            points={`0 0, 0 ${stripeHeight}, ${stripeHeight} ${stripeHeight}`} /> : <></>
+                        }
+                        {withStripes ? <polygon
+                            height={ribbonHeight}
+                            width={ribbonWidth}
+                            points={`${ribbonWidth} 0, ${ribbonWidth} ${stripeHeight}, ${ribbonWidth - stripeHeight} ${stripeHeight}`} /> : <></>
+                        }
+                    </g>
+                    {/* Ribbon */}
+                    <g transform={withStripes ? `translate(0,${stripeHeight})` : undefined}>
+                        <polygon
+                            height={ribbonHeight}
+                            width={ribbonWidth}
+                            className={cn(`absolute fill-red-700 transition-colors-[inherit] duration-[inherit] ease-[inherit] group-hover/ribbon:fill-red-500`, classNameRibbon)}
+                            points={`0 0, ${ribbonHeight} ${ribbonHeight}, ${ribbonWidth - ribbonHeight} ${ribbonHeight}, ${ribbonWidth} 0`}
+                        />
+                    </g>
                 </svg>
                 {/* Content */}
-                <div className={`absolute box-border px-2 overflow-hidden ${rotateContent}`}
-                    style={{ maxWidth: ribbonMaxWidth, maxHeight: ribbonHeight }}>
+                <div className={`absolute bottom-0 box-border px-2 overflow-hidden ${rotateContent}`}
+                    style={{ maxWidth: ribbonMaxWidth, maxHeight: ribbonHeight, height: ribbonHeight }}>
                     {children}
                 </div>
             </div>
