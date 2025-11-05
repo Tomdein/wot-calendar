@@ -116,7 +116,7 @@ export const CornerRibbon = ({ children, position, hidden = false, withStripes =
         >
             <div className="relative z-0 flex justify-center items-center stroke-0">
                 {/* Stripes */}
-                <svg height={ribbonHeight} width={ribbonWidth} transform="translate(0,-10)" className={cn(`absolute fill-red-900 transition-colors duration-300 group-hover/ribbon:fill-red-700 stroke-0`, classNameStripe)}>
+                <svg height={ribbonHeight} width={ribbonWidth} transform={`translate(0,${-stripeHeight})`} className={cn(`absolute fill-red-900 transition-colors duration-300 group-hover/ribbon:fill-red-700 stroke-0`, classNameStripe)}>
                     {withStripes ? <polygon points={`0 0, 0 ${stripeHeight}, ${stripeHeight} ${stripeHeight}`} /> : <></>}
                     {withStripes ? <polygon points={`${ribbonWidth} 0, ${ribbonWidth} ${stripeHeight}, ${ribbonWidth - stripeHeight} ${stripeHeight}`} /> : <></>}
                 </svg>
