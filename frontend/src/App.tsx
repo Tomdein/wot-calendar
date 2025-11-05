@@ -21,7 +21,7 @@ import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons
 import { FaDiscord, FaAngleDoubleUp, FaAngleDoubleDown } from "react-icons/fa";
 import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
-import { RibbonContainer, RightCornerRibbon } from "./components/Ribbon";
+import { RibbonContainer, RightCornerRibbon } from "./components/Ribbon.tsx";
 
 import defaultTheme from 'tailwindcss/defaultTheme'
 
