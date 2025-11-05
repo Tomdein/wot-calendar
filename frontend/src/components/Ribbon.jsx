@@ -1,9 +1,24 @@
 import { twMerge } from 'tailwind-merge';
 
+import { Slot } from "@radix-ui/react-slot"
+
+export const RibbonContainer = ({ asChild, className, ...props }) => {
+    const Comp = asChild ? Slot : "div";
     return (
-        <div {...props} className={twMerge(`group/ribbon relative min-h-[85px] min-w-[85px] ${className}`)}>
-            {children}
-        </div>
+        <Comp
+            className={twMerge(`relative size-full group/ribbon ${className}`)}
+            {...props}
+        />
+    );
+};
+
+export const RibbonContent = ({ asChild, className, ...props }) => {
+    const Comp = asChild ? Slot : "div";
+    return (
+        <Comp
+            className={twMerge(`relative ${className}`)}
+            {...props}
+        />
     );
 };
 
