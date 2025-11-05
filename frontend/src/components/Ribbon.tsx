@@ -85,11 +85,11 @@ export const RightCornerRibbon = ({ children, hidden = false, withStripes = fals
                 ${className}
                 `)}
             style={{
-                "--b": `${withStripes ? shiftStripes : shiftNoStripes}px`,
-                "--r": `${withStripes ? shiftStripes : shiftNoStripes}px`,
-                "--txh": `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
-                "--tyh": `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
-                "--s": hoverScale,
+                ["--b" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
+                ["--r" as string]: `${withStripes ? shiftStripes : shiftNoStripes}px`,
+                ["--txh" as string]: `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
+                ["--tyh" as string]: `${withStripes ? shiftStripes - shiftStripesHover : shiftNoStripes - shiftNoStripesHover}px`,
+                ["--s" as string]: hoverScale,
             }}
             {...props}
         >
