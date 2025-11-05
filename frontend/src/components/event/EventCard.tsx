@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import type { EventType, EventTypesType } from "@/components/event/event-type.tsx";
 import type { TeamType } from "@/components/teams/team-type.tsx";
+import { cva } from "class-variance-authority";
 
 
 const eventTypes: EventTypesType[] = [
@@ -53,10 +54,10 @@ const teams: TeamType[] = [
   }
 ];
 
-type EventCardProps = { date: Date } & { events?: Array<EventType> } & React.HTMLAttributes<HTMLDivElement>;
+type EventCardProps = { date: Date, orientation: "vertical" | "horizontal", imgPos: "centered" | "uncentered" } & { events?: Array<EventType> } & React.HTMLAttributes<HTMLDivElement>;
 
 export default function EventCard(props: EventCardProps) {
-  const { date, events: events, className, ...propsEvent } = props;
+  const { date, orientation = "horizontal", imgPos = "centered", events: events, className, ...propsEvent } = props;
 
   // const cachedValue = useMemo(calculateValue, dependencies)
   // const cachedValue = useMemo(calculateValue, date)
@@ -104,101 +105,85 @@ export default function EventCard(props: EventCardProps) {
     <div
       data-slot="event-card"
       data-num-events={N}
-      className="m-4 size-30 bg-primary"
+      aria-label={`Event card at ${date}`}
+      className="relative m-4 size-30 bg-primary rounded"
+    //   onClick={() => onOpen(events)}
+    //   onKeyDown={(e) => {
+    //     if (e.key === "Enter" || e.key === " ") onOpen(events);
+    //   }}
     >
-      <button
-        className={cn("size-full relative rounded-lg overflow-hidden bg-slate-900 text-white", className)}
-        type="button"
-        // style={{ width: size, height: size }}
-        // role="button"
-        aria-label={`${N} event${N > 1 ? "s" : ""}. Open details`}
-        onClick={() => onOpen(events)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") onOpen(events);
-        }}
-        tabIndex={0}
+
+      {/* slices - new stacking order [relative z-0] - */}
+      <div
+        data-slot="event-card-slices"
+        data-num-events={N}
+        className={`
+          relative z-0
+          flex ${orientation === "horizontal" ? "flex-row" : "flex-col"} gap-0
+          size-full
+      `}
       >
-        {/* background fallback */}
-        <div
-          data-slot="event-card-bg-fallback"
-          className="absolute inset-0 bg-gradient-to-br from-slate-900 to-slate-800" />
-
-        {/* slices */}
-        <div className="absolute inset-0 pointer-events-none">
-          {events.map((ev, i) => {
-            // we use background-position to shift the image so slices look like pieces of the same image
-            // compute background-position X as percentage: center each slice on its percent center
-            const centerPercent = (i + 0.5) * sliceWidthPercent;
-            // background-position expects "x% y%" string
-            const bgPos = `${centerPercent}% 50%`;
-
-            // left position for the slice
-            const leftPercent = i * sliceWidthPercent;
-
-            const eventImageUrl = eventTypes.find(et => et.id === ev.event.type_id)?.image_url;
-            const eventType = eventTypes.find(et => et.id === ev.event.type_id)?.name ?? "Event";
-
-            return (
-              <div
-                key={ev.id ?? i}
-                // pointer-events auto for hover effect - but top-level click handled by wrapper
-                className="absolute top-0 bottom-0 transition-transform duration-200 ease-out transform-gpu hover:scale-110 hover:z-20"
-                style={{
-                  left: `${leftPercent}%`,
-                  width: `${sliceWidthPercent}%`,
-                  // make sure slices overlap slightly so there is no tiny seam; negative margin or overlap by a px
-                  // using translateZ to trigger gpu acceleration via transform-gpu
-                }}
-              >
-                <div
-                  className="h-full w-full bg-center bg-cover rounded-lg pointer-events-auto"
-                  role="img"
-                  aria-label={`${eventType} ${ev.event_at ?? ""}`}
-                  style={{
-                    backgroundImage: `url("${eventImageUrl}")`,
-                    backgroundPosition: bgPos,
-                    // small box-shadow so scaled one looks raised
-                    boxShadow: "0 6px 18px rgba(2,6,23,0.6)",
-                  }}
-                // when hovered we want the slice to increase height slightly so it feels like expansion
-                />
-              </div>
-            );
-          })}
-        </div>
-
-        {/* content overlay - for title/time centered */}
-        <div className="absolute inset-0 flex flex-col justify-center items-center px-2 pointer-events-none">
-          <div className="text-sm font-semibold text-center leading-tight drop-shadow-sm">
-            {eventTypes[events[0]?.event.type_id]?.name ?? "No events"}
-          </div>
-          <div className="text-xs text-slate-200 mt-1">{format(events[0]?.event_at ?? "", "H:mm")}</div>
-        </div>
-
-        {/* color bars at bottom */}
-        <div className="absolute left-2 right-2 bottom-2 flex gap-1 items-end pointer-events-none">
-          {events.map((ev, i) => {
-            const teamColor = teams.find(t => t.id === ev.team.id)?.color ?? "#06b6d4";
-            const eventType = eventTypes.find(et => et.id === ev.event.type_id)?.name ?? `Event ${i + 1}`;
-
-            return (
-
-              <div
-                key={`bar-${ev.id ?? i}`}
-                style={{
-                  backgroundColor: teamColor,
-                  height: 6,
-                  width: `${Math.max(6, 100 / Math.max(1, events.length))}%`,
-                  borderRadius: 4,
-                }}
-                title={eventType}
-                aria-hidden="true"
-              />
-            )
+        {events.map((ev, i) => {
+          // we use background-position to shift the image so slices look like pieces of the same image
+          // compute background-position X as percentage: center each slice on its percent center
+          const centerPercent = (i + 0.5) * sliceWidthPercent;
+          // background-position expects "x% y%" string
+          let bgPos = "";
+          if (orientation === "vertical") {
+            bgPos = `50% ${centerPercent}%`;
+          } else {
+            if (imgPos === "centered") {
+              bgPos = `50% 50%`;
+            } else {
+              bgPos = `${centerPercent}% 50%`;
+            }
           }
-          )}
-        </div>
-      </button>
+
+          const evType = eventTypes.find(et => et.id === ev.event.type_id) ?? { "name": "Event", "image_url": "emblem_195x195.png", "color": "#FF8904" }; // orange-400
+
+          return (
+            <button
+              type="button"
+              key={ev.id}
+              data-slot="event-card-slice"
+              data-event-id={ev.id}
+              data-slice-index={i}
+              data-team-id={ev.team.id}
+              data-event-type-id={ev.event.type_id}
+              data-event-type-name={evType.name}
+              data-event-deleted={ev.deleted ? "true" : "false"}
+              aria-label={`Event ${ev.id} ${evType.name} ${ev.event_at}`}
+              className={`
+                group/slice pointer-events-auto
+                flex-1
+                first:rounded-l last:rounded-r overflow-hidden
+                hover:scale-y-110 hover:flex-2
+                focus:z-1
+                transition-all duration-200 ease-out
+                `}
+            >
+              <div
+                className={`
+                  size-full bg-cover pointer-events-auto
+                  relative
+                  after:absolute after:inset-x-2/10 after:bottom-1/10
+                  after:h-1/15 after:bg-(--team-color)
+                  after:rounded-xs
+                  `}
+                role="img"
+                aria-label={`${evType.name} ${ev.event_at ?? ""}`}
+                style={{
+                  backgroundImage: `url("${evType.image_url}")`,
+                  backgroundPosition: bgPos,
+                  boxShadow: "0 6px 18px rgba(2,6,23,0.6)",
+                  ["--team-color" as string]: evType.color,
+                }}
+              />
+            </button>
+          );
+        })}
+      </div>
+
     </div>
   );
 }
