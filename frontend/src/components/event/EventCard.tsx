@@ -82,7 +82,12 @@ export default function EventCard(props: EventCardProps) {
 
   // Focus the new element when index changes
   useEffect(() => {
-    itemsRef.current[currentIndex]?.focus();
+    if (!!ribbonFocused) {
+      ribbonsRef.current[currentIndex]?.focus();
+    }
+    else {
+      itemsRef.current[currentIndex]?.focus();
+    }
   }, [currentIndex]);
 
   // Focus the ribbon when ribbon is focused
@@ -106,6 +111,12 @@ export default function EventCard(props: EventCardProps) {
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         setRibbonFocused(true);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        setCurrentIndex(itemsRef.current.length - 1);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setCurrentIndex(0);
       }
     } else if (orientation === "vertical") {
       if (e.key === "ArrowDown") {
@@ -117,21 +128,22 @@ export default function EventCard(props: EventCardProps) {
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
         setRibbonFocused(true);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        setCurrentIndex(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setCurrentIndex(itemsRef.current.length - 1);
       }
     }
 
-    if (e.key === "Home") {
+    if (e.key === "Escape") {
       e.preventDefault();
-      setCurrentIndex(0);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      setCurrentIndex(itemsRef.current.length - 1);
-    }
-    else if (e.key === "Escape") {
-      e.preventDefault();
-      setRibbonFocused(false);
-      setCurrentIndex(0);
-      itemsRef.current[0]?.blur();
+      if (!!ribbonFocused) {
+        ribbonsRef.current[currentIndex]?.blur();
+      } else {
+        itemsRef.current[currentIndex]?.blur();
+      }
     }
   };
 
