@@ -243,7 +243,10 @@ export default function EventCard(props: EventCardProps) {
 
           return (
             <ContextMenu key={ev.id}>
-              <ContextMenuTrigger className="size-full">
+              <ContextMenuTrigger className="
+                size-full flex-1 hover:flex-2
+                transition-all duration-200 ease-out
+              ">
                 <RibbonContainer asChild>
                   <button
                     type="button"
@@ -262,13 +265,12 @@ export default function EventCard(props: EventCardProps) {
                     onClick={() => onOpen([ev])}
                     className={`
                   size-full
-                  flex-1
                   group/slice pointer-events-auto cursor-pointer
                   ${orientation === "horizontal" ? "first:rounded-r last:rounded-l" : "first:rounded-t last:rounded-b"}
                   hover:scale-y-110 hover:flex-2 hover:z-1
                   focus:scale-y-110 focus:flex-2 focus:z-1
                   focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0
-                  transition-all duration-200 ease-out
+                  transition-[inherit] duration-[inherit] ease-[inherit]
                   `}
                     style={{ ["--team-color" as string]: evType.color + "80" }}
                   >
