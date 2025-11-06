@@ -1,7 +1,7 @@
 /* ---------------------------------------- *
  * Team
  * ---------------------------------------- */
-type TeamOrCommanderType = {
+export type TeamOrCommanderType = {
     id: number; commander?: null;
 } | {
     id?: null; commander: string;
@@ -10,7 +10,7 @@ type TeamOrCommanderType = {
 /* ---------------------------------------- *
  * EventType
  * ---------------------------------------- */
-type EventEventType = {
+export type EventEventType = {
     type?: string | null;
     type_id: number;
 }
@@ -18,7 +18,7 @@ type EventEventType = {
 /* ---------------------------------------- *
  * Discord
  * ---------------------------------------- */
-type DiscordMessageLinkType = {
+export type DiscordMessageLinkType = {
     guild_id: string;
     channel_id: string;
     message_id: string;
@@ -55,7 +55,7 @@ export type EventType = {
 /* -------------------------------------------------------------------------------- *
  * Data structure for POST events
  * -------------------------------------------------------------------------------- */
-type EventPostBaseType = {
+export type EventPostType = {
     event_at: Date
     event_to: Date | null;
     event: EventEventType;
