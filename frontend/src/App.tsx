@@ -260,7 +260,7 @@ export default function App() {
               </div>
             }
 
-            <EventCard date={new Date()} events={[{
+            <EventCard date={new Date(new Date().setDate(6))} events={[{
               "id": 2,
               "deleted": false,
               "event_at": new Date("2025-11-11 20:00:00+00"),
@@ -269,7 +269,7 @@ export default function App() {
                 "type": "Ofenzívy",
                 "type_id": 3,
               },
-              "team": { "id": 1 },
+              "teams": [{ "id": 1 }],
               "created_eventEdit_id": null,
               "last_modified_eventEdit_id": null,
               "last_modified_eventEdit_id_nonuser": null,
@@ -290,7 +290,7 @@ export default function App() {
                 "type": "Šarvátky (SH8)",
                 "type_id": 2,
               },
-              "team": { "id": 2 },
+              "teams": [{ "id": 2 }],
               "created_eventEdit_id": null,
               "last_modified_eventEdit_id": null,
               "last_modified_eventEdit_id_nonuser": null,
@@ -311,7 +311,7 @@ export default function App() {
                 "type": "Šarvátky (SH8)",
                 "type_id": 2,
               },
-              "team": { "id": 2 },
+              "teams": [{ "id": 2 }],
               "created_eventEdit_id": null,
               "last_modified_eventEdit_id": null,
               "last_modified_eventEdit_id_nonuser": null,
