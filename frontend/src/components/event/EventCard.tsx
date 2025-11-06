@@ -90,6 +90,7 @@ export default function EventCard(props: EventCardProps) {
   const ribbonsRef = useRef<Array<HTMLDivElement | null>>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [ribbonFocused, setRibbonFocused] = useState(false);
+  const [looseFocus, setLooseFocus] = useState(false);
 
   // Focus first element immediately when mounted
   useEffect(() => {
@@ -97,6 +98,18 @@ export default function EventCard(props: EventCardProps) {
       itemsRef.current[0].focus();
     }
   }, []);
+
+  useEffect(() => {
+    if (looseFocus) {
+      if (ribbonFocused) {
+        ribbonsRef.current[currentIndex]?.blur();
+      }
+      else {
+        itemsRef.current[currentIndex]?.blur();
+      }
+      setLooseFocus(false);
+    }
+  }, [looseFocus]);
 
   // Focus the new element when index changes
   useEffect(() => {
@@ -242,9 +255,14 @@ export default function EventCard(props: EventCardProps) {
           const evTeam = teams.find(t => t.id === ev.team.id) ?? { id: 0, name: "Team", color: "#f00" }; // gray-500
 
           return (
-            <ContextMenu key={ev.id}>
-              <ContextMenuTrigger className="
-                size-full flex-1 hover:flex-2
+            <ContextMenu key={ev.id} onOpenChange={(open) => { if (!open) { setTimeout(() => setLooseFocus(true), 2); } }}>
+              <ContextMenuTrigger
+                style={{ ["--team-color" as string]: evType.color + "80" }}
+                className="
+                size-full flex-1
+                hover:flex-2 focus-within:flex-2 data-[state=open]:flex-2
+                hover:scale-y-110 focus-within:scale-y-110 data-[state=open]:scale-y-110
+                hover:z-1 focus-within:z-1 data-[state=open]:z-1
                 transition-all duration-200 ease-out
               ">
                 <RibbonContainer asChild>
@@ -267,8 +285,6 @@ export default function EventCard(props: EventCardProps) {
                   size-full
                   group/slice pointer-events-auto cursor-pointer
                   ${orientation === "horizontal" ? "first:rounded-r last:rounded-l" : "first:rounded-t last:rounded-b"}
-                  hover:scale-y-110 hover:flex-2 hover:z-1
-                  focus:scale-y-110 focus:flex-2 focus:z-1
                   focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0
                   transition-[inherit] duration-[inherit] ease-[inherit]
                   `}
