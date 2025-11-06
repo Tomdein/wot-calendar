@@ -271,7 +271,7 @@ export default function EventCard(props: EventCardProps) {
                     data-slot="event-card-slice"
                     data-event-id={ev.id}
                     data-slice-index={i}
-                    data-team-id={ev.team.id}
+                    data-team-ids={ev.teams.map(t => t.id).join(",")}
                     data-event-type-id={ev.event.type_id}
                     data-event-type-name={evType.name}
                     data-event-deleted={ev.deleted ? "true" : "false"}
