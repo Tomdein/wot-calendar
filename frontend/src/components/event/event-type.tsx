@@ -2,9 +2,9 @@
  * Team
  * ---------------------------------------- */
 type TeamOrCommanderType = {
-    id: number; commander?: never;
+    id: number; commander?: null;
 } | {
-    id?: never; commander: string;
+    id?: null; commander: string;
 };
 
 /* ---------------------------------------- *
@@ -26,10 +26,6 @@ type DiscordMessageLinkType = {
     guild_id: null;
     channel_id: null;
     message_id: null;
-} | {
-    guild_id?: never;
-    channel_id?: never;
-    message_id?: never;
 };
 
 export type DiscordEventType = {
@@ -47,7 +43,7 @@ export type EventType = {
     event_at: Date;
     event_to: Date | null;
     event: EventEventType;
-    team: TeamOrCommanderType;
+    teams: TeamOrCommanderType[];
 
     created_eventEdit_id: number | null,
     last_modified_eventEdit_id: number | null,
@@ -62,12 +58,10 @@ export type EventType = {
 type EventPostBaseType = {
     event_at: Date
     event_to: Date | null;
-    type: string | null;
-    type_id: number | null;
+    event: EventEventType;
+    teams: TeamOrCommanderType[];
     message?: string;
-} & TeamOrCommanderType;
-
-// export type EventPostType = EventPostBaseType & TeamOrCommanderType;
+};
 
 /* -------------------------------------------------------------------------------- *
 * Data structure for PATCH events
