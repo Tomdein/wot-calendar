@@ -1,15 +1,20 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import defaultTheme from 'tailwindcss/defaultTheme'
 
-import { format } from "date-fns";
+import { format, set } from "date-fns";
 
 import { toast } from "sonner";
 import { FaDiscord } from "react-icons/fa";
+import { PlusIcon, PencilSquareIcon, TrashIcon } from "@heroicons/react/24/solid";
+
+
+import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from "@/components/ui/context-menu.tsx";
 
 import type { EventType, EventTypesType } from "@/components/event/event-type.tsx";
 import type { TeamType } from "@/components/teams/team-type.tsx";
 
 import { RibbonContainer, RibbonContent, CornerRibbon } from "@/components/Ribbon";
+import { it } from "date-fns/locale";
 
 
 const eventTypes: EventTypesType[] = [
@@ -60,6 +65,19 @@ const teams: TeamType[] = [
     color: "#0000FF"
   }
 ];
+
+function todo(message: string) {
+  toast(message, {
+    description: `This feature is coming soon!`,
+    duration: 3000,
+    classNames: {
+      title: "!text-destructive !text-center",
+      description: "!text-destructive/90 !text-center",
+      content: "grow",
+    },
+  }
+  );
+}
 
 type EventCardProps = { date: Date, orientation: "vertical" | "horizontal", imgPos: "centered" | "uncentered", colorEventName: boolean } & { events?: Array<EventType> } & React.HTMLAttributes<HTMLDivElement>;
 
@@ -146,9 +164,7 @@ export default function EventCard(props: EventCardProps) {
       }
     } else if (e.key === "Enter" || e.key === "Space") {
       e.preventDefault();
-      toast("Event details opening is not implemented yet.", {
-        description: "This feature is coming soon!",
-      });
+      todo("Event details opening is not implemented yet.");
     }
   };
 
@@ -167,24 +183,13 @@ export default function EventCard(props: EventCardProps) {
 
     if (e.key === "Enter" || e.key === "Space") {
       e.preventDefault();
-      toast("Ribbon details opening is not implemented yet.", {
-        description: "This feature is coming soon!",
-      });
+      todo("Ribbon details opening is not implemented yet.");
     }
   };
 
   const onOpen = (events: Array<EventType>) => {
-    toast("Event details opening is not implemented yet.",
-      {
-        description: `Events at this date: ${events}`,
-        duration: 8000,
-        classNames: {
-          title: "!text-destructive !text-center",
-          description: "!text-destructive/90 !text-center",
-          content: "grow",
-        },
-      }
-    );
+    todo("Event details opening is not implemented yet.");
+
     // Implement modal or detailed view opening logic here
   }
 
@@ -237,23 +242,25 @@ export default function EventCard(props: EventCardProps) {
           const evTeam = teams.find(t => t.id === ev.team.id) ?? { id: 0, name: "Team", color: "#f00" }; // gray-500
 
           return (
-            <RibbonContainer asChild>
-              <button
-                type="button"
-                key={ev.id}
-                ref={(el) => { itemsRef.current[i] = el; return; }} // return needed as TS expects to return void
-                data-slot="event-card-slice"
-                data-event-id={ev.id}
-                data-slice-index={i}
-                data-team-id={ev.team.id}
-                data-event-type-id={ev.event.type_id}
-                data-event-type-name={evType.name}
-                data-event-deleted={ev.deleted ? "true" : "false"}
-                tabIndex={i === currentIndex && !ribbonFocused ? 0 : -1}
-                aria-label={`Event ${ev.id} ${evType.name} ${ev.event_at}`}
-                onKeyDown={handleKeyDown}
-                onClick={() => onOpen([ev])}
-                className={`
+            <ContextMenu key={ev.id}>
+              <ContextMenuTrigger className="size-full">
+                <RibbonContainer asChild>
+                  <button
+                    type="button"
+                    ref={(el) => { itemsRef.current[i] = el; return; }} // return needed as TS expects to return void
+                    data-slot="event-card-slice"
+                    data-event-id={ev.id}
+                    data-slice-index={i}
+                    data-team-id={ev.team.id}
+                    data-event-type-id={ev.event.type_id}
+                    data-event-type-name={evType.name}
+                    data-event-deleted={ev.deleted ? "true" : "false"}
+                    tabIndex={i === currentIndex && !ribbonFocused ? 0 : -1}
+                    aria-label={`Event ${ev.id} ${evType.name} ${ev.event_at}`}
+                    onKeyDown={handleKeyDown}
+                    onContextMenu={() => { setCurrentIndex(i); itemsRef.current[i]?.focus(); }}
+                    onClick={() => onOpen([ev])}
+                    className={`
                   size-full
                   flex-1
                   group/slice pointer-events-auto cursor-pointer
@@ -263,11 +270,11 @@ export default function EventCard(props: EventCardProps) {
                   focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0
                   transition-all duration-200 ease-out
                   `}
-                style={{ ["--team-color" as string]: evType.color + "80" }}
-              >
-                <RibbonContent asChild>
-                  <div
-                    className={`
+                    style={{ ["--team-color" as string]: evType.color + "80" }}
+                  >
+                    <RibbonContent asChild>
+                      <div
+                        className={`
                     size-full bg-cover pointer-events-auto
                     rounded-[inherit]
                     relative [contain:layout]
@@ -279,46 +286,59 @@ export default function EventCard(props: EventCardProps) {
                     after:h-1/15 after:bg-(--team-color)
                     after:rounded-xs after:z-2
                     `}
-                    role="img"
-                    aria-label={`${evType.name} ${ev.event_at ?? ""}`}
-                    style={{
-                      backgroundImage: `url("${evType.image_url}")`,
-                      backgroundPosition: bgPos,
-                      ["--team-color" as string]: evType.color,
-                      ["--event-color" as string]: evTeam.color,
-                    }}
-                  >
-                    <div className={`mx-[2px] h-2/3 flex flex-col items-center justify-center absolute inset-0 overflow-hidden`}>
-                      <span className={`${colorEventName ? 'text-(--event-color)/80' : ''} text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out`}>{evType.name_short}</span>
-                      <span className="text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out">{format(new Date(ev.event_at), "HH:mm")}</span>
-                      <span className="text-xs italic group-hover/slice:text-base transition-all duration-200 ease-in-out">{ev.team.commander ? ev.team.commander : ""}</span>
-                    </div>
-                  </div>
-                </RibbonContent>
+                        role="img"
+                        aria-label={`${evType.name} ${ev.event_at ?? ""}`}
+                        style={{
+                          backgroundImage: `url("${evType.image_url}")`,
+                          backgroundPosition: bgPos,
+                          ["--team-color" as string]: evType.color,
+                          ["--event-color" as string]: evTeam.color,
+                        }}
+                      >
+                        <div className={`mx-[2px] h-2/3 flex flex-col items-center justify-center absolute inset-0 overflow-hidden`}>
+                          <span className={`${colorEventName ? 'text-(--event-color)/80' : ''} text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out`}>{evType.name_short}</span>
+                          <span className="text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out">{format(new Date(ev.event_at), "HH:mm")}</span>
+                          <span className="text-xs italic group-hover/slice:text-base transition-all duration-200 ease-in-out">{ev.team.commander ? ev.team.commander : ""}</span>
+                        </div>
+                      </div>
+                    </RibbonContent>
 
-                <CornerRibbon
-                  ref={(el) => { ribbonsRef.current[i] = el; return; }} // return needed as TS expects to return void
-                  hidden={false}
-                  tabIndex={i === currentIndex && !!ribbonFocused ? 0 : -1}
-                  position="topRight"
-                  withStripes
-                  animate
-                  className="focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0"
-                  classNameRibbon="fill-discord group-hover/ribbon:fill-discord-accent"
-                  classNameStripe="fill-discord-dark group-hover/ribbon:fill-discord"
-                  ribbonHeight={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 21 : 15}
-                  ribbonWidth={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 80 : 50}
-                  onKeyDown={handleKeyDownRibbon}
-                // onClick={() => window.open(event?.discord_url, "_blank")}
-                // onClick={() => window.open(event?.discord_url.replace("https://discord.com", "discord://"), "_blank")}
-                >
-                  <div className="flex items-center justify-center size-full">
-                    <FaDiscord className="inline h-3 w-3 text-white" />
-                  </div>
-                </CornerRibbon>
-              </button>
+                    <CornerRibbon
+                      ref={(el) => { ribbonsRef.current[i] = el; return; }} // return needed as TS expects to return void
+                      hidden={false}
+                      tabIndex={i === currentIndex && !!ribbonFocused ? 0 : -1}
+                      position="topRight"
+                      withStripes
+                      animate
+                      className="focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0"
+                      classNameRibbon="fill-discord group-hover/ribbon:fill-discord-accent"
+                      classNameStripe="fill-discord-dark group-hover/ribbon:fill-discord"
+                      ribbonHeight={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 21 : 15}
+                      ribbonWidth={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 80 : 50}
+                      onKeyDown={handleKeyDownRibbon}
+                    // onClick={() => window.open(event?.discord_url, "_blank")}
+                    // onClick={() => window.open(event?.discord_url.replace("https://discord.com", "discord://"), "_blank")}
+                    >
+                      <div className="flex items-center justify-center size-full">
+                        <FaDiscord className="inline h-3 w-3 text-white" />
+                      </div>
+                    </CornerRibbon>
+                  </button>
 
-            </RibbonContainer>
+                </RibbonContainer>
+              </ContextMenuTrigger>
+              <ContextMenuContent>
+                <ContextMenuItem className="group" onClick={() => { todo("Add event is not implemented yet."); }}>
+                  <span><PlusIcon className="h-4 w-4 mr-2 fill-green group-hover:fill-green-accent" /></span>Add
+                </ContextMenuItem>
+                <ContextMenuItem className="group" onClick={() => { todo("Edit event is not implemented yet."); }}>
+                  <span><PencilSquareIcon className="h-4 w-4 mr-2 fill-blue group-hover:fill-blue-accent" /></span>Edit
+                </ContextMenuItem>
+                <ContextMenuItem className="group" onClick={() => { todo("Delete event is not implemented yet."); }}>
+                  <span><TrashIcon className="h-4 w-4 mr-2 fill-red group-hover:fill-red-accent" /></span>Delete
+                </ContextMenuItem>
+              </ContextMenuContent>
+            </ContextMenu>
           );
         })}
       </div>
