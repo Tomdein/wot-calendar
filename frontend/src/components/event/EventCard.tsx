@@ -363,3 +363,4 @@ export default function EventCard(props: EventCardProps) {
     </div>
   );
 }
+EventCard.displayName = "EventCard";
