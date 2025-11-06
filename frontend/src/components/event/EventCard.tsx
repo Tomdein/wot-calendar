@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import defaultTheme from 'tailwindcss/defaultTheme'
+import { cn } from "@/lib/utils.ts";
 
-import { format } from "date-fns";
+import { format, isBefore, isToday, isThisWeek } from "date-fns";
+import { cs } from "date-fns/locale";
 
 import { toast } from "sonner";
 import { FaDiscord } from "react-icons/fa";
@@ -14,7 +16,6 @@ import type { EventType, EventTypesType } from "@/components/event/event-type.ts
 import type { TeamType } from "@/components/teams/team-type.tsx";
 
 import { RibbonContainer, RibbonContent, CornerRibbon } from "@/components/Ribbon";
-
 
 const eventTypes: EventTypesType[] = [
   {
@@ -78,10 +79,53 @@ function todo(message: string) {
   );
 }
 
-type EventCardProps = { date: Date, orientation: "vertical" | "horizontal", imgPos: "centered" | "uncentered", colorEventName: boolean } & { events?: Array<EventType> } & React.HTMLAttributes<HTMLDivElement>;
+type EventCardBaseProps = { date: Date, orientation?: "vertical" | "horizontal", imgPos?: "centered" | "uncentered", colorEventName?: boolean };
+type EventCardProps = EventCardBaseProps & { events: Array<EventType> } & React.HTMLAttributes<HTMLDivElement>;
 
 export default function EventCard(props: EventCardProps) {
-  const { date, orientation = "horizontal", imgPos = "centered", colorEventName = true, events: events, className, ...propsEvent } = props;
+  const { date, orientation = "horizontal", imgPos = "centered", colorEventName = true, events, className, ...propsEventCard } = props;
+  const evCardViewProps: EventCardViewProps = {
+    orientation: orientation,
+    imgPos: imgPos,
+    colorEventName: colorEventName,
+    events: events,
+  };
+
+  const dateEndDay = new Date(date);
+  dateEndDay.setHours(23, 59, 59, 999);
+  const colorBorder = isToday(date) ? "var(--color-green)" : isThisWeek(date) ? "var(--color-blue)" : "var(--color-secondary)";
+  const colorBorderAccent = isToday(date) ? "var(--color-green-accent)" : isThisWeek(date) ? "var(--color-blue-accent)" : "var(--color-tertiary)";
+  const filter = isBefore(dateEndDay, new Date()) && !isToday(date) ? "grayscale(40%) brightness(80%)" : "none";
+
+  return (
+    <div
+      data-slot="event-card-container"
+      className={cn(`
+        relative min-h-35 min-w-35 w-35 h-35
+        inline-flex flex-col gap-2
+        items-start justify-center
+        bg-background border-2 border-(--ev-border) rounded
+        hover:scale-110 hover:bg-primary hover:border-(--ev-border-accent)
+        focus-within:scale-110 focus-within:bg-primary focus-within:border-(--ev-border-accent)
+        transition-all duration-200 ease-in-out
+      `, className)}
+      style={{
+        ["--ev-border" as string]: colorBorder,
+        ["--ev-border-accent" as string]: colorBorderAccent,
+        filter: filter
+      }}
+      {...propsEventCard}
+    >
+      <span className="pl-1 pt-1 text-sm font-semibold text-primary-foreground">{format(date, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</span>
+      <EventCardView {...evCardViewProps} />
+    </div>
+  );
+}
+
+type EventCardViewProps = Omit<EventCardBaseProps, 'date'> & { events?: Array<EventType> };
+
+export function EventCardView(props: EventCardViewProps) {
+  const { orientation = "horizontal", imgPos = "centered", colorEventName = true, events: events, ...propsEvent } = props;
 
   // const cachedValue = useMemo(calculateValue, dependencies)
   // const cachedValue = useMemo(calculateValue, date)
@@ -202,13 +246,13 @@ export default function EventCard(props: EventCardProps) {
   const onOpen = (events: Array<EventType>) => {
     todo("Event details opening is not implemented yet.");
 
-    // Implement modal or detailed view opening logic here
+    // TODO: Implement modal or detailed view opening logic here
   }
 
   if (events === undefined) {
     return (
-      <div className="p-4 text-center text-red">
-        No events added!
+      <div className="size-full p-4 text-center text-xs text-secondary-foreground italic">
+        No events
       </div>
     );
   }
@@ -220,8 +264,8 @@ export default function EventCard(props: EventCardProps) {
     <div
       data-slot="event-card"
       data-num-events={N}
-      aria-label={`Event card at ${date}`}
-      className="relative m-4 size-30 bg-primary rounded"
+      aria-label={`Events view with ${N} events`}
+      className="relative size-full bg-primary rounded"
     >
 
       {/* slices - new stacking order [relative z-0] - */}
