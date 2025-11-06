@@ -221,7 +221,7 @@ export default function EventCard(props: EventCardProps) {
                   size-full
                   flex-1
                   group/slice pointer-events-auto cursor-pointer
-                  first:rounded-l last:rounded-r
+                  ${orientation === "horizontal" ? "first:rounded-r last:rounded-l" : "first:rounded-t last:rounded-b"}
                   hover:scale-y-110 hover:flex-2 hover:z-1
                   focus:scale-y-110 focus:flex-2 focus:z-1
                   focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0
@@ -233,6 +233,7 @@ export default function EventCard(props: EventCardProps) {
                   <div
                     className={`
                     size-full bg-cover pointer-events-auto
+                    rounded-[inherit]
                     relative [contain:layout]
                     before:bg-black/30
                     before:fixed before:inset-0 before:rounded-xs
