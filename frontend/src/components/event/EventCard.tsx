@@ -251,7 +251,7 @@ export default function EventCard(props: EventCardProps) {
           }
 
           const evType = eventTypes.find(et => et.id === ev.event.type_id) ?? { "name": "Event", "name_short": "Ev", "image_url": "emblem_195x195.png", "color": "#FF8904" }; // orange-400
-          const evTeam = teams.find(t => t.id === ev.team.id) ?? { id: 0, name: "Team", color: "#f00" }; // gray-500
+          const evTeam = teams.find(t => t.id === ev.teams[0]?.id) ?? { id: 0, name: "Team", color: "#f00" }; // gray-500
 
           return (
             <ContextMenu key={ev.id} onOpenChange={(open) => { if (!open) { setTimeout(() => setLooseFocus(true), 2); } }}>
@@ -315,7 +315,7 @@ export default function EventCard(props: EventCardProps) {
                         <div className={`mx-[2px] h-2/3 flex flex-col items-center justify-center absolute inset-0 overflow-hidden`}>
                           <span className={`${colorEventName ? 'text-(--event-color)/80' : ''} text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out`}>{evType.name_short}</span>
                           <span className="text-sm font-semibold group-focus/slice:text-lg group-hover/slice:text-lg transition-all duration-200 ease-in-out">{format(new Date(ev.event_at), "HH:mm")}</span>
-                          <span className="text-xs italic group-hover/slice:text-base transition-all duration-200 ease-in-out">{ev.team.commander ? ev.team.commander : ""}</span>
+                          <span className="text-xs italic group-hover/slice:text-base transition-all duration-200 ease-in-out">{ev.teams[0]?.commander ?? ""}</span>
                         </div>
                       </div>
                     </RibbonContent>
