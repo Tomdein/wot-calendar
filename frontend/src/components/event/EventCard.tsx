@@ -1,7 +1,7 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import defaultTheme from 'tailwindcss/defaultTheme'
 
-import { format, set } from "date-fns";
+import { format } from "date-fns";
 
 import { toast } from "sonner";
 import { FaDiscord } from "react-icons/fa";
@@ -14,7 +14,6 @@ import type { EventType, EventTypesType } from "@/components/event/event-type.ts
 import type { TeamType } from "@/components/teams/team-type.tsx";
 
 import { RibbonContainer, RibbonContent, CornerRibbon } from "@/components/Ribbon";
-import { it } from "date-fns/locale";
 
 
 const eventTypes: EventTypesType[] = [
@@ -259,12 +258,12 @@ export default function EventCard(props: EventCardProps) {
               <ContextMenuTrigger
                 style={{ ["--team-color" as string]: evType.color + "80" }}
                 className="
-                size-full flex-1
-                hover:flex-2 focus-within:flex-2 data-[state=open]:flex-2
-                hover:scale-y-110 focus-within:scale-y-110 data-[state=open]:scale-y-110
-                hover:z-1 focus-within:z-1 data-[state=open]:z-1
-                transition-all duration-200 ease-out
-              ">
+                    size-full flex-1
+                    hover:flex-2 focus-within:flex-2 data-[state=open]:flex-2
+                    hover:scale-y-110 focus-within:scale-y-110 data-[state=open]:scale-y-110
+                    hover:z-1 focus-within:z-1 data-[state=open]:z-1
+                    transition-all duration-200 ease-out
+                  ">
                 <RibbonContainer asChild>
                   <button
                     type="button"
@@ -282,28 +281,28 @@ export default function EventCard(props: EventCardProps) {
                     onContextMenu={() => { setCurrentIndex(i); itemsRef.current[i]?.focus(); }}
                     onClick={() => onOpen([ev])}
                     className={`
-                  size-full
-                  group/slice pointer-events-auto cursor-pointer
-                  ${orientation === "horizontal" ? "first:rounded-r last:rounded-l" : "first:rounded-t last:rounded-b"}
-                  focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0
-                  transition-[inherit] duration-[inherit] ease-[inherit]
-                  `}
+                      size-full
+                      group/slice pointer-events-auto cursor-pointer
+                      ${orientation === "horizontal" ? "first:rounded-r last:rounded-l" : "first:rounded-t last:rounded-b"}
+                      focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0
+                      transition-[inherit] duration-[inherit] ease-[inherit]
+                      `}
                     style={{ ["--team-color" as string]: evType.color + "80" }}
                   >
                     <RibbonContent asChild>
                       <div
                         className={`
-                    size-full bg-cover pointer-events-auto
-                    rounded-[inherit]
-                    relative [contain:layout]
-                    before:bg-black/30
-                    before:fixed before:inset-0 before:rounded-xs
-                    before:transition-all before:duration-200 before:ease-in-out
-                    hover:before:bg-black/15 group-focus/slice:before:bg-black/15
-                    after:absolute after:inset-x-2/10 after:bottom-1/10
-                    after:h-1/15 after:bg-(--team-color)
-                    after:rounded-xs after:z-2
-                    `}
+                          size-full bg-cover pointer-events-auto
+                          rounded-[inherit]
+                          relative [contain:layout]
+                          before:bg-black/30
+                          before:fixed before:inset-0 before:rounded-xs
+                          before:transition-all before:duration-200 before:ease-in-out
+                          hover:before:bg-black/15 group-focus/slice:before:bg-black/15
+                          after:absolute after:inset-x-2/10 after:bottom-1/10
+                          after:h-1/15 after:bg-(--team-color)
+                          after:rounded-xs after:z-2
+                          `}
                         role="img"
                         aria-label={`${evType.name} ${ev.event_at ?? ""}`}
                         style={{
