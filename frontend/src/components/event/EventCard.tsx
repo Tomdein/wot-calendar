@@ -144,6 +144,11 @@ export default function EventCard(props: EventCardProps) {
       } else {
         itemsRef.current[currentIndex]?.blur();
       }
+    } else if (e.key === "Enter" || e.key === "Space") {
+      e.preventDefault();
+      toast("Event details opening is not implemented yet.", {
+        description: "This feature is coming soon!",
+      });
     }
   };
 
@@ -162,12 +167,13 @@ export default function EventCard(props: EventCardProps) {
 
     if (e.key === "Enter" || e.key === "Space") {
       e.preventDefault();
-      console.warn("Ribbon action not implemented yet.");
+      toast("Ribbon details opening is not implemented yet.", {
+        description: "This feature is coming soon!",
+      });
     }
   };
 
   const onOpen = (events: Array<EventType>) => {
-    console.log("Event details opening not implemented yet for events:", events);
     toast("Event details opening is not implemented yet.",
       {
         description: `Events at this date: ${events}`,
