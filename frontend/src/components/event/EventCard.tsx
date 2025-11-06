@@ -107,6 +107,17 @@ export default function EventCard(props: EventCardProps) {
         e.preventDefault();
         setRibbonFocused(true);
       }
+    } else if (orientation === "vertical") {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setCurrentIndex((prev) => (prev + 1) % itemsRef.current.length);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setCurrentIndex((prev) => (prev - 1 + itemsRef.current.length) % itemsRef.current.length);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setRibbonFocused(true);
+      }
     }
 
     if (e.key === "Home") {
@@ -126,13 +137,20 @@ export default function EventCard(props: EventCardProps) {
 
   const handleKeyDownRibbon = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (orientation === "horizontal") {
-      if (e.key === "Enter" || e.key === "Space") {
-        e.preventDefault();
-        console.warn("Ribbon action not implemented yet.");
-      } else if (e.key === "ArrowDown") {
+      if (e.key === "ArrowDown") {
         e.preventDefault();
         setRibbonFocused(false);
       }
+    } else if (orientation === "vertical") {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setRibbonFocused(false);
+      }
+    }
+
+    if (e.key === "Enter" || e.key === "Space") {
+      e.preventDefault();
+      console.warn("Ribbon action not implemented yet.");
     }
   };
 
