@@ -106,9 +106,8 @@ export const CornerRibbon = ({ children, position, hidden = false, withStripes =
                 ["--t" as string]: `${-origin_offset_x_direction}px`,
                 ["--r" as string]: `${-origin_offset_x_direction}px`,
                 ["--l" as string]: `${-origin_offset_x_direction}px`,
-                ["--s" as string]: hoverScale,
-                ["--s2" as string]: 1 + (hoverScale - 1) / 2,
-                ["--ribbon-height" as string]: `${ribbonFullHeight}px`,
+                ["--stripe-height" as string]: `${withStripes ? stripeHeight : 0}px`,
+                ["--ribbon-shadow-height" as string]: `${ribbonHeight / 5}px`,
                 ["--ribbon-width" as string]: `${ribbonWidth}px`,
                 ["--origin-offset-x-direction" as string]: `${origin_offset_x_direction}px`,
                 ["--origin-offset-y-direction" as string]: `${origin_offset_x_direction}px`,
@@ -116,10 +115,18 @@ export const CornerRibbon = ({ children, position, hidden = false, withStripes =
             }}
             {...props}
         >
-            <div className="
-                before:absolute before:w-(--ribbon-width) before:h-(--ribbon-height) before:border before:border-green
-                after:size-[2px] after:bg-red after:absolute after:top-0 after:left-0 after:translate-x-(--origin-offset-x-direction) after:translate-y-(--origin-offset-y-direction)
-                size-full relative z-0 flex justify-center items-center stroke-0 transition-[inherit] duration-[inherit] ease-[inherit]">
+            <div className={`
+                size-full
+                relative z-0
+                flex justify-center items-center stroke-0
+                transition-[inherit] duration-[inherit] ease-[inherit]
+                after:w-(--ribbon-width) after:h-0
+                after:absolute after:top-0 after:translate-y-(--stripe-height)
+                after:bg-gray-900 after:opacity-50
+                after:transition-all after:duration-[inherit] after:ease-[inherit]
+                group-hover/ribbon:after:-top-(--ribbon-shadow-height) group-hover/ribbon:after:translate-y-(--stripe-height)
+                group-hover/ribbon:after:h-(--ribbon-shadow-height)
+                `}>
                 <svg height={ribbonFullHeight} width={ribbonWidth}>
 
                     {/* Stripes */}
