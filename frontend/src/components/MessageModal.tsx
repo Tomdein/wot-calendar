@@ -8,7 +8,7 @@ import { cs } from "date-fns/locale";
 // Redux
 import { useAppSelector, useAppDispatch } from "@/hooks/redux";
 import { showMessageModalReducer } from "@/store/modals-slice.tsx";
-import { setMessage as setEventMessage } from "@/components/event/eventEditSlice.tsx";
+import { setEditEventMessageReducer } from "@/components/event/eventEditSlice.tsx";
 
 import type { EventType, TeamOrCommanderType } from "./event/event-type";
 
@@ -74,7 +74,7 @@ function MessageModalImpl(props: MessageModalProps) {
 
     const eventStore = useAppSelector((state) => state.eventEdit);
     const messageStore = useAppSelector((state) => state.eventEdit.discord_event.message);
-    const setMessageStore = (message: string) => dispatch(setEventMessage(message));
+    const setMessageStore = (message: string) => dispatch(setEditEventMessageReducer(message));
     const vars = flattenEventVars(eventStore, []);
     const isDefaultMessage = useAppSelector((state) => state.modals.isDefaultMessage);
 
