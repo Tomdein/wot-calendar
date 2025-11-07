@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog.tsx";
-import { useControllableState } from "@/hooks/use-controllable-state.tsx";
+
+// Redux
+import { useAppSelector, useAppDispatch } from "@/hooks/redux";
+import { showMessageModalReducer } from "@/store/modals-slice.tsx";
+import { setMessage as setEventMessage } from "@/components/event/eventEditSlice.tsx";
+
+import type { EventType, TeamOrCommanderType } from "./event/event-type";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetFooter, SheetTitle } from "@/components/ui/sheet.tsx"
 import { Button } from "@/components/ui/button.tsx";
@@ -23,78 +29,78 @@ const MessageModalContentVariants = cva("", {
     },
 });
 
-type MarkdownHandling =
-    | {
-        vars: Record<string, any>;
-        message: string;
-        setMessage: (message: string) => void;
-    };
+function flattenEventVars(ev: EventType, teamsLookup: TeamType[]): Record<string, string> {
+    const { event, teams, discord_event, created_eventEdit_id, last_modified_eventEdit_id, last_modified_eventEdit_id_nonuser, ..._ } = ev;
 
-interface BaseModalProps extends React.ComponentProps<"div"> {
-    message?: MarkdownHandling;
-    isDefaultMessage?: boolean;
-    open?: boolean;
-    setOpen?: (open: boolean) => void;
-    defaultOpen?: boolean;
+    const event_type = ev.event.type ?? "Unknown";
+    const event_id = ev.event.type_id.toString();
+
+    function getTeamOrCommander(teamOrCommander: TeamOrCommanderType): string {
+        if (teamOrCommander.commander) {
+            return teamOrCommander.commander;
+        } else if (teamOrCommander.id) {
+            const team = teamsLookup.find(t => t.id === teamOrCommander.id);
+            return team ? team.name : "UnkT";
+        }
+
+        return "Unk";
+    }
+    const teams_string = ev.teams.map(team => getTeamOrCommander(team)).join(", ");
+
+    return {
+        id: ev.id.toString(),
+        date_at: ev.event_at.toDateString(),
+        time_at: ev.event_at.toTimeString().split(" ")[0],
+        date_to: ev.event_to ? ev.event_to.toDateString() : "--",
+        time_to: ev.event_to ? ev.event_to.toTimeString().split(" ")[0] : "--",
+        event_id: event_id,
+        event_type: event_type,
+        teams: teams_string,
+    }
+
 }
 
-type MessageModalProps = BaseModalProps;
-
+type MessageModalProps = React.HTMLAttributes<HTMLDivElement>;
 
 function MessageModalImpl(props: MessageModalProps) {
-    const {
-        message: messageObj,
-        isDefaultMessage: isDefaultMessageProp,
-        open: openProp,
-        setOpen: setOpenProp,
-        defaultOpen: defaultOpenProp,
-        className,
-        ...propsMessageModal
-    } = props;
+    const { className, ...propsProp } = props;
 
-    const {
-        message: messageProp,
-        setMessage: setMessageProp,
-        vars,
-    } = messageObj ?? {};
+    const dispatch = useAppDispatch();
 
-    const [message, setMessage] = useState(messageProp || "");
-    const [isDefaultMessage, setIsDefaultMessage] = useState(isDefaultMessageProp || false);
+    const eventStore = useAppSelector((state) => state.eventEdit);
+    const messageStore = useAppSelector((state) => state.eventEdit);
+    const setMessageStore = (message: string) => dispatch(setEventMessage(message));
+    const vars = flattenEventVars(eventStore, []);
+    const isDefaultMessage = useAppSelector((state) => state.modals.isDefaultMessageModal);
+
+    const [message, setMessage] = useState(messageStore || "");
+    // const [isDefaultMessage, setIsDefaultMessage] = useState(isDefaultMessageProp || false);
 
     const confirm = useConfirmDialog();
 
     // On different message use its value for edits
     useEffect(() => {
-        if (messageProp !== undefined) {
-            setMessage(messageProp);
-        }
-    }, [messageProp]);
+        setMessage(messageStore);
+    }, [messageStore]);
 
-    // On different isDefaultMessageProp set isDefaultMessage and if its set to Default (true) get default message from localStorage
+    // On different isDefaultMessage if it is set to Default (true) get default message from localStorage
     useEffect(() => {
-        if (isDefaultMessageProp !== undefined) {
-            setIsDefaultMessage(isDefaultMessageProp);
-            if (isDefaultMessageProp) {
-                const defaultMsg = localStorage.getItem("defaultMessage") || "";
-                setMessage(defaultMsg);
-            }
+        if (isDefaultMessage) {
+            const defaultMsg = localStorage.getItem("defaultMessage") || "";
+            setMessage(defaultMsg);
         }
-    }, [isDefaultMessageProp]);
+    }, [isDefaultMessage]);
 
-    const [open, setOpen] = useControllableState({
-        prop: openProp,
-        defaultProp: defaultOpenProp,
-        onChange: setOpenProp,
-    });
+    const [open, setOpen] = [useAppSelector((state) => state.modals.messageModal), (open: boolean) => {
+        dispatch(showMessageModalReducer(open));
+    }];
 
     // If editing default message, save to localStorage, else use setMessage from props
     const handleSetMessage = async () => {
         if (isDefaultMessage) {
             localStorage.setItem("defaultMessage", message);
         } else {
-            if (setMessageProp) {
-                setMessageProp(message);
-            }
+            setMessageStore(message);
         }
         setOpen(false);
     };
@@ -118,7 +124,7 @@ function MessageModalImpl(props: MessageModalProps) {
 
     async function handleClose() {
         // If message has changed, confirm discard
-        if (message !== (isDefaultMessage ? localStorage.getItem("defaultMessage") || "" : messageProp || "")) {
+        if (message !== (isDefaultMessage ? localStorage.getItem("defaultMessage") || "" : messageStore || "")) {
             const confirmClose = await confirm({
                 title: "Discard changes?",
                 description: "You have unsaved changes. Are you sure you want to discard them?",
@@ -128,7 +134,7 @@ function MessageModalImpl(props: MessageModalProps) {
 
             if (confirmClose) {
                 setOpen(false);
-                setMessage(isDefaultMessage ? (localStorage.getItem("defaultMessage") || "") : (messageProp || ""));
+                setMessage(isDefaultMessage ? (localStorage.getItem("defaultMessage") || "") : (messageStore || ""));
                 return;
             }
         } else {
@@ -139,7 +145,7 @@ function MessageModalImpl(props: MessageModalProps) {
     return (
 
         <Sheet open={open} onOpenChange={handleClose}>
-            <SheetContent side={side} className={cn("gap-0 border-none", MessageModalContentVariants({ isMobile }), className)} {...propsMessageModal}>
+            <SheetContent side={side} className={cn("gap-0 border-none", MessageModalContentVariants({ isMobile }), className)} {...propsProp}>
                 <SheetHeader>
                     <SheetTitle>Edit {isDefaultMessage ? "default" : "event"} message</SheetTitle>
                     <SheetDescription>{isDefaultMessage ? "Set here the default message - the one that gets loaded when creating a new event" : "Edit the event message"}</SheetDescription>
@@ -176,6 +182,7 @@ function MessageModalImpl(props: MessageModalProps) {
 
 
 import { ConfirmProvider } from "@/hooks/use-confirm-dialog.tsx";
+import type { TeamType } from "./teams/team-type";
 
 export default function MessageModal(props: MessageModalProps) {
     return (
