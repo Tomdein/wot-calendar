@@ -52,9 +52,12 @@ export const eventEditSlice = createSlice({
             const date_to_string = action.payload.event_to?.toISOString() ?? null;
             eventEdit = { ...action.payload, event_at: date_at_string, event_to: date_to_string };
         },
-        setDefaultEvent: (eventEdit, _) => {
+        useDefaultEvent: (eventEdit, _) => {
             eventEdit = generateDefaultEvent();
         },
+        setMessage: (eventEdit, action: PayloadAction<string>) => {
+            eventEdit.discord_event.message = action.payload;
+        }
     },
 })
 
@@ -66,6 +69,6 @@ export const selectEventEdit = createSelector(
 );
 
 // Action creators are generated for each case reducer function
-export const { setEvent, setDefaultEvent } = eventEditSlice.actions
+export const { setEvent, useDefaultEvent, setMessage } = eventEditSlice.actions
 
 export default eventEditSlice.reducer
