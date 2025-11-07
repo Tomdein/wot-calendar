@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 // Redux
 import { showEventModalReducer, showMessageModalReducer } from "@/store/modals-slice.tsx";
 import { selectEventEdit, setEventEditReducerWithDate } from "@/components/event/eventEditSlice.tsx";
+import { useGetEventTypesQuery, useGetTeamsQuery } from "@/store/api";
 
 import type { EventType } from "@/components/event/event-type.tsx";
 
@@ -54,15 +55,14 @@ const eventTypesConst = [
 type EventModalProps = React.HTMLAttributes<HTMLDivElement>;
 
 export default function EventModal(props: EventModalProps) {
-    // TMP
-    const teams: any = [];
-    // TMP
     const { className, ...eventModalProps } = props;
 
     const dispatch = useAppDispatch();
 
     const nick = useAppSelector(state => state.auth.nick);
     const [event, setEvent] = [useAppSelector(selectEventEdit), (ev: EventType) => dispatch(setEventEditReducerWithDate(ev))];
+    const { data: eventTypes = [], error: eventTypesError, isLoading: eventTypesLoading } = useGetEventTypesQuery();
+    const { data: teams = [], error: teamsError, isLoading: teamsLoading } = useGetTeamsQuery();
 
     const [open, setOpen] = [useAppSelector(state => state.modals.eventModal), (open: boolean) => dispatch(showEventModalReducer(open))];
     const isEditEvent = useAppSelector(state => state.modals.isEditEvent);
@@ -147,7 +147,7 @@ export default function EventModal(props: EventModalProps) {
         setCanScrollDown(el.scrollTop + el.clientHeight < el.scrollHeight)
     };
 
-    const isFilledAll = event.event_at && event.event.type_id && event.teams.length > 0;
+    const isFilledAll = event.event_at && event.type_id && event.teams.length > 0;
 
     return (
         <Dialog
