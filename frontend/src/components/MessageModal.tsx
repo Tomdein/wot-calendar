@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog.tsx";
 
+import { format } from "date-fns";
+import { cs } from "date-fns/locale";
+
 // Redux
 import { useAppSelector, useAppDispatch } from "@/hooks/redux";
 import { showMessageModalReducer } from "@/store/modals-slice.tsx";
@@ -49,10 +52,12 @@ function flattenEventVars(ev: EventType, teamsLookup: TeamType[]): Record<string
 
     return {
         id: ev.id.toString(),
-        date_at: ev.event_at.toDateString(),
-        time_at: ev.event_at.toTimeString().split(" ")[0],
-        date_to: ev.event_to ? ev.event_to.toDateString() : "--",
-        time_to: ev.event_to ? ev.event_to.toTimeString().split(" ")[0] : "--",
+        date_at: format(ev.event_at, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase()),
+        date_at_dayname: format(ev.event_at, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase()),
+        time_at: format(ev.event_at, "HH:mm"),
+        date_to: ev.event_to ? format(ev.event_to, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase()) : "--",
+        date_to_dayname: ev.event_to ? format(ev.event_to, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase()) : "--",
+        time_to: ev.event_to ? format(ev.event_to, "HH:mm") : "--",
         event_id: event_id,
         event_type: event_type,
         teams: teams_string,
