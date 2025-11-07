@@ -1,6 +1,6 @@
 // src/store/store.ts
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
-import { api } from "./api";
+import { api } from "./api.tsx";
 import tokenReducer from "@/components/token/tokenSlice";
 import authReducer from "@/components/nick/authSlice.tsx";
 import eventEditReducer from "@/components/event/eventEditSlice.tsx";
