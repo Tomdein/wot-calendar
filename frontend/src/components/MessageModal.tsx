@@ -9,8 +9,10 @@ import { cs } from "date-fns/locale";
 import { useAppSelector, useAppDispatch } from "@/hooks/redux";
 import { showMessageModalReducer } from "@/store/modals-slice.tsx";
 import { setEditEventMessageReducer } from "@/components/event/eventEditSlice.tsx";
+import { useGetEventTypesQuery } from "@/store/api";
 
-import type { EventType, TeamOrCommanderType } from "./event/event-type";
+import type { EventType, TeamOrCommanderType } from "@/components/event/event-type";
+import type { TeamType } from "@/components/teams/team-type";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetFooter, SheetTitle } from "@/components/ui/sheet.tsx"
 import { Button } from "@/components/ui/button.tsx";
@@ -33,10 +35,12 @@ const MessageModalContentVariants = cva("", {
 });
 
 export function flattenEventVars(ev: EventType, teamsLookup: TeamType[]): Record<string, string> {
-    const { event, teams, discord_event, created_eventEdit_id, last_modified_eventEdit_id, last_modified_eventEdit_id_nonuser, ..._ } = ev;
+    const { type_id, teams, discord, created_eventEdit_id, last_modified_eventEdit_id, last_modified_eventEdit_id_nonuser, ..._ } = ev;
 
-    const event_type = ev.event.type ?? "Unknown";
-    const event_id = ev.event.type_id.toString();
+    const { data: eventTypes = [] } = useGetEventTypesQuery();
+
+    const event_type = eventTypes.find(et => et.id === type_id)?.name ?? "UnknownEvent";
+    const event_color = eventTypes.find(et => et.id === type_id)?.color || "#FFFFFF";
 
     function getTeamOrCommander(teamOrCommander: TeamOrCommanderType): string {
         if (teamOrCommander.commander) {
@@ -58,8 +62,9 @@ export function flattenEventVars(ev: EventType, teamsLookup: TeamType[]): Record
         date_to: ev.event_to ? format(ev.event_to, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase()) : "--",
         date_to_dayname: ev.event_to ? format(ev.event_to, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase()) : "--",
         time_to: ev.event_to ? format(ev.event_to, "HH:mm") : "--",
-        event_id: event_id,
+        event_type_id: ev.type_id.toString(),
         event_type: event_type,
+        event_color: event_color,
         teams: teams_string,
     }
 
@@ -73,7 +78,7 @@ function MessageModalImpl(props: MessageModalProps) {
     const dispatch = useAppDispatch();
 
     const eventStore = useAppSelector((state) => state.eventEdit);
-    const messageStore = useAppSelector((state) => state.eventEdit.discord_event.message);
+    const messageStore = useAppSelector((state) => state.eventEdit.discord.message);
     const setMessageStore = (message: string) => dispatch(setEditEventMessageReducer(message));
     const vars = flattenEventVars(eventStore, []);
     const isDefaultMessage = useAppSelector((state) => state.modals.isDefaultMessage);
@@ -186,7 +191,6 @@ function MessageModalImpl(props: MessageModalProps) {
 
 
 import { ConfirmProvider } from "@/hooks/use-confirm-dialog.tsx";
-import type { TeamType } from "./teams/team-type";
 
 export default function MessageModal(props: MessageModalProps) {
     return (
