@@ -24,7 +24,7 @@ function generateDefaultEvent(): EventEditStoreType {
             id: 0,
         }],
 
-        discord_event: {
+        discord: {
             message: localStorage.getItem('event_default_message') || '',
             message_link: null,
             event_message: localStorage.getItem('event_default_event_message') || '',
@@ -52,7 +52,7 @@ export const eventEditSlice = createSlice({
             eventEdit = generateDefaultEvent();
         },
         setEditEventMessageReducer: (eventEdit, action: PayloadAction<string>) => {
-            eventEdit.discord_event.message = action.payload;
+            eventEdit.discord.message = action.payload;
         }
     },
 })

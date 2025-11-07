@@ -274,7 +274,7 @@ export default function EventModal(props: EventModalProps) {
                                     remarkEmoji,
                                 ]}
                             >
-                                {event.discord_event.message || ""}
+                                {event.discord.message || ""}
                             </ReactMarkdown>
                         </div>
                     </div>
@@ -336,7 +336,7 @@ export default function EventModal(props: EventModalProps) {
                             Delete
                         </Button>
                         <Button
-                            disabled={!!(event.discord_event)}
+                            disabled={!!(event.discord)}
                             onClick={() => { sendToDiscord() }}
                             className="px-3 py-2 bg-discord hover:bg-discord-accent rounded flex-1 text-foreground shadow-inner shadow-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
                         >

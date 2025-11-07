@@ -14,16 +14,12 @@ export type DiscordMessageLinkType = {
     guild_id: string;
     channel_id: string;
     message_id: string;
-} | {
-    guild_id: null;
-    channel_id: null;
-    message_id: null;
 };
 
 export type DiscordEventLinkType = {
-    guild_id: string | null;
-    event_id: string | null;
-    invite_link: string | null;
+    guild_id: string;
+    event_id: string;
+    invite_link: string;
 };
 
 export type DiscordEventType = {
@@ -44,7 +40,7 @@ export type EventType = {
     type_id: number;
     teams: TeamOrCommanderType[];
 
-    discord_event: DiscordEventType;
+    discord: DiscordEventType;
 
     created_eventEdit_id: number | null,
     last_modified_eventEdit_id: number | null,
