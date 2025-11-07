@@ -2,6 +2,8 @@
 import { useEffect, useState, useRef, use } from "react";
 import { ReadyState } from 'react-use-websocket';
 import { useSelector, useDispatch } from 'react-redux'
+import type { RootState } from './store'
+import { useAppSelector, useAppDispatch } from '@/hooks/redux.tsx'
 
 import { useIsMobile } from "./hooks/use-mobile.ts";
 
