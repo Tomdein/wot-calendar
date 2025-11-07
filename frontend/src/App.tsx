@@ -11,7 +11,7 @@ import { toast } from "sonner";
 
 // Slices
 import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
-import { setNick, setIsAdmin, setIsSuperAdmin } from './components/nick/authSlice'
+import { setNick, setIsAdmin, setIsSuperAdmin } from '@/components/nick/authSlice.tsx'
 import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showMessageModalReducer, showEventModalReducer, setIsNewEventReducer, setIsDefaultMessageReducer } from './store/modals-slice.tsx'
 
 // RTK Query
@@ -34,7 +34,7 @@ import { Toaster } from "@/components/ui/sonner.tsx";
 
 // Components
 import EventModal from "./components/event/EventModal.tsx";
-import NickModal from "./components/NickModal.tsx";
+import NickModal from "./components/nick/NickModal.tsx";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import ContextMenu from "./components/ContextMenu";
 import TokenSender from "./components/token/tokenSender";

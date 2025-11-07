@@ -2,7 +2,7 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { api } from "./api";
 import tokenReducer from "@/components/token/tokenSlice";
-import authReducer from "@/components/nick/authSlice";
+import authReducer from "@/components/nick/authSlice.tsx";
 import eventEditReducer from "@/components/event/eventEditSlice.tsx";
 import modalsSliceReducer from "@/store/modals-slice.tsx";
 import usersOnlineReducer from "@/components/users/usersOnlineSlice";
