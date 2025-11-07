@@ -72,12 +72,7 @@ export default function EventModal(props: EventModalProps) {
     const [valueSelectEventType, setValueSelectEventType] = useState(null);
     const setShowMessageModal = (open: boolean) => dispatch(showMessageModalReducer(open));
 
-    // For equal height columns in event modal
-    // const leftRef = useRef(null);
-    const [leftHeight, setLeftHeight] = useState("auto");
-    const [leftRef, setLeftRef] = useState(null);
-    const scrollRef = useRef(null);
-
+    const scrollRef = useRef<HTMLDivElement>(null);
     const [canScrollUp, setCanScrollUp] = useState(false)
     const [canScrollDown, setCanScrollDown] = useState(false)
 
@@ -85,13 +80,6 @@ export default function EventModal(props: EventModalProps) {
         ...flattenEventVars(event, teams),
         nick: nick,
     };
-
-    useEffect(() => {
-        if (leftRef) {
-            setLeftHeight(leftRef.offsetHeight + "px");
-        }
-    }, [event, open, leftRef]);
-    // re-measure when modal opens or left content changes
 
     useEffect(() => {
         updateScrollState();
@@ -110,7 +98,7 @@ export default function EventModal(props: EventModalProps) {
         }
     }, [event.team, teams.data]);
 
-    const scrollRefCallback = (node) => {
+    const scrollRefCallback = (node: HTMLDivElement) => {
         if (!node) return;
 
         scrollRef.current = node;
@@ -159,13 +147,7 @@ export default function EventModal(props: EventModalProps) {
         setCanScrollDown(el.scrollTop + el.clientHeight < el.scrollHeight)
     };
 
-    const handleLoadDefaultMessage = async () => {
-        console.log("Loading default message from localStorage");
-        const defaultMsg = localStorage.getItem("defaultMessage") || "";
-        setEvent(e => ({ ...e, message: defaultMsg }))
-    }
-
-    const isFilledAll = event.event_at && event.type && event.commander;
+    const isFilledAll = event.event_at && event.event.type_id && event.teams.length > 0;
 
     return (
         <Dialog
@@ -354,7 +336,7 @@ export default function EventModal(props: EventModalProps) {
                             Delete
                         </Button>
                         <Button
-                            disabled={!!(event.discord_url)}
+                            disabled={!!(event.discord_event)}
                             onClick={() => { sendToDiscord() }}
                             className="px-3 py-2 bg-discord hover:bg-discord-accent rounded flex-1 text-foreground shadow-inner shadow-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
