@@ -1,8 +1,9 @@
 import { useRef, useState, useEffect } from "react";
-import { twMerge } from 'tailwind-merge';
-import { useSelector } from "react-redux";
+
+import { useAppSelector } from "@/hooks/redux";
+
 import { format } from "date-fns";
-import { ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon } from '@heroicons/react/24/solid'
+import { cn } from "@/lib/utils.ts";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -11,14 +12,7 @@ import { remarkTemplates } from "@/utils/remarkTemplates";
 
 import { MessageModal } from "@/components/MessageModal.tsx";
 
-import {
-    MultiSelect,
-    MultiSelectContent,
-    MultiSelectGroup,
-    MultiSelectItem,
-    MultiSelectTrigger,
-    MultiSelectValue,
-} from "@/components/ui/multi-select.tsx";
+import { MultiSelect, MultiSelectContent, MultiSelectGroup, MultiSelectItem, MultiSelectTrigger, MultiSelectValue } from "@/components/ui/multi-select.tsx";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog.tsx";
 import { Switch } from "@/components/ui/switch.tsx";
@@ -27,6 +21,8 @@ import { Button } from "@/components/ui/button.tsx";
 import { Label } from "@/components/ui/label.tsx";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.tsx";
+
+import { ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon } from '@heroicons/react/24/solid'
 
 import {
     handleCreateEvent as handleCreateEventFunc,
