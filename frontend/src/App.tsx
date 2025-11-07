@@ -594,11 +594,7 @@ export default function App() {
                 nick={{ nick: nick, setNick: (nick) => { dispatch(setNick(nick)); } }}
               />
 
-              <MessageModal
-                isDefaultMessage={true}
-                open={showDefaultMessageModal}
-                setOpen={setShowDefaultMessageModal}
-              />
+              <MessageModal />
 
               {/* EventModal props: show, onClose, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn */}
               <EventModal
