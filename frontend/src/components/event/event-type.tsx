@@ -8,14 +8,6 @@ export type TeamOrCommanderType = {
 };
 
 /* ---------------------------------------- *
- * EventType
- * ---------------------------------------- */
-export type EventEventType = {
-    type?: string | null;
-    type_id: number;
-}
-
-/* ---------------------------------------- *
  * Discord
  * ---------------------------------------- */
 export type DiscordMessageLinkType = {
@@ -49,7 +41,7 @@ export type EventType = {
     deleted: boolean;
     event_at: Date;
     event_to: Date | null;
-    event: EventEventType;
+    type_id: number;
     teams: TeamOrCommanderType[];
 
     discord_event: DiscordEventType;
@@ -65,7 +57,7 @@ export type EventType = {
 export type EventPostType = {
     event_at: Date
     event_to: Date | null;
-    event: EventEventType;
+    type_id: number;
     teams: TeamOrCommanderType[];
     message?: string;
 };
