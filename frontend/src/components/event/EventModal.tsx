@@ -37,21 +37,6 @@ import {
     sendToDiscord as sendToDiscordFunc
 } from "@/utils/handlersDiscord";
 
-const eventTypesConst = [
-    {
-        value: 1,
-        label: "Šarvátky (SH10)",
-    },
-    {
-        value: 2,
-        label: "Šarvátky (SH8)",
-    },
-    {
-        value: 3,
-        label: "Ofenzívy",
-    },
-]
-
 type EventModalProps = React.HTMLAttributes<HTMLDivElement>;
 
 export default function EventModal(props: EventModalProps) {
@@ -187,7 +172,7 @@ export default function EventModal(props: EventModalProps) {
                             className="justify-between !bg-primary rounded border-none px-3.5 py-1.5 text-sm focus-visible:ring-ring data-[state=open]:ring-ring"
                         >
                             {valueSelectEventType
-                                ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
+                                ? eventTypes.find((eventType) => eventType.id === valueSelectEventType)?.name
                                 : "Select event type..."}
                             <ChevronUpDownIcon className="opacity-50" />
                         </Button>
@@ -198,22 +183,22 @@ export default function EventModal(props: EventModalProps) {
                             <CommandList>
                                 <CommandEmpty>No event type found.</CommandEmpty>
                                 <CommandGroup>
-                                    {eventTypesConst.map((eventType) => (
+                                    {eventTypes.map((eventType) => (
                                         <CommandItem
-                                            key={eventType.value}
-                                            value={String(eventType.value)}
+                                            key={eventType.id}
+                                            value={String(eventType.id)}
                                             // onSelect={setValueSelectEventType}
                                             onSelect={(currentValue) => {
                                                 setValueSelectEventType(Number(currentValue) === valueSelectEventType ? null : Number(currentValue))
                                                 setOpenSelectEventType(false)
-                                                setEvent({ ...event, type: eventTypesConst.find((type) => type.value === Number(currentValue)).label, type_id: Number(currentValue) })
+                                                setEvent({ ...event, type_id: Number(currentValue) })
                                             }}
                                         >
-                                            {eventType.label}
+                                            {eventType.name}
                                             <CheckIcon
                                                 className={cn(
                                                     "ml-auto",
-                                                    valueSelectEventType === eventType.value ? "opacity-100" : "opacity-0"
+                                                    valueSelectEventType === eventType.id ? "opacity-100" : "opacity-0"
                                                 )}
                                             />
                                         </CommandItem>
