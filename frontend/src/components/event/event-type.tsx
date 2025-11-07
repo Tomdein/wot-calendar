@@ -28,11 +28,18 @@ export type DiscordMessageLinkType = {
     message_id: null;
 };
 
+export type DiscordEventLinkType = {
+    guild_id: string | null;
+    event_id: string | null;
+    invite_link: string | null;
+};
+
 export type DiscordEventType = {
-    discord_event_id: number | null;
-    message_post: string | null;
-    message_event: string | null;
-} & DiscordMessageLinkType;
+    message: string | null;
+    message_link: DiscordMessageLinkType | null;
+    event_message: string | null;
+    event_link: DiscordEventLinkType | null;
+};
 
 /* -------------------------------------------------------------------------------- *
  * Event
@@ -45,11 +52,11 @@ export type EventType = {
     event: EventEventType;
     teams: TeamOrCommanderType[];
 
+    discord_event: DiscordEventType;
+
     created_eventEdit_id: number | null,
     last_modified_eventEdit_id: number | null,
     last_modified_eventEdit_id_nonuser: number | null,
-
-    discord_event: DiscordEventType;
 };
 
 /* -------------------------------------------------------------------------------- *

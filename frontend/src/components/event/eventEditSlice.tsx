@@ -1,19 +1,22 @@
 import { createSelector, createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
 
-import type { EventPostType } from '@/components/event/event-type.tsx';
+import type { EventType } from '@/components/event/event-type.tsx';
 import type { RootState } from '@/store/store';
 
-type EventPostStoreType = Omit<EventPostType, 'event_at' | 'event_to'> & {
+type EventEditStoreType = Omit<EventType, 'event_at' | 'event_to'> & {
     event_at: string;
     event_to: string | null;
 }
 
-function generateDefaultEvent(): EventPostStoreType {
+function generateDefaultEvent(): EventEditStoreType {
     const dateEvening = new Date();
     dateEvening.setHours(19, 50, 0, 0);
 
     return {
+        id: -1,
+        deleted: false,
+
         event_at: dateEvening.toISOString(),
         event_to: null,
         event: {
@@ -22,7 +25,17 @@ function generateDefaultEvent(): EventPostStoreType {
         teams: [{
             id: 0,
         }],
-        message: localStorage.getItem('event_default_message') || '',
+
+        discord_event: {
+            message: localStorage.getItem('event_default_message') || '',
+            message_link: null,
+            event_message: localStorage.getItem('event_default_event_message') || '',
+            event_link: null,
+        },
+
+        created_eventEdit_id: null,
+        last_modified_eventEdit_id: null,
+        last_modified_eventEdit_id_nonuser: null,
     };
 }
 
@@ -34,7 +47,7 @@ export const eventEditSlice = createSlice({
     name: 'eventEdit',
     initialState,
     reducers: {
-        setEvent: (eventEdit, action: PayloadAction<EventPostType>) => {
+        setEvent: (eventEdit, action: PayloadAction<EventType>) => {
             const date_at_string = action.payload.event_at.toISOString();
             const date_to_string = action.payload.event_to?.toISOString() ?? null;
             eventEdit = { ...action.payload, event_at: date_at_string, event_to: date_to_string };
