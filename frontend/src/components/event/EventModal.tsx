@@ -7,7 +7,7 @@ import { ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon } from '@h
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkEmoji from 'remark-emoji';
-import { remarkTemplates } from "../utils/remarkTemplates";
+import { remarkTemplates } from "@/utils/remarkTemplates";
 
 import { MessageModal } from "@/components/MessageModal.tsx";
 
@@ -33,7 +33,7 @@ import {
     handleUpdateEvent as handleUpdateEventFunc,
     handleDeleteEvent as handleDeleteEventFunc,
     sendToDiscord as sendToDiscordFunc
-} from "../utils/handlersDiscord";
+} from "@/utils/handlersDiscord";
 
 const eventTypesConst = [
     {

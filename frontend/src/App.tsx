@@ -33,7 +33,7 @@ import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/s
 import { Toaster } from "@/components/ui/sonner.tsx";
 
 // Components
-import EventModal from "./components/EventModal";
+import EventModal from "./components/event/EventModal.tsx";
 import NickModal from "./components/NickModal.tsx";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import ContextMenu from "./components/ContextMenu";
