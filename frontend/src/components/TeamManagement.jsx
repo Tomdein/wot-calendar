@@ -4,6 +4,9 @@ import { useSelector } from "react-redux";
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 
+// RTK Query hooks
+import { useGetTeamsQuery, useGetUsersQuery } from "@/store/api.tsx";
+
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog.tsx";
@@ -61,8 +64,8 @@ const TeamManagementVariants = cva("", {
 
 export default function TeamManagement({ variant = "fullpage", size = "fullscreen", isMobile = false, className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
-    const [teams, setTeams] = useState([]);
-    const [users, setUsers] = useState([]);
+    const { data: teams = [], isLoading: isLoadingTeams } = useGetTeamsQuery([]);
+    const { data: users = [], isLoading: isLoadingUsers } = useGetUsersQuery([]);
     const [loading, setLoading] = useState(false);
 
     // Modal states
@@ -335,56 +338,61 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             </div>
 
             {/* Teams List */}
-            <div className="bg-primary rounded overflow-hidden">
-                <div className="px-6 py-4 bg-secondary border-b border-tertiary">
-                    <h3 className="text-lg font-medium text-foreground">Teams ({teams.length})</h3>
-                </div>
-                <ScrollOrDiv className={TeamManagementVariants({ variant, size, isMobile })}>
-                    {teams.map((team) => (
-                        <div key={team.id} className="TeamManagement-Team pl-6 py-4 flex items-center justify-between bg-transparent hover:bg-secondary/50 transition-colors">
-                            <div className="min-w-0 flex items-center gap-4 overflow-x-hidden">
-                                <div
-                                    className="w-6 min-w-6 h-6 rounded border-2 border-secondary-foreground/50"
-                                    style={{ backgroundColor: team.color }}
-                                />
-                                <div className="min-w-0">
-                                    <h4 className="text-foreground font-medium overflow-x-hidden text-ellipsis">{team.name}</h4>
-                                    <p className="text-secondary-foreground text-sm">ID: {team.id}</p>
+            {isLoadingTeams || isLoadingUsers ? (
+                <div className="p-4 bg-secondary rounded text-center animate-pulse">Loading teams...</div>
+            ) : (
+                <div className="bg-primary rounded overflow-hidden">
+                    <div className="px-6 py-4 bg-secondary border-b border-tertiary">
+                        <h3 className="text-lg font-medium text-foreground">Teams ({teams.length})</h3>
+                    </div>
+                    <ScrollOrDiv className={TeamManagementVariants({ variant, size, isMobile })}>
+                        {teams.map((team) => (
+                            <div key={team.id} className="TeamManagement-Team pl-6 py-4 flex items-center justify-between bg-transparent hover:bg-secondary/50 transition-colors">
+                                <div className="min-w-0 flex items-center gap-4 overflow-x-hidden">
+                                    <div
+                                        className="w-6 min-w-6 h-6 rounded border-2 border-secondary-foreground/50"
+                                        style={{ backgroundColor: team.color }}
+                                    />
+                                    <div className="min-w-0">
+                                        <h4 className="text-foreground font-medium overflow-x-hidden text-ellipsis">{team.name}</h4>
+                                        <p className="text-secondary-foreground text-sm">ID: {team.id}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2 mr-2">
+                                    <Button
+                                        onClick={() => openMembersModal(team)}
+                                        className="!px-2 !py-1 text-blue hover:text-blue-accent bg-transparent hover:bg-transparent transition-colors"
+                                        title="Manage Members"
+                                    >
+                                        <UserPlusIcon className="w-4 h-4" />
+                                    </Button>
+                                    <Button
+                                        onClick={() => openEditModal(team)}
+                                        className="!px-2 !py-1 text-secondary-foreground hover:text-primary-foreground bg-transparent hover:bg-transparent transition-colors"
+                                        title="Edit Team"
+                                    >
+                                        <PencilSquareIcon className="w-4 h-4" />
+                                    </Button>
+                                    <Button
+                                        onClick={() => handleDeleteTeam(team)}
+                                        className="!px-2 !py-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
+                                        title="Delete Team"
+                                        disabled={loading}
+                                    >
+                                        <TrashIcon className="w-4 h-4" />
+                                    </Button>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2 mr-2">
-                                <Button
-                                    onClick={() => openMembersModal(team)}
-                                    className="!px-2 !py-1 text-blue hover:text-blue-accent bg-transparent hover:bg-transparent transition-colors"
-                                    title="Manage Members"
-                                >
-                                    <UserPlusIcon className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                    onClick={() => openEditModal(team)}
-                                    className="!px-2 !py-1 text-secondary-foreground hover:text-primary-foreground bg-transparent hover:bg-transparent transition-colors"
-                                    title="Edit Team"
-                                >
-                                    <PencilSquareIcon className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                    onClick={() => handleDeleteTeam(team)}
-                                    className="!px-2 !py-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
-                                    title="Delete Team"
-                                    disabled={loading}
-                                >
-                                    <TrashIcon className="w-4 h-4" />
-                                </Button>
+                        ))}
+                        {teams.length === 0 && (
+                            <div className="px-6 py-8 text-center text-secondary-foreground">
+                                No teams found. Create your first team!
                             </div>
-                        </div>
-                    ))}
-                    {teams.length === 0 && (
-                        <div className="px-6 py-8 text-center text-secondary-foreground">
-                            No teams found. Create your first team!
-                        </div>
-                    )}
-                </ScrollOrDiv>
-            </div>
+                        )}
+                    </ScrollOrDiv>
+                </div>
+            )}
+
 
             {/* Create Team Modal */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>

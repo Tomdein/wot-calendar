@@ -4,6 +4,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 // Types
 import type { EventType, EventTypesType } from "@/components/event/event-type";
 import type { TeamType } from "@/components/teams/team-type";
+import type { UserType } from "@/components/users/user-type";
 
 import { API_URL } from "../utils/const";
 
@@ -19,8 +20,17 @@ export const api = createApi({
         }),
         getTeams: builder.query<TeamType[], void>({
             query: () => `/teams`,
+            transformResponse: (response: { data: TeamType[] }) => response.data
+        }),
+        getUsers: builder.query<UserType[], void>({
+            query: () => `/users`,
+            transformResponse: (response: { data: UserType[] }) => response.data
+        }),
+        getTeamMembers: builder.query<UserType[], { teamId: string }>({
+            query: ({ teamId }) => `/teams/${teamId}/members`,
+            transformResponse: (response: { data: UserType[] }) => response.data
         })
     }),
 });
 
-export const { useGetEventsQuery, useGetEventTypesQuery, useGetTeamsQuery } = api;
+export const { useGetEventsQuery, useGetEventTypesQuery, useGetTeamsQuery, useGetUsersQuery, useGetTeamMembersQuery } = api;
