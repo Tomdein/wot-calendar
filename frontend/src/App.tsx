@@ -12,6 +12,7 @@ import { toast } from "sonner";
 // Slices
 import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
 import { setNick, setIsAdmin, setIsSuperAdmin } from './components/nick/authSlice'
+import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showDefaultMessageModalReducer, showEventModalReducer, setIsNewEventReducer } from './store/modals-slice.tsx'
 
 // RTK Query
 import WebSocketGeneralInfoManager from "./components/general-info/wsGeneralInfoManager";
@@ -48,12 +49,14 @@ import { API_URL } from "./utils/const";
 import { API_WS_URL } from "./utils/const";
 
 export default function App() {
-  const [showSuperAdminTab, setShowSuperAdminTab] = useState(true);
-  const [showAdminPanel, setShowAdminPanel] = useState(false);
-  const [showNickModal, setShowNickModal] = useState(false);
-  const [showDefaultMessageModal, setShowDefaultMessageModal] = useState(false);
-  const [showEventModal, setShowEventModal] = useState(false);
-  const [showEditEventModal, setShowEditEventModal] = useState(false);
+  const dispatch = useAppDispatch();
+
+  const [showSuperAdminTab, setShowSuperAdminTab] = [useAppSelector((state: RootState) => state.modals.superAdminPanel), (show: boolean) => dispatch(showSuperAdminPanelReducer(show))];
+  const [showAdminPanel, setShowAdminPanel] = [useAppSelector((state: RootState) => state.modals.adminPanel), (show: boolean) => dispatch(showAdminPanelReducer(show))];
+  const [showNickModal, setShowNickModal] = [useAppSelector((state: RootState) => state.modals.nickModal), (show: boolean) => dispatch(showNickModalReducer(show))];
+  const [showDefaultMessageModal, setShowDefaultMessageModal] = [useAppSelector((state: RootState) => state.modals.defaultMessageModal), (show: boolean) => dispatch(showDefaultMessageModalReducer(show))];
+  const [showEventModal, setShowEventModal] = [useAppSelector((state: RootState) => state.modals.eventModal), (show: boolean) => dispatch(showEventModalReducer(show))];
+  const [isNewEvent, setIsNewEvent] = [useAppSelector((state: RootState) => state.modals.isNewEvent), (show: boolean) => dispatch(setIsNewEventReducer(show))];
 
   const [startDate, setStartDate] = useState(new Date());
 
@@ -190,16 +193,16 @@ export default function App() {
   const scheduler_heartbeat = useSelector(state => state.general.heartbeats.scheduler);
 
 
-  const dispatch = useDispatch();
 
   const openCreateModal = (event) => {
     setEditEvent(event);
     setShowEventModal(true);
+    setIsNewEvent(true);
   }
 
   const openEditModal = (event) => {
     setEditEvent(event);
-    setShowEditEventModal(true);
+    setIsNewEvent(false);
   };
 
   // Build weeks (4 weeks shown)
@@ -599,9 +602,9 @@ export default function App() {
 
               {/* EventModal props: show, onClose, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn */}
               <EventModal
-                show={showEventModal || showEditEventModal}
-                onClose={() => { setShowEventModal(false); setShowEditEventModal(false); }}
-                isEditEvent={showEditEventModal}
+                show={showEventModal}
+                onClose={() => { setShowEventModal(false); }}
+                isEditEvent={!isNewEvent}
                 event={editEvent}
                 setEvent={setEditEvent}
                 nick={nick}
@@ -654,7 +657,6 @@ export default function App() {
                       if (Math.abs(deltaY) < Math.abs(deltaX) && Math.abs(deltaX) > 150) { // threshold
                         setTimeout(() => {
                           setShowEventModal(false);
-                          setShowEditEventModal(false);
                         }, 300);
                       }
                       else {
