@@ -2,7 +2,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 // Types
-import type { EventType } from "@/components/event/event-type";
+import type { EventType, EventTypesType } from "@/components/event/event-type";
 import type { TeamType } from "@/components/teams/team-type";
 
 import { API_URL } from "../utils/const";
@@ -14,7 +14,7 @@ export const api = createApi({
         getEvents: builder.query<EventType[], { start: String; end: String }>({
             query: ({ start, end }) => `/legacy/events/?start=${start}&end=${end}&include_deleted=false`,
         }),
-        getEventTypes: builder.query<EventType[], void>({
+        getEventTypes: builder.query<EventTypesType[], void>({
             query: () => `/events/types`,
         }),
         getTeams: builder.query<TeamType[], void>({
