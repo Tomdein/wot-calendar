@@ -2,8 +2,8 @@ import { useRef, useState, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 
 // Redux
-import { showEventModalReducer } from "@/store/modals-slice.tsx";
-import { selectEventEdit, setEventEditReducer } from "@/components/event/eventEditSlice.tsx";
+import { showEventModalReducer, showMessageModalReducer } from "@/store/modals-slice.tsx";
+import { selectEventEdit, setEventEditReducerWithDate } from "@/components/event/eventEditSlice.tsx";
 
 import type { EventType } from "@/components/event/event-type.tsx";
 
@@ -15,7 +15,7 @@ import remarkGfm from "remark-gfm";
 import remarkEmoji from 'remark-emoji';
 import { remarkTemplates } from "@/utils/remarkTemplates";
 
-import { MessageModal, flattenEventVars } from "@/components/MessageModal.tsx";
+import { flattenEventVars } from "@/components/MessageModal.tsx";
 
 import { MultiSelect, MultiSelectContent, MultiSelectGroup, MultiSelectItem, MultiSelectTrigger, MultiSelectValue } from "@/components/ui/multi-select.tsx";
 
@@ -62,7 +62,7 @@ export default function EventModal(props: EventModalProps) {
     const dispatch = useAppDispatch();
 
     const nick = useAppSelector(state => state.auth.nick);
-    const [event, setEvent] = [useAppSelector(selectEventEdit), (ev: EventType) => dispatch(setEventEditReducer(ev))];
+    const [event, setEvent] = [useAppSelector(selectEventEdit), (ev: EventType) => dispatch(setEventEditReducerWithDate(ev))];
 
     const [open, setOpen] = [useAppSelector(state => state.modals.eventModal), (open: boolean) => dispatch(showEventModalReducer(open))];
     const isEditEvent = useAppSelector(state => state.modals.isEditEvent);
@@ -70,7 +70,7 @@ export default function EventModal(props: EventModalProps) {
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
     const [openSelectEventType, setOpenSelectEventType] = useState(false);
     const [valueSelectEventType, setValueSelectEventType] = useState(null);
-    const [showMessageModal, setShowMessageModal] = useState(false);
+    const setShowMessageModal = (open: boolean) => dispatch(showMessageModalReducer(open));
 
     // For equal height columns in event modal
     // const leftRef = useRef(null);
@@ -292,7 +292,7 @@ export default function EventModal(props: EventModalProps) {
                                     remarkEmoji,
                                 ]}
                             >
-                                {event.message || ""}
+                                {event.discord_event.message || ""}
                             </ReactMarkdown>
                         </div>
                     </div>
@@ -311,15 +311,6 @@ export default function EventModal(props: EventModalProps) {
                     </div>
 
                     <Button onClick={() => setShowMessageModal(true)} className="px-3 py-2 w-full rounded bg-blue hover:bg-blue-accent text-foreground shadow-inner shadow-white/10">Edituj zprávu</Button>
-                    <MessageModal
-                        message={{
-                            vars: varsMarkdown,
-                            message: event.message || "",
-                            setMessage: (md) => setEvent(e => ({ ...e, message: md })),
-                        }}
-                        open={showMessageModal}
-                        setOpen={setShowMessageModal}
-                    />
                 </div>
 
                 {!isFilledAll && (
