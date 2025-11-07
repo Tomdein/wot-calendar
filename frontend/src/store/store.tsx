@@ -3,7 +3,8 @@ import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { api } from "./api";
 import tokenReducer from "@/components/token/tokenSlice";
 import authReducer from "@/components/nick/authSlice";
-import eventReducer from "@/components/event/eventSlice";
+import eventEditReducer from "@/components/event/eventEditSlice.tsx";
+import modalsSliceReducer from "@/store/modals-slice.tsx";
 import usersOnlineReducer from "@/components/users/usersOnlineSlice";
 import heartbeatsReducer from "@/components/general-info/heartbeatsSlice";
 
@@ -17,7 +18,8 @@ export const store = configureStore({
         [api.reducerPath]: api.reducer,
         token: tokenReducer,
         auth: authReducer,
-        events: eventReducer,
+        eventEdit: eventEditReducer,
+        modals: modalsSliceReducer,
         general: generalReducer,
     },
     middleware: (getDefaultMiddleware) =>

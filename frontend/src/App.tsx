@@ -2,6 +2,8 @@
 import { useEffect, useState, useRef, use } from "react";
 import { ReadyState } from 'react-use-websocket';
 import { useSelector, useDispatch } from 'react-redux'
+import type { RootState } from './store'
+import { useAppSelector, useAppDispatch } from '@/hooks/redux.tsx'
 
 import { useIsMobile } from "./hooks/use-mobile.ts";
 
@@ -10,6 +12,7 @@ import { toast } from "sonner";
 // Slices
 import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
 import { setNick, setIsAdmin, setIsSuperAdmin } from './components/nick/authSlice'
+import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showDefaultMessageModalReducer, showEventModalReducer, setIsNewEventReducer } from './store/modals-slice.tsx'
 
 // RTK Query
 import WebSocketGeneralInfoManager from "./components/general-info/wsGeneralInfoManager";
@@ -21,7 +24,7 @@ import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons
 import { FaDiscord, FaAngleDoubleUp, FaAngleDoubleDown } from "react-icons/fa";
 import { format, addDays, startOfWeek, set } from "date-fns";
 import { cs } from "date-fns/locale";
-import { RibbonContainer, RightCornerRibbon } from "./components/Ribbon";
+import { RibbonContainer, CornerRibbon } from "./components/Ribbon.tsx";
 
 import defaultTheme from 'tailwindcss/defaultTheme'
 
@@ -38,6 +41,7 @@ import TokenSender from "./components/token/tokenSender";
 import AdminPanel from "./components/AdminPanel";
 import MessageModal from "./components/MessageModal.tsx";
 import SidebarApp from "./components/SidebarApp.tsx";
+import EventCard from "./components/event/EventCard.tsx";
 
 import { handleDeleteEvent, sendToDiscord } from "./utils/handlersDiscord";
 
@@ -45,12 +49,14 @@ import { API_URL } from "./utils/const";
 import { API_WS_URL } from "./utils/const";
 
 export default function App() {
-  const [showSuperAdminTab, setShowSuperAdminTab] = useState(true);
-  const [showAdminPanel, setShowAdminPanel] = useState(false);
-  const [showNickModal, setShowNickModal] = useState(false);
-  const [showDefaultMessageModal, setShowDefaultMessageModal] = useState(false);
-  const [showEventModal, setShowEventModal] = useState(false);
-  const [showEditEventModal, setShowEditEventModal] = useState(false);
+  const dispatch = useAppDispatch();
+
+  const [showSuperAdminTab, setShowSuperAdminTab] = [useAppSelector((state: RootState) => state.modals.superAdminPanel), (show: boolean) => dispatch(showSuperAdminPanelReducer(show))];
+  const [showAdminPanel, setShowAdminPanel] = [useAppSelector((state: RootState) => state.modals.adminPanel), (show: boolean) => dispatch(showAdminPanelReducer(show))];
+  const [showNickModal, setShowNickModal] = [useAppSelector((state: RootState) => state.modals.nickModal), (show: boolean) => dispatch(showNickModalReducer(show))];
+  const [showDefaultMessageModal, setShowDefaultMessageModal] = [useAppSelector((state: RootState) => state.modals.defaultMessageModal), (show: boolean) => dispatch(showDefaultMessageModalReducer(show))];
+  const [showEventModal, setShowEventModal] = [useAppSelector((state: RootState) => state.modals.eventModal), (show: boolean) => dispatch(showEventModalReducer(show))];
+  const [isNewEvent, setIsNewEvent] = [useAppSelector((state: RootState) => state.modals.isNewEvent), (show: boolean) => dispatch(setIsNewEventReducer(show))];
 
   const [startDate, setStartDate] = useState(new Date());
 
@@ -61,7 +67,7 @@ export default function App() {
   // Event form state
   const [editEvent, setEditEvent] = useState({
     id: "", event_at: (() => { var d = new Date(); d.setHours(19, 50, 0, 0); return d; })(),
-    type: "", type_id: null, team: null, commander: nick, created_by: "", last_modified_by: "",
+    type: "", type_id: null, commander: nick, created_by: "", last_modified_by: "",
     discord_url: "", message: localStorage.getItem("defaultMessage") || "",
     selectedTeams: [] // For UI multi-select support
   });
@@ -187,16 +193,16 @@ export default function App() {
   const scheduler_heartbeat = useSelector(state => state.general.heartbeats.scheduler);
 
 
-  const dispatch = useDispatch();
 
   const openCreateModal = (event) => {
     setEditEvent(event);
     setShowEventModal(true);
+    setIsNewEvent(true);
   }
 
   const openEditModal = (event) => {
     setEditEvent(event);
-    setShowEditEventModal(true);
+    setIsNewEvent(false);
   };
 
   // Build weeks (4 weeks shown)
@@ -258,6 +264,72 @@ export default function App() {
                 </div>
               </div>
             }
+
+            <EventCard date={new Date(new Date().setDate(6))} events={[{
+              "id": 2,
+              "deleted": false,
+              "event_at": new Date("2025-11-11 20:00:00+00"),
+              "event_to": new Date("2025-11-11 22:00:00+00"),
+              "event": {
+                "type": "Ofenzívy",
+                "type_id": 3,
+              },
+              "teams": [{ "id": 1 }],
+              "created_eventEdit_id": null,
+              "last_modified_eventEdit_id": null,
+              "last_modified_eventEdit_id_nonuser": null,
+              "discord_event": {
+                "discord_event_id": null,
+                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_event": null,
+                "guild_id": null,
+                "channel_id": null,
+                "message_id": null,
+              }
+            }, {
+              "id": 3,
+              "deleted": false,
+              "event_at": new Date("2025-11-11 20:00:00+00"),
+              "event_to": new Date("2025-11-11 22:00:00+00"),
+              "event": {
+                "type": "Šarvátky (SH8)",
+                "type_id": 2,
+              },
+              "teams": [{ "id": 2 }],
+              "created_eventEdit_id": null,
+              "last_modified_eventEdit_id": null,
+              "last_modified_eventEdit_id_nonuser": null,
+              "discord_event": {
+                "discord_event_id": null,
+                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_event": null,
+                "guild_id": null,
+                "channel_id": null,
+                "message_id": null,
+              }
+            }, {
+              "id": 4,
+              "deleted": false,
+              "event_at": new Date("2025-11-11 20:00:00+00"),
+              "event_to": new Date("2025-11-11 22:00:00+00"),
+              "event": {
+                "type": "Šarvátky (SH8)",
+                "type_id": 2,
+              },
+              "teams": [{ "id": 2 }],
+              "created_eventEdit_id": null,
+              "last_modified_eventEdit_id": null,
+              "last_modified_eventEdit_id_nonuser": null,
+              "discord_event": {
+                "discord_event_id": null,
+                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_event": null,
+                "guild_id": null,
+                "channel_id": null,
+                "message_id": null,
+              }
+            }]} />
+
 
             <AdminPanel open={showAdminPanel} setOpen={setShowAdminPanel} />
             <div className="bg-gray-900 text-white px-4 pb-4">
@@ -491,7 +563,7 @@ export default function App() {
                                   }
                                 </div>
 
-                                <RightCornerRibbon hidden={!event?.discord_url} withStripes animate className="z-15"
+                                <CornerRibbon hidden={!event?.discord_url} position="topRight" withStripes animate className="z-15"
                                   classNameRibbon="fill-indigo-500 group-hover:fill-blue-500"
                                   classNameStripe="fill-indigo-700 group-hover:fill-blue-700"
                                   ribbonHeight={window.matchMedia(`(max-width: ${defaultTheme.screens.md})`).matches ? 21 : undefined}
@@ -502,7 +574,7 @@ export default function App() {
                                   <div className="flex items-center justify-center">
                                     <FaDiscord className="inline h-4 w-4 text-white" />
                                   </div>
-                                </RightCornerRibbon>
+                                </CornerRibbon>
                               </RibbonContainer>
                             </a>
                           </ContextMenu>
@@ -530,9 +602,9 @@ export default function App() {
 
               {/* EventModal props: show, onClose, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn */}
               <EventModal
-                show={showEventModal || showEditEventModal}
-                onClose={() => { setShowEventModal(false); setShowEditEventModal(false); }}
-                isEditEvent={showEditEventModal}
+                show={showEventModal}
+                onClose={() => { setShowEventModal(false); }}
+                isEditEvent={!isNewEvent}
                 event={editEvent}
                 setEvent={setEditEvent}
                 nick={nick}
@@ -585,7 +657,6 @@ export default function App() {
                       if (Math.abs(deltaY) < Math.abs(deltaX) && Math.abs(deltaX) > 150) { // threshold
                         setTimeout(() => {
                           setShowEventModal(false);
-                          setShowEditEventModal(false);
                         }, 300);
                       }
                       else {
