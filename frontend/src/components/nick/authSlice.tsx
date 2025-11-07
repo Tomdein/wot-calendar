@@ -1,7 +1,12 @@
-import { createSlice, createSelector } from '@reduxjs/toolkit'
-import { is } from 'date-fns/locale';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
-const initialState = {
+type AuthState = {
+    nick: string | null;
+    isAdmin: boolean;
+    isSuperAdmin: boolean;
+}
+
+const initialState: AuthState = {
     nick: localStorage.getItem("nick"),
     isAdmin: false,
     isSuperAdmin: false,
