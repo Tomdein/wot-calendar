@@ -1,7 +1,11 @@
 import { useState } from "react";
+import { useAppSelector, useAppDispatch } from "@/hooks/redux";
+
+// Redux
+import { setNickReducer } from "@/components/nick/authSlice.tsx";
+import { showNickModalReducer } from "@/store/modals-slice.tsx";
 
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog.tsx";
-import { useControllableState } from "@/hooks/use-controllable-state.tsx";
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/components/ui/dialog.tsx"
 import { Field, FieldLabel, } from "@/components/ui/field.tsx";
@@ -23,38 +27,30 @@ interface BaseModalProps extends React.ComponentProps<typeof Dialog> {
 type NickModalProps = BaseModalProps & NickHandling;
 
 function NickModalImpl(props: NickModalProps) {
-    const {
-        nick,
-        open: openProp,
-        setOpen: setOpenProp,
-        defaultOpen: defaultOpenProp,
-        ...propsNickModal
-    } = props;
+    const dispatch = useAppDispatch();
 
-    const {
-        nick: nickProp,
-        setNick: setNickProp,
-    } = nick;
+    const [nick, setNick] = [useAppSelector((state) => state.auth.nick), (nick: string) => {
+        dispatch(setNickReducer(nick));
+    }];
 
-    const [nickInput, setNickInput] = useState(nickProp);
+    const open = useAppSelector((state) => state.modals.nickModal);
+    const setOpen = (open: boolean) => {
+        dispatch(showNickModalReducer(open));
+    };
 
-    const [open, setOpen] = useControllableState({
-        prop: openProp,
-        defaultProp: defaultOpenProp,
-        onChange: setOpenProp,
-    });
+    const [nickInput, setNickInput] = useState(nick);
 
     const confirm = useConfirmDialog();
 
     const handleSetNick = async (nickInput: string) => {
-        setNickProp(nickInput);
+        setNick(nickInput);
         setOpen(false);
     };
 
     async function handleClose() {
         // If nick has changed, confirm discard
-        console.warn(nickInput, nickProp);
-        if (nickInput !== nickProp) {
+        console.warn(nickInput, nick);
+        if (nickInput !== nick) {
             const confirmClose = await confirm({
                 title: "Discard changes?",
                 description: "You have unsaved changes. Are you sure you want to discard them?",
@@ -66,7 +62,7 @@ function NickModalImpl(props: NickModalProps) {
 
             if (confirmClose) {
                 setOpen(false);
-                setNickInput(nickProp);
+                setNickInput(nick);
                 return;
             }
         } else {
@@ -75,7 +71,7 @@ function NickModalImpl(props: NickModalProps) {
     }
 
     return (
-        <Dialog open={open} onOpenChange={handleClose} {...propsNickModal}>
+        <Dialog open={open} onOpenChange={handleClose} {...props}>
             <DialogContent className="!bg-background rounded border-none">
                 <DialogHeader>
                     <DialogTitle>In-game Nick</DialogTitle>

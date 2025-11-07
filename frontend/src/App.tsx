@@ -11,7 +11,7 @@ import { toast } from "sonner";
 
 // Slices
 import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
-import { setNick, setIsAdmin, setIsSuperAdmin } from './components/nick/authSlice'
+import { setNickReducer, setIsAdminReducer, setIsSuperAdminReducer } from '@/components/nick/authSlice.tsx'
 import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showMessageModalReducer, showEventModalReducer, setIsNewEventReducer, setIsDefaultMessageReducer } from './store/modals-slice.tsx'
 
 // RTK Query
@@ -34,7 +34,7 @@ import { Toaster } from "@/components/ui/sonner.tsx";
 
 // Components
 import EventModal from "./components/event/EventModal.tsx";
-import NickModal from "./components/NickModal.tsx";
+import NickModal from "./components/nick/NickModal.tsx";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import ContextMenu from "./components/ContextMenu";
 import TokenSender from "./components/token/tokenSender";
@@ -147,16 +147,16 @@ export default function App() {
     }
 
     if ("isAdmin" in data) {
-      dispatch(setIsAdmin(data.isAdmin));
+      dispatch(setIsAdminReducer(data.isAdmin));
     } else {
-      dispatch(setIsAdmin(false));
+      dispatch(setIsAdminReducer(false));
     }
 
     if ("isSuperAdmin" in data) {
-      dispatch(setIsSuperAdmin(data.isSuperAdmin));
+      dispatch(setIsSuperAdminReducer(data.isSuperAdmin));
     }
     else {
-      dispatch(setIsSuperAdmin(false));
+      dispatch(setIsSuperAdminReducer(false));
     }
 
     isLoggingPending.current = false;
@@ -592,7 +592,7 @@ export default function App() {
               <NickModal
                 open={showNickModal}
                 setOpen={setShowNickModal}
-                nick={{ nick: nick, setNick: (nick) => { dispatch(setNick(nick)); } }}
+                nick={{ nick: nick, setNick: (nick) => { dispatch(setNickReducer(nick)); } }}
               />
 
               <MessageModal />
