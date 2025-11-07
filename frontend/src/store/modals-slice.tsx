@@ -22,28 +22,28 @@ export const modalsSlice = createSlice({
     name: 'modals',
     initialState,
     reducers: {
-        showSuperAdminPanel: (state, action: PayloadAction<boolean>) => {
+        showSuperAdminPanelReducer: (state, action: PayloadAction<boolean>) => {
             state.superAdminPanel = action.payload;
         },
-        showAdminPanel: (state, action: PayloadAction<boolean>) => {
+        showAdminPanelReducer: (state, action: PayloadAction<boolean>) => {
             state.adminPanel = action.payload;
         },
-        showNickModal: (state, action: PayloadAction<boolean>) => {
+        showNickModalReducer: (state, action: PayloadAction<boolean>) => {
             state.nickModal = action.payload;
         },
-        showDefaultMessageModal: (state, action: PayloadAction<boolean>) => {
+        showDefaultMessageModalReducer: (state, action: PayloadAction<boolean>) => {
             state.defaultMessageModal = action.payload;
         },
-        showEventModal: (state, action: PayloadAction<boolean>) => {
+        showEventModalReducer: (state, action: PayloadAction<boolean>) => {
             state.eventModal = action.payload;
         },
-        setIsNewEvent: (state, action: PayloadAction<boolean>) => {
+        setIsNewEventReducer: (state, action: PayloadAction<boolean>) => {
             state.isNewEvent = action.payload;
         },
     },
 })
 
 // Action creators are generated for each case reducer function
-export const { showSuperAdminPanel, showAdminPanel, showNickModal, showDefaultMessageModal, showEventModal, setIsNewEvent } = modalsSlice.actions
+export const { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showDefaultMessageModalReducer, showEventModalReducer, setIsNewEventReducer } = modalsSlice.actions
 
 export default modalsSlice.reducer
