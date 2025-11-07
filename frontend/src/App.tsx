@@ -11,6 +11,7 @@ import { toast } from "sonner";
 
 // Slices
 import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
+import { setEventEditReducerWithDate } from '@/components/event/eventEditSlice.tsx'
 import { setNickReducer, setIsAdminReducer, setIsSuperAdminReducer } from '@/components/nick/authSlice.tsx'
 import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showMessageModalReducer, showEventModalReducer, setIsNewEventReducer, setIsDefaultMessageReducer } from './store/modals-slice.tsx'
 
@@ -18,6 +19,9 @@ import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer
 import WebSocketGeneralInfoManager from "./components/general-info/wsGeneralInfoManager";
 import WebSocketEventManager from "./components/event/wsEventManager";
 import { useGetEventsQuery, useGetEventTypesQuery, useGetTeamsQuery } from "./store/api";
+
+// Types
+import type { EventType } from "@/components/event/event-type.tsx";
 
 // UI
 import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons/react/24/solid'
@@ -56,7 +60,7 @@ export default function App() {
   const [showNickModal, setShowNickModal] = [useAppSelector((state: RootState) => state.modals.nickModal), (show: boolean) => dispatch(showNickModalReducer(show))];
   const setShowMessageModal = (show: boolean) => dispatch(showMessageModalReducer(show));
   const setIsDefaultMessage = (isDefault: boolean) => { dispatch(setIsDefaultMessageReducer(isDefault)); };
-  const [showEventModal, setShowEventModal] = [useAppSelector((state: RootState) => state.modals.eventModal), (show: boolean) => dispatch(showEventModalReducer(show))];
+  const setShowEventModal = (show: boolean) => dispatch(showEventModalReducer(show));
   const [isNewEvent, setIsNewEvent] = [useAppSelector((state: RootState) => state.modals.isNewEvent), (show: boolean) => dispatch(setIsNewEventReducer(show))];
 
   const [startDate, setStartDate] = useState(new Date());
@@ -64,6 +68,8 @@ export default function App() {
   const nick = useSelector(state => state.auth.nick);
   const isAdmin = useSelector(state => state.auth.isAdmin);
   const isSuperAdmin = useSelector(state => state.auth.isSuperAdmin);
+
+  const setEventEditTODO = (event: EventType) => { dispatch(setEventEditReducerWithDate(event)); };
 
   // Event form state
   const [editEvent, setEditEvent] = useState({
@@ -195,14 +201,17 @@ export default function App() {
 
 
 
-  const openCreateModal = (event) => {
+  const openCreateModal = (event: EventType) => {
     setEditEvent(event);
+    setEventEditTODO(event);
     setShowEventModal(true);
     setIsNewEvent(true);
   }
 
-  const openEditModal = (event) => {
+  const openEditModal = (event: EventType) => {
     setEditEvent(event);
+    setEventEditTODO(event);
+    setShowEventModal(true);
     setIsNewEvent(false);
   };
 
@@ -599,15 +608,6 @@ export default function App() {
 
               {/* EventModal props: show, onClose, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn */}
               <EventModal
-                show={showEventModal}
-                onClose={() => { setShowEventModal(false); }}
-                isEditEvent={!isNewEvent}
-                event={editEvent}
-                setEvent={setEditEvent}
-                nick={nick}
-                events={events}
-                eventTypes={eventTypes}
-                teams={teams}
                 onTouchMove={(e) => {
                   if (e.changedTouches.length === 1) {
                     const touch = Array.from(e.changedTouches).find(t => t.identifier.toString() === e.currentTarget.dataset.touchID);

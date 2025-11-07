@@ -47,10 +47,8 @@ export const eventEditSlice = createSlice({
     name: 'eventEdit',
     initialState,
     reducers: {
-        setEventEditReducer: (eventEdit, action: PayloadAction<EventType>) => {
-            const date_at_string = action.payload.event_at.toISOString();
-            const date_to_string = action.payload.event_to?.toISOString() ?? null;
-            eventEdit = { ...action.payload, event_at: date_at_string, event_to: date_to_string };
+        setEventEditReducer: (eventEdit, action: PayloadAction<EventEditStoreType>) => {
+            eventEdit = action.payload;
         },
         useDefaultEventEditReducer: (eventEdit, _) => {
             eventEdit = generateDefaultEvent();
@@ -67,6 +65,12 @@ export const selectEventEdit = createSelector(
     selectEventsState,
     (eventEdit) => ({ ...eventEdit, event_at: new Date(eventEdit.event_at), event_to: eventEdit.event_to ? new Date(eventEdit.event_to) : null })
 );
+
+export const setEventEditReducerWithDate = (event: EventType) => (dispatch: any) => {
+    const date_at_string = event.event_at.toISOString();
+    const date_to_string = event.event_to?.toISOString() ?? null;
+    dispatch(eventEditSlice.actions.setEventEditReducer({ ...event, event_at: date_at_string, event_to: date_to_string }));
+}
 
 // Action creators are generated for each case reducer function
 export const { setEventEditReducer, useDefaultEventEditReducer, setEditEventMessageReducer } = eventEditSlice.actions

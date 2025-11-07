@@ -32,7 +32,7 @@ const MessageModalContentVariants = cva("", {
     },
 });
 
-function flattenEventVars(ev: EventType, teamsLookup: TeamType[]): Record<string, string> {
+export function flattenEventVars(ev: EventType, teamsLookup: TeamType[]): Record<string, string> {
     const { event, teams, discord_event, created_eventEdit_id, last_modified_eventEdit_id, last_modified_eventEdit_id_nonuser, ..._ } = ev;
 
     const event_type = ev.event.type ?? "Unknown";
