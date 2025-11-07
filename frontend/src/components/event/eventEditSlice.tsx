@@ -19,9 +19,7 @@ function generateDefaultEvent(): EventEditStoreType {
 
         event_at: dateEvening.toISOString(),
         event_to: null,
-        event: {
-            type_id: 0,
-        },
+        type_id: 0,
         teams: [{
             id: 0,
         }],
