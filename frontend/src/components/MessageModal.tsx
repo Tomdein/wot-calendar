@@ -73,13 +73,12 @@ function MessageModalImpl(props: MessageModalProps) {
     const dispatch = useAppDispatch();
 
     const eventStore = useAppSelector((state) => state.eventEdit);
-    const messageStore = useAppSelector((state) => state.eventEdit);
+    const messageStore = useAppSelector((state) => state.eventEdit.discord_event.message);
     const setMessageStore = (message: string) => dispatch(setEventMessage(message));
     const vars = flattenEventVars(eventStore, []);
-    const isDefaultMessage = useAppSelector((state) => state.modals.isDefaultMessageModal);
+    const isDefaultMessage = useAppSelector((state) => state.modals.isDefaultMessage);
 
     const [message, setMessage] = useState(messageStore || "");
-    // const [isDefaultMessage, setIsDefaultMessage] = useState(isDefaultMessageProp || false);
 
     const confirm = useConfirmDialog();
 
