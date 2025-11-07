@@ -11,13 +11,17 @@ import { toast } from "sonner";
 
 // Slices
 import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
-import { setNick, setIsAdmin, setIsSuperAdmin } from './components/nick/authSlice'
-import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showDefaultMessageModalReducer, showEventModalReducer, setIsNewEventReducer } from './store/modals-slice.tsx'
+import { setEventEditReducerWithDate } from '@/components/event/eventEditSlice.tsx'
+import { setNickReducer, setIsAdminReducer, setIsSuperAdminReducer } from '@/components/nick/authSlice.tsx'
+import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showMessageModalReducer, showEventModalReducer, setIsNewEventReducer, setIsDefaultMessageReducer } from './store/modals-slice.tsx'
 
 // RTK Query
 import WebSocketGeneralInfoManager from "./components/general-info/wsGeneralInfoManager";
 import WebSocketEventManager from "./components/event/wsEventManager";
 import { useGetEventsQuery, useGetEventTypesQuery, useGetTeamsQuery } from "./store/api";
+
+// Types
+import type { EventType } from "@/components/event/event-type.tsx";
 
 // UI
 import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons/react/24/solid'
@@ -33,8 +37,8 @@ import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/s
 import { Toaster } from "@/components/ui/sonner.tsx";
 
 // Components
-import EventModal from "./components/EventModal";
-import NickModal from "./components/NickModal.tsx";
+import EventModal from "./components/event/EventModal.tsx";
+import NickModal from "./components/nick/NickModal.tsx";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import ContextMenu from "./components/ContextMenu";
 import TokenSender from "./components/token/tokenSender";
@@ -54,8 +58,9 @@ export default function App() {
   const [showSuperAdminTab, setShowSuperAdminTab] = [useAppSelector((state: RootState) => state.modals.superAdminPanel), (show: boolean) => dispatch(showSuperAdminPanelReducer(show))];
   const [showAdminPanel, setShowAdminPanel] = [useAppSelector((state: RootState) => state.modals.adminPanel), (show: boolean) => dispatch(showAdminPanelReducer(show))];
   const [showNickModal, setShowNickModal] = [useAppSelector((state: RootState) => state.modals.nickModal), (show: boolean) => dispatch(showNickModalReducer(show))];
-  const [showDefaultMessageModal, setShowDefaultMessageModal] = [useAppSelector((state: RootState) => state.modals.defaultMessageModal), (show: boolean) => dispatch(showDefaultMessageModalReducer(show))];
-  const [showEventModal, setShowEventModal] = [useAppSelector((state: RootState) => state.modals.eventModal), (show: boolean) => dispatch(showEventModalReducer(show))];
+  const setShowMessageModal = (show: boolean) => dispatch(showMessageModalReducer(show));
+  const setIsDefaultMessage = (isDefault: boolean) => { dispatch(setIsDefaultMessageReducer(isDefault)); };
+  const setShowEventModal = (show: boolean) => dispatch(showEventModalReducer(show));
   const [isNewEvent, setIsNewEvent] = [useAppSelector((state: RootState) => state.modals.isNewEvent), (show: boolean) => dispatch(setIsNewEventReducer(show))];
 
   const [startDate, setStartDate] = useState(new Date());
@@ -63,6 +68,8 @@ export default function App() {
   const nick = useSelector(state => state.auth.nick);
   const isAdmin = useSelector(state => state.auth.isAdmin);
   const isSuperAdmin = useSelector(state => state.auth.isSuperAdmin);
+
+  const setEventEditTODO = (event: EventType) => { dispatch(setEventEditReducerWithDate(event)); };
 
   // Event form state
   const [editEvent, setEditEvent] = useState({
@@ -146,16 +153,16 @@ export default function App() {
     }
 
     if ("isAdmin" in data) {
-      dispatch(setIsAdmin(data.isAdmin));
+      dispatch(setIsAdminReducer(data.isAdmin));
     } else {
-      dispatch(setIsAdmin(false));
+      dispatch(setIsAdminReducer(false));
     }
 
     if ("isSuperAdmin" in data) {
-      dispatch(setIsSuperAdmin(data.isSuperAdmin));
+      dispatch(setIsSuperAdminReducer(data.isSuperAdmin));
     }
     else {
-      dispatch(setIsSuperAdmin(false));
+      dispatch(setIsSuperAdminReducer(false));
     }
 
     isLoggingPending.current = false;
@@ -194,14 +201,17 @@ export default function App() {
 
 
 
-  const openCreateModal = (event) => {
+  const openCreateModal = (event: EventType) => {
     setEditEvent(event);
+    setEventEditTODO(event);
     setShowEventModal(true);
     setIsNewEvent(true);
   }
 
-  const openEditModal = (event) => {
+  const openEditModal = (event: EventType) => {
     setEditEvent(event);
+    setEventEditTODO(event);
+    setShowEventModal(true);
     setIsNewEvent(false);
   };
 
@@ -270,63 +280,48 @@ export default function App() {
               "deleted": false,
               "event_at": new Date("2025-11-11 20:00:00+00"),
               "event_to": new Date("2025-11-11 22:00:00+00"),
-              "event": {
-                "type": "Ofenzívy",
-                "type_id": 3,
-              },
+              "type_id": 3,
               "teams": [{ "id": 1 }],
               "created_eventEdit_id": null,
               "last_modified_eventEdit_id": null,
               "last_modified_eventEdit_id_nonuser": null,
-              "discord_event": {
-                "discord_event_id": null,
-                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
-                "message_event": null,
-                "guild_id": null,
-                "channel_id": null,
-                "message_id": null,
+              "discord": {
+                "message": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_link": null,
+                "event_message": null,
+                "event_link": null,
               }
             }, {
               "id": 3,
               "deleted": false,
               "event_at": new Date("2025-11-11 20:00:00+00"),
               "event_to": new Date("2025-11-11 22:00:00+00"),
-              "event": {
-                "type": "Šarvátky (SH8)",
-                "type_id": 2,
-              },
+              "type_id": 2,
               "teams": [{ "id": 2 }],
               "created_eventEdit_id": null,
               "last_modified_eventEdit_id": null,
               "last_modified_eventEdit_id_nonuser": null,
-              "discord_event": {
-                "discord_event_id": null,
-                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
-                "message_event": null,
-                "guild_id": null,
-                "channel_id": null,
-                "message_id": null,
+              "discord": {
+                "message": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_link": null,
+                "event_message": null,
+                "event_link": null,
               }
             }, {
               "id": 4,
               "deleted": false,
               "event_at": new Date("2025-11-11 20:00:00+00"),
               "event_to": new Date("2025-11-11 22:00:00+00"),
-              "event": {
-                "type": "Šarvátky (SH8)",
-                "type_id": 2,
-              },
+              "type_id": 2,
               "teams": [{ "id": 2 }],
               "created_eventEdit_id": null,
               "last_modified_eventEdit_id": null,
               "last_modified_eventEdit_id_nonuser": null,
-              "discord_event": {
-                "discord_event_id": null,
-                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
-                "message_event": null,
-                "guild_id": null,
-                "channel_id": null,
-                "message_id": null,
+              "discord": {
+                "message": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_link": null,
+                "event_message": null,
+                "event_link": null,
               }
             }]} />
 
@@ -369,7 +364,7 @@ export default function App() {
                   </div>
                   <div className="flex flex-col md:flex-row justify-center gap-2 mb-4">
                     <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
-                    {!!isAdmin && <button onClick={() => setShowDefaultMessageModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
+                    {!!isAdmin && <button onClick={() => { setShowMessageModal(true); setIsDefaultMessage(true) }} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
                     {!!isAdmin && <button onClick={() => openCreateModal(editEvent)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
                   </div>
                 </div>
@@ -591,26 +586,13 @@ export default function App() {
               <NickModal
                 open={showNickModal}
                 setOpen={setShowNickModal}
-                nick={{ nick: nick, setNick: (nick) => { dispatch(setNick(nick)); } }}
+                nick={{ nick: nick, setNick: (nick) => { dispatch(setNickReducer(nick)); } }}
               />
 
-              <MessageModal
-                isDefaultMessage={true}
-                open={showDefaultMessageModal}
-                setOpen={setShowDefaultMessageModal}
-              />
+              <MessageModal />
 
               {/* EventModal props: show, onClose, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn */}
               <EventModal
-                show={showEventModal}
-                onClose={() => { setShowEventModal(false); }}
-                isEditEvent={!isNewEvent}
-                event={editEvent}
-                setEvent={setEditEvent}
-                nick={nick}
-                events={events}
-                eventTypes={eventTypes}
-                teams={teams}
                 onTouchMove={(e) => {
                   if (e.changedTouches.length === 1) {
                     const touch = Array.from(e.changedTouches).find(t => t.identifier.toString() === e.currentTarget.dataset.touchID);
