@@ -68,7 +68,6 @@ const UserManagementVariants = cva("", {
 export default function UserManagement({ variant = "fullpage", size = "fullscreen", isMobile = false, className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
     const { data: users = [], isLoading: isLoadingUsers, refetch: refetchUsers } = useGetUsersQuery();
-    const [loading, setLoading] = useState(false);
 
     // Modal states
     const [showCreateModal, setShowCreateModal] = useState(false);
@@ -83,7 +82,6 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
     const handleCreateUser = async () => {
         if (!formData.nick.trim()) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/users`, {
                 method: "POST",
@@ -108,15 +106,12 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
             }
         } catch (error) {
             toastError("Failed to create user", error);
-        } finally {
-            setLoading(false);
         }
     };
 
     const handleUpdateUser = async () => {
         if (!formData.nick.trim() || !selectedUser) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/users/${selectedUser.id}`, {
                 method: "PATCH",
@@ -142,15 +137,12 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
             }
         } catch (error) {
             toastError("Failed to update user", error);
-        } finally {
-            setLoading(false);
         }
     };
 
     const handleDeleteUser = async (user) => {
         if (!confirm(`Are you sure you want to delete user "${user.nick}"?`)) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/users/${user.id}`, {
                 method: "DELETE",
@@ -170,8 +162,6 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
             }
         } catch (error) {
             toastError("Failed to delete user", error);
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -250,7 +240,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                                             onClick={() => handleDeleteUser(user)}
                                             className="!px-2 !py-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
                                             title="Delete User"
-                                            disabled={loading}
+                                            disabled={isLoadingUsers}
                                         >
                                             <TrashIcon className="w-4 h-4" />
                                         </Button>
@@ -303,10 +293,10 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                         </Button>
                         <Button
                             onClick={handleCreateUser}
-                            disabled={loading || !formData.nick.trim()}
+                            disabled={isLoadingUsers || !formData.nick.trim()}
                             className="flex-1 px-4 py-2 bg-green hover:bg-green-accent rounded-md text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {loading ? "Creating..." : "Create"}
+                            {isLoadingUsers ? "Creating..." : "Create"}
                         </Button>
                     </div>
 
@@ -356,10 +346,10 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                         </Button>
                         <Button
                             onClick={handleUpdateUser}
-                            disabled={loading || !formData.nick.trim()}
+                            disabled={isLoadingUsers || !formData.nick.trim()}
                             className="flex-1 px-4 py-2 bg-blue hover:bg-blue-accent rounded-md text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {loading ? "Updating..." : "Update"}
+                            {isLoadingUsers ? "Updating..." : "Update"}
                         </Button>
                     </div>
 
