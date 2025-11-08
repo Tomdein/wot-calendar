@@ -7,6 +7,9 @@ import { cva } from "class-variance-authority";
 // RTK Query hooks
 import { useGetUsersQuery } from "@/store/api.tsx";
 
+// UI Components
+import { toastError } from "@/utils/toasts.tsx";
+
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog.tsx";
@@ -101,11 +104,10 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                 setFormData({ nick: "" });
             } else {
                 const error = await response.json();
-                alert(error.detail || "Failed to create user");
+                toastError("Failed to create user", error);
             }
         } catch (error) {
-            console.error("Failed to create user:", error);
-            alert("Failed to create user");
+            toastError("Failed to create user", error);
         } finally {
             setLoading(false);
         }
@@ -136,11 +138,10 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                 setFormData({ nick: "" });
             } else {
                 const error = await response.json();
-                alert(error.detail || "Failed to update user");
+                toastError("Failed to update user", error);
             }
         } catch (error) {
-            console.error("Failed to update user:", error);
-            alert("Failed to update user");
+            toastError("Failed to update user", error);
         } finally {
             setLoading(false);
         }
@@ -165,11 +166,10 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
                 refetchUsers();
             } else {
                 const error = await response.json();
-                alert(error.detail || "Failed to delete user");
+                toastError("Failed to delete user", error);
             }
         } catch (error) {
-            console.error("Failed to delete user:", error);
-            alert("Failed to delete user");
+            toastError("Failed to delete user", error);
         } finally {
             setLoading(false);
         }
