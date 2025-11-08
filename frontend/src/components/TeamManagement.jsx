@@ -5,7 +5,10 @@ import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 
 // RTK Query hooks
-import { useGetTeamsQuery, useGetUsersQuery } from "@/store/api.tsx";
+import { useGetTeamsQuery, useGetUsersQuery, useGetTeamMembersQuery } from "@/store/api.tsx";
+
+// UI components
+import { toastError } from "@/utils/toasts.tsx";
 
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
@@ -63,17 +66,16 @@ const TeamManagementVariants = cva("", {
 });
 
 export default function TeamManagement({ variant = "fullpage", size = "fullscreen", isMobile = false, className = "", ...props }) {
-    const nick = useSelector(state => state.auth.nick);
-    const { data: teams = [], isLoading: isLoadingTeams } = useGetTeamsQuery([]);
-    const { data: users = [], isLoading: isLoadingUsers } = useGetUsersQuery([]);
-    const [loading, setLoading] = useState(false);
-
     // Modal states
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [showMembersModal, setShowMembersModal] = useState(false);
     const [selectedTeam, setSelectedTeam] = useState(null);
-    const [teamMembers, setTeamMembers] = useState([]);
+
+    const nick = useSelector(state => state.auth.nick);
+    const { data: teams = [], isLoading: isLoadingTeams, refetch: refetchTeams } = useGetTeamsQuery();
+    const { data: users = [], isLoading: isLoadingUsers, refetch: refetchUsers } = useGetUsersQuery();
+    const { data: teamMembers = [], isLoading: isLoadingTeamMembers, refetch: refetchTeamMembers } = useGetTeamMembersQuery({ teamId: selectedTeam?.id });
 
     // Form states
     const [formData, setFormData] = useState({
@@ -82,50 +84,12 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     });
 
     useEffect(() => {
-        fetchTeams();
-        fetchUsers();
-    }, []);
-
-    const fetchTeams = async () => {
-        try {
-            const response = await fetch(`${API_URL}/teams`);
-            const data = await response.json();
-            if (data.status === "success") {
-                setTeams(data.data);
-            }
-        } catch (error) {
-            console.error("Failed to fetch teams:", error);
-        }
-    };
-
-    const fetchUsers = async () => {
-        try {
-            const response = await fetch(`${API_URL}/users`);
-            const data = await response.json();
-            if (data.status === "success") {
-                setUsers(data.data);
-            }
-        } catch (error) {
-            console.error("Failed to fetch users:", error);
-        }
-    };
-
-    const fetchTeamMembers = async (teamId) => {
-        try {
-            const response = await fetch(`${API_URL}/teams/${teamId}/members`);
-            const data = await response.json();
-            if (data.status === "success") {
-                setTeamMembers(data.data);
-            }
-        } catch (error) {
-            console.error("Failed to fetch team members:", error);
-        }
-    };
+        refetchTeamMembers();
+    }, [selectedTeam]);
 
     const handleCreateTeam = async () => {
         if (!formData.name.trim()) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/teams`, {
                 method: "POST",
@@ -142,25 +106,21 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchTeams();
+                refetchTeams();
                 setShowCreateModal(false);
                 setFormData({ name: "", color: "#3B82F6" });
             } else {
                 const error = await response.json();
-                alert(error.detail || "Failed to create team");
+                toastError("Failed to create team", error);
             }
         } catch (error) {
-            console.error("Failed to create team:", error);
-            alert("Failed to create team");
-        } finally {
-            setLoading(false);
+            toastError("Failed to create team", error);
         }
     };
 
     const handleUpdateTeam = async () => {
         if (!formData.name.trim() || !selectedTeam) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/teams/${selectedTeam.id}`, {
                 method: "PATCH",
@@ -177,26 +137,22 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchTeams();
+                refetchTeams();
                 setShowEditModal(false);
                 setSelectedTeam(null);
                 setFormData({ name: "", color: "#3B82F6" });
             } else {
                 const error = await response.json();
-                alert(error.detail || "Failed to update team");
+                toastError("Failed to update team", error);
             }
         } catch (error) {
-            console.error("Failed to update team:", error);
-            alert("Failed to update team");
-        } finally {
-            setLoading(false);
+            toastError("Failed to update team", error);
         }
     };
 
     const handleDeleteTeam = async (team) => {
         if (!confirm(`Are you sure you want to delete team "${team.name}"?`)) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/teams/${team.id}`, {
                 method: "DELETE",
@@ -209,23 +165,19 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchTeams();
+                refetchTeams();
             } else {
                 const error = await response.json();
                 alert(error.detail || "Failed to delete team");
             }
         } catch (error) {
-            console.error("Failed to delete team:", error);
-            alert("Failed to delete team");
-        } finally {
-            setLoading(false);
+            toastError("Failed to delete team", error);
         }
     };
 
     const handleAddMember = async (userId) => {
         if (!selectedTeam) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/teams/${selectedTeam.id}/members`, {
                 method: "POST",
@@ -243,23 +195,19 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchTeamMembers(selectedTeam.id);
+                refetchTeamMembers();
             } else {
                 const error = await response.json();
                 alert(error.detail || "Failed to add member");
             }
         } catch (error) {
-            console.error("Failed to add member:", error);
-            alert("Failed to add member");
-        } finally {
-            setLoading(false);
+            toastError("Failed to add member", error);
         }
     };
 
     const handleRemoveMember = async (userId) => {
         if (!selectedTeam) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/teams/${selectedTeam.id}/members/${userId}`, {
                 method: "DELETE",
@@ -272,16 +220,13 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchTeamMembers(selectedTeam.id);
+                refetchTeamMembers();
             } else {
                 const error = await response.json();
-                alert(error.detail || "Failed to remove member");
+                toastError("Failed to remove member", error);
             }
         } catch (error) {
-            console.error("Failed to remove member:", error);
-            alert("Failed to remove member");
-        } finally {
-            setLoading(false);
+            toastError("Failed to remove member", error);
         }
     };
 
@@ -297,7 +242,6 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     const openMembersModal = (team) => {
         setSelectedTeam(team);
         setShowMembersModal(true);
-        fetchTeamMembers(team.id);
     };
 
     const availableUsers = users.filter(user =>
@@ -377,7 +321,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                         onClick={() => handleDeleteTeam(team)}
                                         className="!px-2 !py-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
                                         title="Delete Team"
-                                        disabled={loading}
+                                        disabled={isLoadingTeams}
                                     >
                                         <TrashIcon className="w-4 h-4" />
                                     </Button>
@@ -445,10 +389,10 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                         </Button>
                         <Button
                             onClick={handleUpdateTeam}
-                            disabled={loading || !formData.name.trim()}
+                            disabled={isLoadingTeams || !formData.name.trim()}
                             className="flex-1 px-4 py-2 bg-blue hover:bg-blue-accent rounded text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {loading ? "Updating..." : "Update"}
+                            {isLoadingTeams ? "Updating..." : "Update"}
                         </Button>
                     </div>
                     {/* <DialogFooter>
@@ -511,10 +455,10 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                         </Button>
                         <Button
                             onClick={handleUpdateTeam}
-                            disabled={loading || !formData.name.trim()}
+                            disabled={isLoadingTeams || !formData.name.trim()}
                             className="flex-1 px-4 py-2 bg-blue hover:bg-blue-accent rounded text-primary-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {loading ? "Updating..." : "Update"}
+                            {isLoadingTeams ? "Updating..." : "Update"}
                         </Button>
                     </div>
                     {/* <DialogFooter>
@@ -548,7 +492,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                         <Button
                                             onClick={() => handleRemoveMember(member.id)}
                                             className="p-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
-                                            disabled={loading}
+                                            disabled={isLoadingTeamMembers}
                                         >
                                             <XMarkIcon className="w-4 h-4 stroke-current stroke-2" />
                                         </Button>
@@ -570,7 +514,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                         <Button
                                             onClick={() => handleAddMember(user.id)}
                                             className="p-1 text-green hover:text-green-accent bg-transparent hover:bg-transparent transition-colors"
-                                            disabled={loading}
+                                            disabled={isLoadingUsers || isLoadingTeamMembers}
                                         >
                                             <PlusIcon className="w-4 h-4 stroke-current stroke-2" />
                                         </Button>
