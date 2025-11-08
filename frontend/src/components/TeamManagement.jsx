@@ -7,6 +7,9 @@ import { cva } from "class-variance-authority";
 // RTK Query hooks
 import { useGetTeamsQuery, useGetUsersQuery } from "@/store/api.tsx";
 
+// UI components
+import { toastError } from "@/utils/toasts.tsx";
+
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog.tsx";
@@ -94,7 +97,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                 setTeams(data.data);
             }
         } catch (error) {
-            console.error("Failed to fetch teams:", error);
+            toastError("Failed to fetch teams", error);
         }
     };
 
@@ -106,7 +109,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                 setUsers(data.data);
             }
         } catch (error) {
-            console.error("Failed to fetch users:", error);
+            toastError("Failed to fetch users", error);
         }
     };
 
@@ -118,7 +121,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                 setTeamMembers(data.data);
             }
         } catch (error) {
-            console.error("Failed to fetch team members:", error);
+            toastError("Failed to fetch team members", error);
         }
     };
 
@@ -147,11 +150,10 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                 setFormData({ name: "", color: "#3B82F6" });
             } else {
                 const error = await response.json();
-                alert(error.detail || "Failed to create team");
+                toastError("Failed to create team", error);
             }
         } catch (error) {
-            console.error("Failed to create team:", error);
-            alert("Failed to create team");
+            toastError("Failed to create team", error);
         } finally {
             setLoading(false);
         }
@@ -183,11 +185,10 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                 setFormData({ name: "", color: "#3B82F6" });
             } else {
                 const error = await response.json();
-                alert(error.detail || "Failed to update team");
+                toastError("Failed to update team", error);
             }
         } catch (error) {
-            console.error("Failed to update team:", error);
-            alert("Failed to update team");
+            toastError("Failed to update team", error);
         } finally {
             setLoading(false);
         }
@@ -215,8 +216,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                 alert(error.detail || "Failed to delete team");
             }
         } catch (error) {
-            console.error("Failed to delete team:", error);
-            alert("Failed to delete team");
+            toastError("Failed to delete team", error);
         } finally {
             setLoading(false);
         }
@@ -249,8 +249,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                 alert(error.detail || "Failed to add member");
             }
         } catch (error) {
-            console.error("Failed to add member:", error);
-            alert("Failed to add member");
+            toastError("Failed to add member", error);
         } finally {
             setLoading(false);
         }
@@ -275,11 +274,10 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                 await fetchTeamMembers(selectedTeam.id);
             } else {
                 const error = await response.json();
-                alert(error.detail || "Failed to remove member");
+                toastError("Failed to remove member", error);
             }
         } catch (error) {
-            console.error("Failed to remove member:", error);
-            alert("Failed to remove member");
+            toastError("Failed to remove member", error);
         } finally {
             setLoading(false);
         }
