@@ -12,19 +12,8 @@ import { Field, FieldLabel, } from "@/components/ui/field.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Button } from "@/components/ui/button.tsx";
 
-type NickHandling =
-    | {
-        nick: string;
-        setNick: (nick: string) => void;
-    };
-interface BaseModalProps extends React.ComponentProps<typeof Dialog> {
-    nick: NickHandling;
-    open?: boolean;
-    setOpen?: (open: boolean) => void;
-    defaultOpen?: boolean;
-}
 
-type NickModalProps = BaseModalProps & NickHandling;
+type NickModalProps = React.ComponentProps<typeof Dialog>;
 
 function NickModalImpl(props: NickModalProps) {
     const dispatch = useAppDispatch();

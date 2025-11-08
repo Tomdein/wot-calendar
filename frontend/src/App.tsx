@@ -57,7 +57,7 @@ export default function App() {
 
   const [showSuperAdminTab, setShowSuperAdminTab] = [useAppSelector((state: RootState) => state.modals.superAdminPanel), (show: boolean) => dispatch(showSuperAdminPanelReducer(show))];
   const [showAdminPanel, setShowAdminPanel] = [useAppSelector((state: RootState) => state.modals.adminPanel), (show: boolean) => dispatch(showAdminPanelReducer(show))];
-  const [showNickModal, setShowNickModal] = [useAppSelector((state: RootState) => state.modals.nickModal), (show: boolean) => dispatch(showNickModalReducer(show))];
+  const setShowNickModal = (show: boolean) => dispatch(showNickModalReducer(show));
   const setShowMessageModal = (show: boolean) => dispatch(showMessageModalReducer(show));
   const setIsDefaultMessage = (isDefault: boolean) => { dispatch(setIsDefaultMessageReducer(isDefault)); };
   const setShowEventModal = (show: boolean) => dispatch(showEventModalReducer(show));
@@ -583,11 +583,7 @@ export default function App() {
 
 
               {/* Nick Modal props: show, onClose, nick, setNick, setIsAdmin, API_URL */}
-              <NickModal
-                open={showNickModal}
-                setOpen={setShowNickModal}
-                nick={{ nick: nick, setNick: (nick) => { dispatch(setNickReducer(nick)); } }}
-              />
+              <NickModal />
 
               <MessageModal />
 
