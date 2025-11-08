@@ -1,0 +1,33 @@
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+
+type AuthState = {
+    nick: string | null;
+    isAdmin: boolean;
+    isSuperAdmin: boolean;
+}
+
+const initialState: AuthState = {
+    nick: localStorage.getItem("nick"),
+    isAdmin: false,
+    isSuperAdmin: false,
+};
+
+export const authSlice = createSlice({
+    name: 'auth',
+    initialState,
+    reducers: {
+        setNickReducer: (state, action: PayloadAction<string | null>) => {
+            state.nick = action.payload;
+        },
+        setIsAdminReducer: (state, action: PayloadAction<boolean>) => {
+            state.isAdmin = action.payload;
+        },
+        setIsSuperAdminReducer: (state, action: PayloadAction<boolean>) => {
+            state.isSuperAdmin = action.payload;
+        },
+    },
+})
+
+export const { setNickReducer, setIsAdminReducer, setIsSuperAdminReducer } = authSlice.actions
+
+export default authSlice.reducer

@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import WebSocketManager from "../wsManager";
-import { api } from "../../store/api";
-import { store } from "../../store/store";
+import { api } from "@/store/api.tsx";
+import { store } from "@/store/store.tsx";
 
 export default function WebSocketEventManager() {
     const dispatch = useDispatch();

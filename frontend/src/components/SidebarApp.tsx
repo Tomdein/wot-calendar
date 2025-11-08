@@ -1,11 +1,18 @@
+// Redux
+import type { RootState } from "@/store/store.tsx";
+import { useAppSelector, useAppDispatch } from "@/hooks/redux";
+import { showAdminPanelReducer } from "@/store/modals-slice.tsx";
+
+// UI
 import { useSidebar, Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarHeader, SidebarRail, SidebarSeparator } from "@/components/ui/sidebar.tsx"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible.tsx"
 import { ChevronDown, Settings, User, Calendar } from "lucide-react"
 
-export default function SidebarApp({ openAdminPanel, setOpenAdminPanel, ...props }: React.ClassAttributes<HTMLDivElement> & React.HTMLAttributes<HTMLDivElement> & {
-    openAdminPanel: boolean
-    setOpenAdminPanel: (value: boolean) => void
-}) {
+export default function SidebarApp(props: React.HTMLAttributes<HTMLDivElement>) {
+    // Redux
+    const dispatch = useAppDispatch();
+    const [openAdminPanel, setOpenAdminPanel] = [useAppSelector((state: RootState) => state.modals.adminPanel), (open: boolean) => dispatch(showAdminPanelReducer(open))];
+
     const { open, setOpen } = useSidebar();
 
     return (

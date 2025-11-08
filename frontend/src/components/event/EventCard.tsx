@@ -294,8 +294,18 @@ export function EventCardView(props: EventCardViewProps) {
             }
           }
 
-          const evType = eventTypes.find(et => et.id === ev.event.type_id) ?? { "name": "Event", "name_short": "Ev", "image_url": "emblem_195x195.png", "color": "#FF8904" }; // orange-400
-          const evTeam = teams.find(t => t.id === ev.teams[0]?.id) ?? { id: 0, name: "Team", color: "#f00" }; // gray-500
+          const evType = eventTypes.find(et => et.id === ev.type_id) ?? { "name": "Event", "name_short": "Ev", "image_url": "emblem_195x195.png", "color": "#FF8904" }; // orange-400
+          const filteredTeams = teams.filter(t => ev.teams.findIndex(evTeam => evTeam.id === t.id) !== -1);
+          const evTeams = !filteredTeams || filteredTeams.length === 0 ? [{ id: 0, name: "Team", color: "#f00" }] : filteredTeams;
+
+          const teamStripeBackground: string =
+            "linear-gradient(45deg, " + evTeams.map((t, idx) => {
+              const portion = 100 / evTeams.length;
+              const start = idx * portion;
+              const end = start + portion - 1;
+              return `${t.color} ${start}%, ${t.color} ${end}%`;
+            }).join(", ") +
+            ")";
 
           return (
             <ContextMenu key={ev.id} onOpenChange={(open) => { if (!open) { setTimeout(() => setLooseFocus(true), 2); } }}>
@@ -316,7 +326,7 @@ export function EventCardView(props: EventCardViewProps) {
                     data-event-id={ev.id}
                     data-slice-index={i}
                     data-team-ids={ev.teams.map(t => t.id).join(",")}
-                    data-event-type-id={ev.event.type_id}
+                    data-event-type-id={ev.type_id}
                     data-event-type-name={evType.name}
                     data-event-deleted={ev.deleted ? "true" : "false"}
                     tabIndex={i === currentIndex && !ribbonFocused ? 0 : -1}
@@ -328,10 +338,10 @@ export function EventCardView(props: EventCardViewProps) {
                       size-full
                       group/slice pointer-events-auto cursor-pointer
                       ${orientation === "horizontal" ? "first:rounded-r last:rounded-l" : "first:rounded-t last:rounded-b"}
-                      focus:outline-(--team-color) focus:outline-2 focus:outline-offset-0
+                      focus:outline-(--event-color-dull) focus:outline-2 focus:outline-offset-0
                       transition-[inherit] duration-[inherit] ease-[inherit]
                       `}
-                    style={{ ["--team-color" as string]: evType.color + "80" }}
+                    style={{ ["--event-color-dull" as string]: evType.color + "80" }}
                   >
                     <RibbonContent asChild>
                       <div
@@ -344,7 +354,7 @@ export function EventCardView(props: EventCardViewProps) {
                           before:transition-all before:duration-200 before:ease-in-out
                           hover:before:bg-black/15 group-focus/slice:before:bg-black/15
                           after:absolute after:inset-x-2/10 after:bottom-1/10
-                          after:h-1/15 after:bg-(--team-color)
+                          after:h-1/15 after:bg-(image:--team-color)
                           after:rounded-xs after:z-2
                           `}
                         role="img"
@@ -352,8 +362,8 @@ export function EventCardView(props: EventCardViewProps) {
                         style={{
                           backgroundImage: `url("${evType.image_url}")`,
                           backgroundPosition: bgPos,
-                          ["--team-color" as string]: evType.color,
-                          ["--event-color" as string]: evTeam.color,
+                          ["--team-color" as string]: teamStripeBackground,
+                          ["--event-color" as string]: evType.color,
                         }}
                       >
                         <div className={`mx-[2px] h-2/3 flex flex-col items-center justify-center absolute inset-0 overflow-hidden`}>

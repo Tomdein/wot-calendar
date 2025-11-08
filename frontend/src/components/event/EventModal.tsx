@@ -1,24 +1,24 @@
 import { useRef, useState, useEffect } from "react";
-import { twMerge } from 'tailwind-merge';
-import { useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "@/hooks/redux";
+
+// Redux
+import { showEventModalReducer, showMessageModalReducer } from "@/store/modals-slice.tsx";
+import { selectEventEdit, setEventEditReducerWithDate } from "@/components/event/eventEditSlice.tsx";
+import { useGetEventTypesQuery, useGetTeamsQuery } from "@/store/api";
+
+import type { EventType } from "@/components/event/event-type.tsx";
+
 import { format } from "date-fns";
-import { ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon } from '@heroicons/react/24/solid'
+import { cn } from "@/lib/utils.ts";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkEmoji from 'remark-emoji';
-import { remarkTemplates } from "../utils/remarkTemplates";
+import { remarkTemplates } from "@/utils/remarkTemplates";
 
-import { MessageModal } from "@/components/MessageModal.tsx";
+import { flattenEventVars } from "@/components/MessageModal.tsx";
 
-import {
-    MultiSelect,
-    MultiSelectContent,
-    MultiSelectGroup,
-    MultiSelectItem,
-    MultiSelectTrigger,
-    MultiSelectValue,
-} from "@/components/ui/multi-select.tsx";
+import { MultiSelect, MultiSelectContent, MultiSelectGroup, MultiSelectItem, MultiSelectTrigger, MultiSelectValue } from "@/components/ui/multi-select.tsx";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog.tsx";
 import { Switch } from "@/components/ui/switch.tsx";
@@ -28,61 +28,47 @@ import { Label } from "@/components/ui/label.tsx";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.tsx";
 
+import { ChevronDownIcon, ChevronUpIcon, ChevronUpDownIcon, CheckIcon } from '@heroicons/react/24/solid'
+
 import {
     handleCreateEvent as handleCreateEventFunc,
     handleUpdateEvent as handleUpdateEventFunc,
     handleDeleteEvent as handleDeleteEventFunc,
     sendToDiscord as sendToDiscordFunc
-} from "../utils/handlersDiscord";
+} from "@/utils/handlersDiscord";
 
-const eventTypesConst = [
-    {
-        value: 1,
-        label: "Šarvátky (SH10)",
-    },
-    {
-        value: 2,
-        label: "Šarvátky (SH8)",
-    },
-    {
-        value: 3,
-        label: "Ofenzívy",
-    },
-]
+type EventModalProps = React.HTMLAttributes<HTMLDivElement>;
 
-export default function EventModal({ show, onClose, isEditEvent, event, setEvent, eventTypes, teams = [], className = "", ...props }) {
-    const nick = useSelector(state => state.auth.nick);
+export default function EventModal(props: EventModalProps) {
+    const { className, ...eventModalProps } = props;
+
+    const dispatch = useAppDispatch();
+
+    const nick = useAppSelector(state => state.auth.nick);
+    const [event, setEvent] = [useAppSelector(selectEventEdit), (ev: EventType) => dispatch(setEventEditReducerWithDate(ev))];
+    const { data: eventTypes = [], error: eventTypesError, isLoading: eventTypesLoading } = useGetEventTypesQuery();
+    const { data: teams = [], error: teamsError, isLoading: teamsLoading } = useGetTeamsQuery();
+
+    const [open, setOpen] = [useAppSelector(state => state.modals.eventModal), (open: boolean) => dispatch(showEventModalReducer(open))];
+    const isEditEvent = useAppSelector(state => state.modals.isEditEvent);
+
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
     const [openSelectEventType, setOpenSelectEventType] = useState(false);
     const [valueSelectEventType, setValueSelectEventType] = useState(null);
-    const [showMessageModal, setShowMessageModal] = useState(false);
+    const setShowMessageModal = (open: boolean) => dispatch(showMessageModalReducer(open));
 
-    // For equal height columns in event modal
-    // const leftRef = useRef(null);
-    const [leftHeight, setLeftHeight] = useState("auto");
-    const [leftRef, setLeftRef] = useState(null);
-    const scrollRef = useRef(null);
-
+    const scrollRef = useRef<HTMLDivElement>(null);
     const [canScrollUp, setCanScrollUp] = useState(false)
     const [canScrollDown, setCanScrollDown] = useState(false)
 
     const varsMarkdown = {
-        ...event,
+        ...flattenEventVars(event, teams),
         nick: nick,
-        time: event.event_at ? format(new Date(event.event_at), "HH:mm") : 'time error',
-        date: event.event_at ? format(new Date(event.event_at), "dd.MM.yyyy") : 'date error'
     };
 
     useEffect(() => {
-        if (leftRef) {
-            setLeftHeight(leftRef.offsetHeight + "px");
-        }
-    }, [event, show, leftRef]);
-    // re-measure when modal opens or left content changes
-
-    useEffect(() => {
         updateScrollState();
-    }, [show]);
+    }, [open]);
 
     // Initialize selectedTeams when event or teams change
     useEffect(() => {
@@ -95,9 +81,9 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                 }));
             }
         }
-    }, [event.team, teams.data, setEvent]);
+    }, [event.team, teams.data]);
 
-    const scrollRefCallback = (node) => {
+    const scrollRefCallback = (node: HTMLDivElement) => {
         if (!node) return;
 
         scrollRef.current = node;
@@ -113,7 +99,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
     const handleCreateEvent = () => {
         handleCreateEventFunc(event, nick, createFormSendToDiscord);
-        onClose();
+        setOpen(false);
     }
 
     // Update event (PUT or PATCH request to your API)
@@ -121,7 +107,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         const resp = await handleUpdateEventFunc(event, nick);
 
         if (resp.ok) {
-            onClose();
+            setOpen(false);
         }
     };
 
@@ -130,7 +116,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         const resp = await handleDeleteEventFunc(event, nick);
 
         if (resp.ok) {
-            onClose();
+            setOpen(false);
         }
     };
 
@@ -146,25 +132,18 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
         setCanScrollDown(el.scrollTop + el.clientHeight < el.scrollHeight)
     };
 
-    const handleLoadDefaultMessage = async () => {
-        console.log("Loading default message from localStorage");
-        const defaultMsg = localStorage.getItem("defaultMessage") || "";
-        setEvent(e => ({ ...e, message: defaultMsg }))
-    }
-
-    const isFilledAll = event.event_at && event.type && event.commander;
+    const isFilledAll = event.event_at && event.type_id && event.teams.length > 0;
 
     return (
         <Dialog
-            open={show}
-            onOpenChange={(open) => { if (!open) onClose(); }}
+            open={open}
+            onOpenChange={setOpen}
             onFocus={updateScrollState}
             onResize={updateScrollState}
-            {...props}
+            {...eventModalProps}
         >
             <DialogContent
-                className={twMerge(`!bg-background p-4 rounded border-none max-h-[80vh] overflow-y-auto flex flex-col items-stretch gap-2 w-fit sm:max-w-none`, className)}
-                showCloseButton={false}
+                className={cn(`!bg-background p-4 rounded border-none max-h-[80vh] overflow-y-auto flex flex-col items-stretch gap-2 w-fit sm:max-w-none`, className)}
                 ref={scrollRefCallback}
                 onScroll={updateScrollState}
                 onResize={updateScrollState}
@@ -182,7 +161,6 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                 <Label htmlFor="event-type" className="text-sm">Událost:</Label>
                 <Popover
-                    id="event-type"
                     open={openSelectEventType}
                     onOpenChange={setOpenSelectEventType}
                 >
@@ -194,7 +172,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             className="justify-between !bg-primary rounded border-none px-3.5 py-1.5 text-sm focus-visible:ring-ring data-[state=open]:ring-ring"
                         >
                             {valueSelectEventType
-                                ? eventTypesConst.find((eventType) => eventType.value === valueSelectEventType)?.label
+                                ? eventTypes.find((eventType) => eventType.id === valueSelectEventType)?.name
                                 : "Select event type..."}
                             <ChevronUpDownIcon className="opacity-50" />
                         </Button>
@@ -205,22 +183,22 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             <CommandList>
                                 <CommandEmpty>No event type found.</CommandEmpty>
                                 <CommandGroup>
-                                    {eventTypesConst.map((eventType) => (
+                                    {eventTypes.map((eventType) => (
                                         <CommandItem
-                                            key={eventType.value}
-                                            value={String(eventType.value)}
+                                            key={eventType.id}
+                                            value={String(eventType.id)}
                                             // onSelect={setValueSelectEventType}
                                             onSelect={(currentValue) => {
                                                 setValueSelectEventType(Number(currentValue) === valueSelectEventType ? null : Number(currentValue))
                                                 setOpenSelectEventType(false)
-                                                setEvent({ ...event, type: eventTypesConst.find((type) => type.value === Number(currentValue)).label, type_id: Number(currentValue) })
+                                                setEvent({ ...event, type_id: Number(currentValue) })
                                             }}
                                         >
-                                            {eventType.label}
+                                            {eventType.name}
                                             <CheckIcon
-                                                className={twMerge(
+                                                className={cn(
                                                     "ml-auto",
-                                                    valueSelectEventType === eventType.value ? "opacity-100" : "opacity-0"
+                                                    valueSelectEventType === eventType.id ? "opacity-100" : "opacity-0"
                                                 )}
                                             />
                                         </CommandItem>
@@ -244,7 +222,6 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
 
                 <Label htmlFor="event-teams" className="text-sm mb-1">Týmy:</Label>
                 <MultiSelect
-                    id="event-teams"
                     defaultValues={[
                         "a",
                         "b",
@@ -282,7 +259,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                                     remarkEmoji,
                                 ]}
                             >
-                                {event.message || ""}
+                                {event.discord.message || ""}
                             </ReactMarkdown>
                         </div>
                     </div>
@@ -301,15 +278,6 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                     </div>
 
                     <Button onClick={() => setShowMessageModal(true)} className="px-3 py-2 w-full rounded bg-blue hover:bg-blue-accent text-foreground shadow-inner shadow-white/10">Edituj zprávu</Button>
-                    <MessageModal
-                        message={{
-                            vars: varsMarkdown,
-                            message: event.message || "",
-                            setMessage: (md) => setEvent(e => ({ ...e, message: md })),
-                        }}
-                        open={showMessageModal}
-                        setOpen={setShowMessageModal}
-                    />
                 </div>
 
                 {!isFilledAll && (
@@ -353,7 +321,7 @@ export default function EventModal({ show, onClose, isEditEvent, event, setEvent
                             Delete
                         </Button>
                         <Button
-                            disabled={!!(event.discord_url)}
+                            disabled={!!(event.discord)}
                             onClick={() => { sendToDiscord() }}
                             className="px-3 py-2 bg-discord hover:bg-discord-accent rounded flex-1 text-foreground shadow-inner shadow-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
