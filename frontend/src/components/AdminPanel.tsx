@@ -1,5 +1,9 @@
-import { useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
+
+// Redux
+import type { RootState } from "@/store/store.tsx";
+import { useAppSelector, useAppDispatch } from "@/hooks/redux";
+import { showAdminPanelReducer } from "@/store/modals-slice.tsx";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs.tsx"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx"
@@ -10,8 +14,9 @@ import { UserGroupIcon, UsersIcon } from '@heroicons/react/24/solid';
 import TeamManagement from "@/components/TeamManagement";
 import UserManagement from "@/components/UserManagement";
 
-export default function AdminPanel({ open, setOpen }) {
-    const [selectedTab, setSelectedTab] = useState(0);
+export default function AdminPanel() {
+    const dispatch = useAppDispatch();
+    const [open, setOpen] = [useAppSelector((state: RootState) => state.modals.adminPanel), (open: boolean) => dispatch(showAdminPanelReducer(open))];
 
     const tabs = [
         {
@@ -50,7 +55,7 @@ export default function AdminPanel({ open, setOpen }) {
                                 const IconComponent = tab.icon;
                                 return (
                                     <TabsTrigger
-                                        value={tab.id}
+                                        value={String(tab.id)}
                                         className={`
                                             grow py-2.5 px-4 !rounded
                                             leading-5
@@ -77,7 +82,7 @@ export default function AdminPanel({ open, setOpen }) {
                         {tabs.map((tab) => {
                             const ComponentToRender = tab.component;
                             return (
-                                <TabsContent value={tab.id} className="focus-visible:!ring-ring">
+                                <TabsContent value={String(tab.id)} className="focus-visible:!ring-ring">
                                     <ComponentToRender {...tab.props} />
                                 </TabsContent>
                             );

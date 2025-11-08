@@ -294,7 +294,7 @@ export function EventCardView(props: EventCardViewProps) {
             }
           }
 
-          const evType = eventTypes.find(et => et.id === ev.event.type_id) ?? { "name": "Event", "name_short": "Ev", "image_url": "emblem_195x195.png", "color": "#FF8904" }; // orange-400
+          const evType = eventTypes.find(et => et.id === ev.type_id) ?? { "name": "Event", "name_short": "Ev", "image_url": "emblem_195x195.png", "color": "#FF8904" }; // orange-400
           const evTeam = teams.find(t => t.id === ev.teams[0]?.id) ?? { id: 0, name: "Team", color: "#f00" }; // gray-500
 
           return (
@@ -316,7 +316,7 @@ export function EventCardView(props: EventCardViewProps) {
                     data-event-id={ev.id}
                     data-slice-index={i}
                     data-team-ids={ev.teams.map(t => t.id).join(",")}
-                    data-event-type-id={ev.event.type_id}
+                    data-event-type-id={ev.type_id}
                     data-event-type-name={evType.name}
                     data-event-deleted={ev.deleted ? "true" : "false"}
                     tabIndex={i === currentIndex && !ribbonFocused ? 0 : -1}

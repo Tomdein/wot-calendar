@@ -1,8 +1,7 @@
 // Core
 import { useEffect, useState, useRef, use } from "react";
 import { ReadyState } from 'react-use-websocket';
-import { useSelector, useDispatch } from 'react-redux'
-import type { RootState } from './store'
+import type { RootState } from '@/store/store'
 import { useAppSelector, useAppDispatch } from '@/hooks/redux.tsx'
 
 import { useIsMobile } from "./hooks/use-mobile.ts";
@@ -11,13 +10,17 @@ import { toast } from "sonner";
 
 // Slices
 import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
-import { setNick, setIsAdmin, setIsSuperAdmin } from './components/nick/authSlice'
-import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showDefaultMessageModalReducer, showEventModalReducer, setIsNewEventReducer } from './store/modals-slice.tsx'
+import { setEventEditReducerWithDate } from '@/components/event/eventEditSlice.tsx'
+import { setNickReducer, setIsAdminReducer, setIsSuperAdminReducer } from '@/components/nick/authSlice.tsx'
+import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showMessageModalReducer, showEventModalReducer, setIsNewEventReducer, setIsDefaultMessageReducer } from './store/modals-slice.tsx'
 
 // RTK Query
 import WebSocketGeneralInfoManager from "./components/general-info/wsGeneralInfoManager";
 import WebSocketEventManager from "./components/event/wsEventManager";
 import { useGetEventsQuery, useGetEventTypesQuery, useGetTeamsQuery } from "./store/api";
+
+// Types
+import type { EventType } from "@/components/event/event-type.tsx";
 
 // UI
 import { TrashIcon, PlusIcon, PencilSquareIcon, ArrowPathIcon } from '@heroicons/react/24/solid'
@@ -33,12 +36,12 @@ import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/s
 import { Toaster } from "@/components/ui/sonner.tsx";
 
 // Components
-import EventModal from "./components/EventModal";
-import NickModal from "./components/NickModal.tsx";
+import EventModal from "./components/event/EventModal.tsx";
+import NickModal from "./components/nick/NickModal.tsx";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import ContextMenu from "./components/ContextMenu";
 import TokenSender from "./components/token/tokenSender";
-import AdminPanel from "./components/AdminPanel";
+import AdminPanel from "./components/AdminPanel.tsx";
 import MessageModal from "./components/MessageModal.tsx";
 import SidebarApp from "./components/SidebarApp.tsx";
 import EventCard from "./components/event/EventCard.tsx";
@@ -52,17 +55,19 @@ export default function App() {
   const dispatch = useAppDispatch();
 
   const [showSuperAdminTab, setShowSuperAdminTab] = [useAppSelector((state: RootState) => state.modals.superAdminPanel), (show: boolean) => dispatch(showSuperAdminPanelReducer(show))];
-  const [showAdminPanel, setShowAdminPanel] = [useAppSelector((state: RootState) => state.modals.adminPanel), (show: boolean) => dispatch(showAdminPanelReducer(show))];
-  const [showNickModal, setShowNickModal] = [useAppSelector((state: RootState) => state.modals.nickModal), (show: boolean) => dispatch(showNickModalReducer(show))];
-  const [showDefaultMessageModal, setShowDefaultMessageModal] = [useAppSelector((state: RootState) => state.modals.defaultMessageModal), (show: boolean) => dispatch(showDefaultMessageModalReducer(show))];
-  const [showEventModal, setShowEventModal] = [useAppSelector((state: RootState) => state.modals.eventModal), (show: boolean) => dispatch(showEventModalReducer(show))];
+  const setShowNickModal = (show: boolean) => dispatch(showNickModalReducer(show));
+  const setShowMessageModal = (show: boolean) => dispatch(showMessageModalReducer(show));
+  const setIsDefaultMessage = (isDefault: boolean) => { dispatch(setIsDefaultMessageReducer(isDefault)); };
+  const setShowEventModal = (show: boolean) => dispatch(showEventModalReducer(show));
   const [isNewEvent, setIsNewEvent] = [useAppSelector((state: RootState) => state.modals.isNewEvent), (show: boolean) => dispatch(setIsNewEventReducer(show))];
 
   const [startDate, setStartDate] = useState(new Date());
 
-  const nick = useSelector(state => state.auth.nick);
-  const isAdmin = useSelector(state => state.auth.isAdmin);
-  const isSuperAdmin = useSelector(state => state.auth.isSuperAdmin);
+  const nick = useAppSelector((state: RootState) => state.auth.nick);
+  const isAdmin = useAppSelector((state: RootState) => state.auth.isAdmin);
+  const isSuperAdmin = useAppSelector((state: RootState) => state.auth.isSuperAdmin);
+
+  const setEventEditTODO = (event: EventType) => { dispatch(setEventEditReducerWithDate(event)); };
 
   // Event form state
   const [editEvent, setEditEvent] = useState({
@@ -146,16 +151,16 @@ export default function App() {
     }
 
     if ("isAdmin" in data) {
-      dispatch(setIsAdmin(data.isAdmin));
+      dispatch(setIsAdminReducer(data.isAdmin));
     } else {
-      dispatch(setIsAdmin(false));
+      dispatch(setIsAdminReducer(false));
     }
 
     if ("isSuperAdmin" in data) {
-      dispatch(setIsSuperAdmin(data.isSuperAdmin));
+      dispatch(setIsSuperAdminReducer(data.isSuperAdmin));
     }
     else {
-      dispatch(setIsSuperAdmin(false));
+      dispatch(setIsSuperAdminReducer(false));
     }
 
     isLoggingPending.current = false;
@@ -186,22 +191,25 @@ export default function App() {
   // ========================= WebSocket ========================
   TokenSender();  // Keep token in backend in sync
   const { connectionStatus, readyState } = WebSocketGeneralInfoManager();
-  const usersOnline = useSelector(state => state.general.users_online);
+  const usersOnline = useAppSelector((state: RootState) => state.general.users_online);
   const { connectionStatus: connectionStatusEvents, readyState: readyStateEvents } = WebSocketEventManager();
   // ============================================================
-  const discord_bot_heartbeat = useSelector(state => state.general.heartbeats.discord_bot);
-  const scheduler_heartbeat = useSelector(state => state.general.heartbeats.scheduler);
+  const discord_bot_heartbeat = useAppSelector((state: RootState) => state.general.heartbeats.discord_bot);
+  const scheduler_heartbeat = useAppSelector((state: RootState) => state.general.heartbeats.scheduler);
 
 
 
-  const openCreateModal = (event) => {
+  const openCreateModal = (event: EventType) => {
     setEditEvent(event);
+    setEventEditTODO(event);
     setShowEventModal(true);
     setIsNewEvent(true);
   }
 
-  const openEditModal = (event) => {
+  const openEditModal = (event: EventType) => {
     setEditEvent(event);
+    setEventEditTODO(event);
+    setShowEventModal(true);
     setIsNewEvent(false);
   };
 
@@ -233,7 +241,7 @@ export default function App() {
     <>
       <Toaster position="top-center" />
       <SidebarProvider defaultOpen={false}>
-        <SidebarApp openAdminPanel={showAdminPanel} setOpenAdminPanel={setShowAdminPanel} />
+        <SidebarApp />
         <SidebarInset className="relative z-0"> {/*Create a new stacking context*/}
           <div className="flex flex-1 flex-col bg-background">
             {isSuperAdmin && showSuperAdminTab &&
@@ -270,68 +278,53 @@ export default function App() {
               "deleted": false,
               "event_at": new Date("2025-11-11 20:00:00+00"),
               "event_to": new Date("2025-11-11 22:00:00+00"),
-              "event": {
-                "type": "Ofenzívy",
-                "type_id": 3,
-              },
+              "type_id": 3,
               "teams": [{ "id": 1 }],
               "created_eventEdit_id": null,
               "last_modified_eventEdit_id": null,
               "last_modified_eventEdit_id_nonuser": null,
-              "discord_event": {
-                "discord_event_id": null,
-                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
-                "message_event": null,
-                "guild_id": null,
-                "channel_id": null,
-                "message_id": null,
+              "discord": {
+                "message": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_link": null,
+                "event_message": null,
+                "event_link": null,
               }
             }, {
               "id": 3,
               "deleted": false,
               "event_at": new Date("2025-11-11 20:00:00+00"),
               "event_to": new Date("2025-11-11 22:00:00+00"),
-              "event": {
-                "type": "Šarvátky (SH8)",
-                "type_id": 2,
-              },
+              "type_id": 2,
               "teams": [{ "id": 2 }],
               "created_eventEdit_id": null,
               "last_modified_eventEdit_id": null,
               "last_modified_eventEdit_id_nonuser": null,
-              "discord_event": {
-                "discord_event_id": null,
-                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
-                "message_event": null,
-                "guild_id": null,
-                "channel_id": null,
-                "message_id": null,
+              "discord": {
+                "message": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_link": null,
+                "event_message": null,
+                "event_link": null,
               }
             }, {
               "id": 4,
               "deleted": false,
               "event_at": new Date("2025-11-11 20:00:00+00"),
               "event_to": new Date("2025-11-11 22:00:00+00"),
-              "event": {
-                "type": "Šarvátky (SH8)",
-                "type_id": 2,
-              },
+              "type_id": 2,
               "teams": [{ "id": 2 }],
               "created_eventEdit_id": null,
               "last_modified_eventEdit_id": null,
               "last_modified_eventEdit_id_nonuser": null,
-              "discord_event": {
-                "discord_event_id": null,
-                "message_post": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
-                "message_event": null,
-                "guild_id": null,
-                "channel_id": null,
-                "message_id": null,
+              "discord": {
+                "message": "# <@&868469572339138590> Šarvátky (SH8)\n\n## 2025-10-11 sraz **nejpozději** 19:50\n\n### BOJOVÝ DŮSTOJNÍK: **RAFOS**  + všichni, kdo budou k dispozici.\n\nDojdu 👍🏼  **x**  👎🏼  Nedojdu\n\\*\\*~~+\n",
+                "message_link": null,
+                "event_message": null,
+                "event_link": null,
               }
             }]} />
 
 
-            <AdminPanel open={showAdminPanel} setOpen={setShowAdminPanel} />
+            <AdminPanel />
             <div className="bg-gray-900 text-white px-4 pb-4">
               {/* TODO: md:items-center instead of flex-col or not */}
               <div className="relative flex flex-col md:flex-row justify-between items-center">
@@ -369,7 +362,7 @@ export default function App() {
                   </div>
                   <div className="flex flex-col md:flex-row justify-center gap-2 mb-4">
                     <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
-                    {!!isAdmin && <button onClick={() => setShowDefaultMessageModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
+                    {!!isAdmin && <button onClick={() => { setShowMessageModal(true); setIsDefaultMessage(true) }} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
                     {!!isAdmin && <button onClick={() => openCreateModal(editEvent)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
                   </div>
                 </div>
@@ -588,29 +581,12 @@ export default function App() {
 
 
               {/* Nick Modal props: show, onClose, nick, setNick, setIsAdmin, API_URL */}
-              <NickModal
-                open={showNickModal}
-                setOpen={setShowNickModal}
-                nick={{ nick: nick, setNick: (nick) => { dispatch(setNick(nick)); } }}
-              />
+              <NickModal />
 
-              <MessageModal
-                isDefaultMessage={true}
-                open={showDefaultMessageModal}
-                setOpen={setShowDefaultMessageModal}
-              />
+              <MessageModal />
 
               {/* EventModal props: show, onClose, event, setEvent, nick, events, setEvents, eventTypes, API_URL, fetchEventsFn */}
               <EventModal
-                show={showEventModal}
-                onClose={() => { setShowEventModal(false); }}
-                isEditEvent={!isNewEvent}
-                event={editEvent}
-                setEvent={setEditEvent}
-                nick={nick}
-                events={events}
-                eventTypes={eventTypes}
-                teams={teams}
                 onTouchMove={(e) => {
                   if (e.changedTouches.length === 1) {
                     const touch = Array.from(e.changedTouches).find(t => t.identifier.toString() === e.currentTarget.dataset.touchID);

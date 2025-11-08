@@ -8,31 +8,26 @@ export type TeamOrCommanderType = {
 };
 
 /* ---------------------------------------- *
- * EventType
- * ---------------------------------------- */
-export type EventEventType = {
-    type?: string | null;
-    type_id: number;
-}
-
-/* ---------------------------------------- *
  * Discord
  * ---------------------------------------- */
 export type DiscordMessageLinkType = {
     guild_id: string;
     channel_id: string;
     message_id: string;
-} | {
-    guild_id: null;
-    channel_id: null;
-    message_id: null;
+};
+
+export type DiscordEventLinkType = {
+    guild_id: string;
+    event_id: string;
+    invite_link: string;
 };
 
 export type DiscordEventType = {
-    discord_event_id: number | null;
-    message_post: string | null;
-    message_event: string | null;
-} & DiscordMessageLinkType;
+    message: string | null;
+    message_link: DiscordMessageLinkType | null;
+    event_message: string | null;
+    event_link: DiscordEventLinkType | null;
+};
 
 /* -------------------------------------------------------------------------------- *
  * Event
@@ -42,14 +37,14 @@ export type EventType = {
     deleted: boolean;
     event_at: Date;
     event_to: Date | null;
-    event: EventEventType;
+    type_id: number;
     teams: TeamOrCommanderType[];
+
+    discord: DiscordEventType;
 
     created_eventEdit_id: number | null,
     last_modified_eventEdit_id: number | null,
     last_modified_eventEdit_id_nonuser: number | null,
-
-    discord_event: DiscordEventType;
 };
 
 /* -------------------------------------------------------------------------------- *
@@ -58,7 +53,7 @@ export type EventType = {
 export type EventPostType = {
     event_at: Date
     event_to: Date | null;
-    event: EventEventType;
+    type_id: number;
     teams: TeamOrCommanderType[];
     message?: string;
 };
