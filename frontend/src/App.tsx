@@ -277,7 +277,7 @@ export default function App() {
               "event_at": new Date("2025-11-11 20:00:00+00"),
               "event_to": new Date("2025-11-11 22:00:00+00"),
               "type_id": 3,
-              "teams": [{ "id": 1 }],
+              "teams": [{ "id": 1 }, { "id": 2 }, { "id": 3 }],
               "created_eventEdit_id": null,
               "last_modified_eventEdit_id": null,
               "last_modified_eventEdit_id_nonuser": null,
