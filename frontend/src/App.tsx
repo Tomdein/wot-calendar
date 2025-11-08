@@ -42,7 +42,7 @@ import NickModal from "./components/nick/NickModal.tsx";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import ContextMenu from "./components/ContextMenu";
 import TokenSender from "./components/token/tokenSender";
-import AdminPanel from "./components/AdminPanel";
+import AdminPanel from "./components/AdminPanel.tsx";
 import MessageModal from "./components/MessageModal.tsx";
 import SidebarApp from "./components/SidebarApp.tsx";
 import EventCard from "./components/event/EventCard.tsx";
@@ -56,7 +56,6 @@ export default function App() {
   const dispatch = useAppDispatch();
 
   const [showSuperAdminTab, setShowSuperAdminTab] = [useAppSelector((state: RootState) => state.modals.superAdminPanel), (show: boolean) => dispatch(showSuperAdminPanelReducer(show))];
-  const [showAdminPanel, setShowAdminPanel] = [useAppSelector((state: RootState) => state.modals.adminPanel), (show: boolean) => dispatch(showAdminPanelReducer(show))];
   const setShowNickModal = (show: boolean) => dispatch(showNickModalReducer(show));
   const setShowMessageModal = (show: boolean) => dispatch(showMessageModalReducer(show));
   const setIsDefaultMessage = (isDefault: boolean) => { dispatch(setIsDefaultMessageReducer(isDefault)); };
@@ -243,7 +242,7 @@ export default function App() {
     <>
       <Toaster position="top-center" />
       <SidebarProvider defaultOpen={false}>
-        <SidebarApp openAdminPanel={showAdminPanel} setOpenAdminPanel={setShowAdminPanel} />
+        <SidebarApp />
         <SidebarInset className="relative z-0"> {/*Create a new stacking context*/}
           <div className="flex flex-1 flex-col bg-background">
             {isSuperAdmin && showSuperAdminTab &&
@@ -326,7 +325,7 @@ export default function App() {
             }]} />
 
 
-            <AdminPanel open={showAdminPanel} setOpen={setShowAdminPanel} />
+            <AdminPanel />
             <div className="bg-gray-900 text-white px-4 pb-4">
               {/* TODO: md:items-center instead of flex-col or not */}
               <div className="relative flex flex-col md:flex-row justify-between items-center">
