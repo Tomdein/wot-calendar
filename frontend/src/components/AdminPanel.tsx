@@ -11,8 +11,8 @@ import { Separator } from "@/components/ui/separator.tsx";
 
 import { UserGroupIcon, UsersIcon } from '@heroicons/react/24/solid';
 
-import TeamManagement from "@/components/TeamManagement";
-import UserManagement from "@/components/UserManagement";
+import TeamManagement from "@/components/teams/TeamManagement";
+import UserManagement from "@/components/users/UserManagement";
 
 export default function AdminPanel() {
     const dispatch = useAppDispatch();

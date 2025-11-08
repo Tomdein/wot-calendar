@@ -9,7 +9,6 @@ import { useIsMobile } from "./hooks/use-mobile.ts";
 import { toast } from "sonner";
 
 // Slices
-import { mergeEvents, removeEvent, selectEventByDate } from './components/event/eventSlice'
 import { setEventEditReducerWithDate } from '@/components/event/eventEditSlice.tsx'
 import { setNickReducer, setIsAdminReducer, setIsSuperAdminReducer } from '@/components/nick/authSlice.tsx'
 import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showMessageModalReducer, showEventModalReducer, setIsNewEventReducer, setIsDefaultMessageReducer } from './store/modals-slice.tsx'
@@ -39,7 +38,6 @@ import { Toaster } from "@/components/ui/sonner.tsx";
 import EventModal from "./components/event/EventModal.tsx";
 import NickModal from "./components/nick/NickModal.tsx";
 import ButtonSlideOut from "./components/ButtonSlideOut";
-import ContextMenu from "./components/ContextMenu";
 import TokenSender from "./components/token/tokenSender";
 import AdminPanel from "./components/AdminPanel.tsx";
 import MessageModal from "./components/MessageModal.tsx";
@@ -424,22 +422,9 @@ export default function App() {
                         const edgePercent = 30; // how far from edges the fade begins (adjust as you like)
 
                         return (
-                          <ContextMenu
+                          <div
                             key={di}
                             enabled={!!isAdmin}
-                            content={(
-                              <div className="mt-2 flex flex-col gap-1 items-stretch">
-                                {event && !event.discord_url && (
-                                  <div onClick={() => sendToDiscord(event, nick, { ...event, nick: nick })} className="px-2 rounded-full bg-blue-600 hover:bg-blue-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Send</div>
-                                )}
-                                <div onClick={(e) => { if (event) { openEditModal(event) } else { openCreateModal(editEvent) }; e.stopPropagation(); e.preventDefault(); }} className="px-2 rounded-full bg-green-600 hover:bg-green-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">{event ? "Edit" : "Create"}</div>
-                                {event && (<div onClick={() => handleDeleteEvent(event, nick)} className="px-2 rounded-full bg-red-800 hover:bg-red-700 transition hover:scale-105 text-gray-300 shadow-lg border border-gray-700 cursor-pointer">Delete</div>)}
-                                {disableOldAndEmpty && !ctrlHeld && (<div className="absolute bottom-full w-35 -translate-x-1/4 -translate-y-full rounded-md text-center opacity-80 bg-gray-600 hover:bg-gray-700 italic text-gray-300 shadow-lg border border-gray-700"> Press ctrl and click to close </div>)}
-                              </div>
-                            )}
-                            className={`${disableOldAndEmpty}`}
-                            aria-disabled={isBeforeToday(date)}
-
                           >
                             <div className={`${wi === 0 ? "" : "md:hidden"} rounded p-2 min-h-[20px]`}>
                               <div className="text-sm text-gray-400">{format(date, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
@@ -570,7 +555,7 @@ export default function App() {
                                 </CornerRibbon>
                               </RibbonContainer>
                             </a>
-                          </ContextMenu>
+                          </div>
                         );
                       })}
                     </div>
