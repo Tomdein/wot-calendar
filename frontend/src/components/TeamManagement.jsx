@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 
 // RTK Query hooks
-import { useGetTeamsQuery, useGetUsersQuery } from "@/store/api.tsx";
+import { useGetTeamsQuery, useGetUsersQuery, useGetTeamMembersQuery } from "@/store/api.tsx";
 
 // UI components
 import { toastError } from "@/utils/toasts.tsx";
@@ -66,16 +66,16 @@ const TeamManagementVariants = cva("", {
 });
 
 export default function TeamManagement({ variant = "fullpage", size = "fullscreen", isMobile = false, className = "", ...props }) {
-    const nick = useSelector(state => state.auth.nick);
-    const { data: teams = [], isLoading: isLoadingTeams, refetch: refetchTeams } = useGetTeamsQuery();
-    const { data: users = [], isLoading: isLoadingUsers, refetch: refetchUsers } = useGetUsersQuery();
-    const { data: teamMembers = [], isLoading: isLoadingTeamMembers, refetch: refetchTeamMembers } = getTeamMembersQuery({ teamId: selectedTeam?.id });
-
     // Modal states
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [showMembersModal, setShowMembersModal] = useState(false);
     const [selectedTeam, setSelectedTeam] = useState(null);
+
+    const nick = useSelector(state => state.auth.nick);
+    const { data: teams = [], isLoading: isLoadingTeams, refetch: refetchTeams } = useGetTeamsQuery();
+    const { data: users = [], isLoading: isLoadingUsers, refetch: refetchUsers } = useGetUsersQuery();
+    const { data: teamMembers = [], isLoading: isLoadingTeamMembers, refetch: refetchTeamMembers } = useGetTeamMembersQuery({ teamId: selectedTeam?.id });
 
     // Form states
     const [formData, setFormData] = useState({
