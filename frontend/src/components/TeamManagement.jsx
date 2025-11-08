@@ -70,7 +70,6 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     const { data: teams = [], isLoading: isLoadingTeams, refetch: refetchTeams } = useGetTeamsQuery();
     const { data: users = [], isLoading: isLoadingUsers, refetch: refetchUsers } = useGetUsersQuery();
     const { data: teamMembers = [], isLoading: isLoadingTeamMembers, refetch: refetchTeamMembers } = getTeamMembersQuery({ teamId: selectedTeam?.id });
-    const [loading, setLoading] = useState(false);
 
     // Modal states
     const [showCreateModal, setShowCreateModal] = useState(false);
@@ -91,7 +90,6 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     const handleCreateTeam = async () => {
         if (!formData.name.trim()) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/teams`, {
                 method: "POST",
@@ -117,15 +115,12 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             }
         } catch (error) {
             toastError("Failed to create team", error);
-        } finally {
-            setLoading(false);
         }
     };
 
     const handleUpdateTeam = async () => {
         if (!formData.name.trim() || !selectedTeam) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/teams/${selectedTeam.id}`, {
                 method: "PATCH",
@@ -152,15 +147,12 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             }
         } catch (error) {
             toastError("Failed to update team", error);
-        } finally {
-            setLoading(false);
         }
     };
 
     const handleDeleteTeam = async (team) => {
         if (!confirm(`Are you sure you want to delete team "${team.name}"?`)) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/teams/${team.id}`, {
                 method: "DELETE",
@@ -180,15 +172,12 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             }
         } catch (error) {
             toastError("Failed to delete team", error);
-        } finally {
-            setLoading(false);
         }
     };
 
     const handleAddMember = async (userId) => {
         if (!selectedTeam) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/teams/${selectedTeam.id}/members`, {
                 method: "POST",
@@ -213,15 +202,12 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             }
         } catch (error) {
             toastError("Failed to add member", error);
-        } finally {
-            setLoading(false);
         }
     };
 
     const handleRemoveMember = async (userId) => {
         if (!selectedTeam) return;
 
-        setLoading(true);
         try {
             const response = await fetch(`${API_URL}/teams/${selectedTeam.id}/members/${userId}`, {
                 method: "DELETE",
@@ -241,8 +227,6 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             }
         } catch (error) {
             toastError("Failed to remove member", error);
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -337,7 +321,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                         onClick={() => handleDeleteTeam(team)}
                                         className="!px-2 !py-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
                                         title="Delete Team"
-                                        disabled={loading}
+                                        disabled={isLoadingTeams}
                                     >
                                         <TrashIcon className="w-4 h-4" />
                                     </Button>
@@ -405,10 +389,10 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                         </Button>
                         <Button
                             onClick={handleUpdateTeam}
-                            disabled={loading || !formData.name.trim()}
+                            disabled={isLoadingTeams || !formData.name.trim()}
                             className="flex-1 px-4 py-2 bg-blue hover:bg-blue-accent rounded text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {loading ? "Updating..." : "Update"}
+                            {isLoadingTeams ? "Updating..." : "Update"}
                         </Button>
                     </div>
                     {/* <DialogFooter>
@@ -471,10 +455,10 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                         </Button>
                         <Button
                             onClick={handleUpdateTeam}
-                            disabled={loading || !formData.name.trim()}
+                            disabled={isLoadingTeams || !formData.name.trim()}
                             className="flex-1 px-4 py-2 bg-blue hover:bg-blue-accent rounded text-primary-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {loading ? "Updating..." : "Update"}
+                            {isLoadingTeams ? "Updating..." : "Update"}
                         </Button>
                     </div>
                     {/* <DialogFooter>
@@ -508,7 +492,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                         <Button
                                             onClick={() => handleRemoveMember(member.id)}
                                             className="p-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
-                                            disabled={loading}
+                                            disabled={isLoadingTeamMembers}
                                         >
                                             <XMarkIcon className="w-4 h-4 stroke-current stroke-2" />
                                         </Button>
@@ -530,7 +514,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
                                         <Button
                                             onClick={() => handleAddMember(user.id)}
                                             className="p-1 text-green hover:text-green-accent bg-transparent hover:bg-transparent transition-colors"
-                                            disabled={loading}
+                                            disabled={isLoadingUsers || isLoadingTeamMembers}
                                         >
                                             <PlusIcon className="w-4 h-4 stroke-current stroke-2" />
                                         </Button>
