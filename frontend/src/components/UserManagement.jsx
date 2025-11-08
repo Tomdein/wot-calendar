@@ -4,6 +4,9 @@ import { useSelector } from "react-redux";
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
 
+// RTK Query hooks
+import { useGetUsersQuery } from "@/store/api.tsx";
+
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogDescription } from "@/components/ui/dialog.tsx";
@@ -61,7 +64,7 @@ const UserManagementVariants = cva("", {
 
 export default function UserManagement({ variant = "fullpage", size = "fullscreen", isMobile = false, className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
-    const [users, setUsers] = useState([]);
+    const { data: users = [], isLoading: isLoadingUsers, refetch: refetchUsers } = useGetUsersQuery();
     const [loading, setLoading] = useState(false);
 
     // Modal states
@@ -73,22 +76,6 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
     const [formData, setFormData] = useState({
         nick: ""
     });
-
-    useEffect(() => {
-        fetchUsers();
-    }, []);
-
-    const fetchUsers = async () => {
-        try {
-            const response = await fetch(`${API_URL}/users`);
-            const data = await response.json();
-            if (data.status === "success") {
-                setUsers(data.data);
-            }
-        } catch (error) {
-            console.error("Failed to fetch users:", error);
-        }
-    };
 
     const handleCreateUser = async () => {
         if (!formData.nick.trim()) return;
@@ -109,7 +96,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchUsers();
+                refetchUsers();
                 setShowCreateModal(false);
                 setFormData({ nick: "" });
             } else {
@@ -143,7 +130,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchUsers();
+                refetchUsers();
                 setShowEditModal(false);
                 setSelectedUser(null);
                 setFormData({ nick: "" });
@@ -175,7 +162,7 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchUsers();
+                refetchUsers();
             } else {
                 const error = await response.json();
                 alert(error.detail || "Failed to delete user");
@@ -230,50 +217,54 @@ export default function UserManagement({ variant = "fullpage", size = "fullscree
             </div>
 
             {/* Users List */}
-            {/* <div className="bg-gray-800 rounded-lg overflow-hidden border border-gray-700"> */}
-            <div className="bg-primary rounded overflow-hidden">
-                <div className="px-6 py-4 bg-secondary border-b border-tertiary">
-                    <h3 className="text-lg font-medium text-foreground">Users ({users.length})</h3>
-                </div>
-                {/* <ScrollOrDiv className="h-30 [&_.UserManagement-User:not(:last-child)]:border-b [&_.UserManagement-User:not(:last-child)]:border-gray-700"> */}
-                <ScrollOrDiv className={UserManagementVariants({ variant, size, isMobile })}>
-                    {users.map((user) => (
-                        <div key={user.id} className="UserManagement-User pl-6 py-4 flex items-center justify-between hover:bg-secondary/50 transition-colors">
-                            <div className="min-w-0 flex items-center gap-4 overflow-x-hidden">
-                                <div className="w-8 min-w-8 h-8 bg-blue rounded-full flex items-center justify-center text-white font-medium">
-                                    {user.nick.charAt(0).toUpperCase()}
-                                </div>
-                                <div className="min-w-0">
-                                    <h4 className="text-primary-foreground font-medium overflow-x-hidden text-ellipsis">{user.nick}</h4>
-                                    <p className="text-secondary-foreground text-sm">ID: {user.id}</p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-2 mr-2">
-                                <Button
-                                    onClick={() => openEditModal(user)}
-                                    className="!px-2 !py-1 text-secondary-foreground hover:text-primary-foreground bg-transparent hover:bg-transparent transition-colors"
-                                    title="Edit User"
-                                >
-                                    <PencilSquareIcon className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                    onClick={() => handleDeleteUser(user)}
-                                    className="!px-2 !py-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
-                                    title="Delete User"
-                                    disabled={loading}
-                                >
-                                    <TrashIcon className="w-4 h-4" />
-                                </Button>
-                            </div>
+            {
+                isLoadingUsers ? (
+                    <div className="p-4 bg-secondary rounded text-center animate-pulse">Loading users...</div>
+                ) : (
+                    <div className="bg-primary rounded overflow-hidden">
+                        <div className="px-6 py-4 bg-secondary border-b border-tertiary">
+                            <h3 className="text-lg font-medium text-foreground">Users ({users.length})</h3>
                         </div>
-                    ))}
-                    {users.length === 0 && (
-                        <div className="px-6 py-8 text-center text-secondary-foreground">
-                            No users found. Create your first user!
-                        </div>
-                    )}
-                </ScrollOrDiv >
-            </div>
+                        {/* <ScrollOrDiv className="h-30 [&_.UserManagement-User:not(:last-child)]:border-b [&_.UserManagement-User:not(:last-child)]:border-gray-700"> */}
+                        <ScrollOrDiv className={UserManagementVariants({ variant, size, isMobile })}>
+                            {users.map((user) => (
+                                <div key={user.id} className="UserManagement-User pl-6 py-4 flex items-center justify-between hover:bg-secondary/50 transition-colors">
+                                    <div className="min-w-0 flex items-center gap-4 overflow-x-hidden">
+                                        <div className="w-8 min-w-8 h-8 bg-blue rounded-full flex items-center justify-center text-white font-medium">
+                                            {user.nick.charAt(0).toUpperCase()}
+                                        </div>
+                                        <div className="min-w-0">
+                                            <h4 className="text-primary-foreground font-medium overflow-x-hidden text-ellipsis">{user.nick}</h4>
+                                            <p className="text-secondary-foreground text-sm">ID: {user.id}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-2 mr-2">
+                                        <Button
+                                            onClick={() => openEditModal(user)}
+                                            className="!px-2 !py-1 text-secondary-foreground hover:text-primary-foreground bg-transparent hover:bg-transparent transition-colors"
+                                            title="Edit User"
+                                        >
+                                            <PencilSquareIcon className="w-4 h-4" />
+                                        </Button>
+                                        <Button
+                                            onClick={() => handleDeleteUser(user)}
+                                            className="!px-2 !py-1 text-red hover:text-red-accent bg-transparent hover:bg-transparent transition-colors"
+                                            title="Delete User"
+                                            disabled={loading}
+                                        >
+                                            <TrashIcon className="w-4 h-4" />
+                                        </Button>
+                                    </div>
+                                </div>
+                            ))}
+                            {users.length === 0 && (
+                                <div className="px-6 py-8 text-center text-secondary-foreground">
+                                    No users found. Create your first user!
+                                </div>
+                            )}
+                        </ScrollOrDiv >
+                    </div>
+                )}
 
             {/* Create User Modal */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
