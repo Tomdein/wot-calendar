@@ -1,8 +1,7 @@
 // Core
 import { useEffect, useState, useRef, use } from "react";
 import { ReadyState } from 'react-use-websocket';
-import { useSelector, useDispatch } from 'react-redux'
-import type { RootState } from './store'
+import type { RootState } from '@/store/store'
 import { useAppSelector, useAppDispatch } from '@/hooks/redux.tsx'
 
 import { useIsMobile } from "./hooks/use-mobile.ts";
@@ -64,9 +63,9 @@ export default function App() {
 
   const [startDate, setStartDate] = useState(new Date());
 
-  const nick = useSelector(state => state.auth.nick);
-  const isAdmin = useSelector(state => state.auth.isAdmin);
-  const isSuperAdmin = useSelector(state => state.auth.isSuperAdmin);
+  const nick = useAppSelector((state: RootState) => state.auth.nick);
+  const isAdmin = useAppSelector((state: RootState) => state.auth.isAdmin);
+  const isSuperAdmin = useAppSelector((state: RootState) => state.auth.isSuperAdmin);
 
   const setEventEditTODO = (event: EventType) => { dispatch(setEventEditReducerWithDate(event)); };
 
@@ -192,11 +191,11 @@ export default function App() {
   // ========================= WebSocket ========================
   TokenSender();  // Keep token in backend in sync
   const { connectionStatus, readyState } = WebSocketGeneralInfoManager();
-  const usersOnline = useSelector(state => state.general.users_online);
+  const usersOnline = useAppSelector((state: RootState) => state.general.users_online);
   const { connectionStatus: connectionStatusEvents, readyState: readyStateEvents } = WebSocketEventManager();
   // ============================================================
-  const discord_bot_heartbeat = useSelector(state => state.general.heartbeats.discord_bot);
-  const scheduler_heartbeat = useSelector(state => state.general.heartbeats.scheduler);
+  const discord_bot_heartbeat = useAppSelector((state: RootState) => state.general.heartbeats.discord_bot);
+  const scheduler_heartbeat = useAppSelector((state: RootState) => state.general.heartbeats.scheduler);
 
 
 
