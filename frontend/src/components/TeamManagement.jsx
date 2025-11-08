@@ -67,8 +67,9 @@ const TeamManagementVariants = cva("", {
 
 export default function TeamManagement({ variant = "fullpage", size = "fullscreen", isMobile = false, className = "", ...props }) {
     const nick = useSelector(state => state.auth.nick);
-    const { data: teams = [], isLoading: isLoadingTeams } = useGetTeamsQuery([]);
-    const { data: users = [], isLoading: isLoadingUsers } = useGetUsersQuery([]);
+    const { data: teams = [], isLoading: isLoadingTeams, refetch: refetchTeams } = useGetTeamsQuery();
+    const { data: users = [], isLoading: isLoadingUsers, refetch: refetchUsers } = useGetUsersQuery();
+    const { data: teamMembers = [], isLoading: isLoadingTeamMembers, refetch: refetchTeamMembers } = getTeamMembersQuery({ teamId: selectedTeam?.id });
     const [loading, setLoading] = useState(false);
 
     // Modal states
@@ -76,7 +77,6 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     const [showEditModal, setShowEditModal] = useState(false);
     const [showMembersModal, setShowMembersModal] = useState(false);
     const [selectedTeam, setSelectedTeam] = useState(null);
-    const [teamMembers, setTeamMembers] = useState([]);
 
     // Form states
     const [formData, setFormData] = useState({
@@ -85,45 +85,8 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     });
 
     useEffect(() => {
-        fetchTeams();
-        fetchUsers();
-    }, []);
-
-    const fetchTeams = async () => {
-        try {
-            const response = await fetch(`${API_URL}/teams`);
-            const data = await response.json();
-            if (data.status === "success") {
-                setTeams(data.data);
-            }
-        } catch (error) {
-            toastError("Failed to fetch teams", error);
-        }
-    };
-
-    const fetchUsers = async () => {
-        try {
-            const response = await fetch(`${API_URL}/users`);
-            const data = await response.json();
-            if (data.status === "success") {
-                setUsers(data.data);
-            }
-        } catch (error) {
-            toastError("Failed to fetch users", error);
-        }
-    };
-
-    const fetchTeamMembers = async (teamId) => {
-        try {
-            const response = await fetch(`${API_URL}/teams/${teamId}/members`);
-            const data = await response.json();
-            if (data.status === "success") {
-                setTeamMembers(data.data);
-            }
-        } catch (error) {
-            toastError("Failed to fetch team members", error);
-        }
-    };
+        refetchTeamMembers();
+    }, [selectedTeam]);
 
     const handleCreateTeam = async () => {
         if (!formData.name.trim()) return;
@@ -145,7 +108,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchTeams();
+                refetchTeams();
                 setShowCreateModal(false);
                 setFormData({ name: "", color: "#3B82F6" });
             } else {
@@ -179,7 +142,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchTeams();
+                refetchTeams();
                 setShowEditModal(false);
                 setSelectedTeam(null);
                 setFormData({ name: "", color: "#3B82F6" });
@@ -210,7 +173,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchTeams();
+                refetchTeams();
             } else {
                 const error = await response.json();
                 alert(error.detail || "Failed to delete team");
@@ -243,7 +206,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchTeamMembers(selectedTeam.id);
+                refetchTeamMembers();
             } else {
                 const error = await response.json();
                 alert(error.detail || "Failed to add member");
@@ -271,7 +234,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
             });
 
             if (response.ok) {
-                await fetchTeamMembers(selectedTeam.id);
+                refetchTeamMembers();
             } else {
                 const error = await response.json();
                 toastError("Failed to remove member", error);
@@ -295,7 +258,6 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     const openMembersModal = (team) => {
         setSelectedTeam(team);
         setShowMembersModal(true);
-        fetchTeamMembers(team.id);
     };
 
     const availableUsers = users.filter(user =>
