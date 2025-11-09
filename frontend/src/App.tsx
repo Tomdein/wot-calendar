@@ -35,6 +35,7 @@ import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/s
 import { Toaster } from "@/components/ui/sonner.tsx";
 
 // Components
+import EventCalendar from "./components/event/EventCalendar.tsx";
 import EventModal from "./components/event/EventModal.tsx";
 import NickModal from "./components/nick/NickModal.tsx";
 import ButtonSlideOut from "./components/ButtonSlideOut";
@@ -367,6 +368,8 @@ export default function App() {
               </div>
 
               <hr className="mt-8 mb-1 text-gray-700"></hr>
+
+              <EventCalendar />
 
               <div id="calendar" className="overflow-visible m-0 p-0">
                 <div className="sticky z-50 top-0">
