@@ -103,7 +103,7 @@ export default function EventCard(props: EventCardProps) {
       className={cn(`
         relative min-w-25
         inline-flex flex-col gap-2
-        items-start justify-center
+        items-start
         bg-background border-2 border-(--ev-border) rounded
         z-(--col-index)
         hover:z-10 hover:scale-110 hover:bg-primary hover:border-(--ev-border-accent)
@@ -254,7 +254,7 @@ export function EventCardView(props: EventCardViewProps) {
 
   if (events === undefined || events === null || events.length === 0) {
     return (
-      <div className="size-full p-4 text-center text-xs text-secondary-foreground italic">
+      <div className="w-full min-h-25 p-4 text-center text-xs text-secondary-foreground italic">
         No events
       </div>
     );
