@@ -24,6 +24,7 @@ export default function EventCalendar(props: EventCalendarProps) {
     const { data: events, isLoading: isLoadingEvents, isError } = useGetEventsQuery({
         start: format(startDate, "yyyy-MM-dd"),
         end: format(endDate, "yyyy-MM-dd"),
+        include_deleted: false,
     });
 
     const weeks = Array.from({ length: 4 }, (_, w) =>
