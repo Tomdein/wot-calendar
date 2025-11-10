@@ -27,44 +27,49 @@ class WSPairToken(BaseModel):
 class WSTokensDict(BaseModel):
     tokens: dict[str, Optional[Auth]]
 
-# ============================== EVENT MODELS ==============================
-class EventCreate(BaseModel):
-    event_at: Annotated[datetime, Field()]
-    type: Annotated[Optional[str], Field(default=None)]
-    type_id: Annotated[Optional[int], Field(default=None)]
-    team: Annotated[int | None, Field(default=None)]
-    commander: Annotated[str | None, Field(default=None, min_length=1, max_length=64)]
-    message: Annotated[Optional[str], Field(default=None)]
-
-    @model_validator(mode="after")
-    def _has_type(self):
-        if (self.type is None or self.type == '') and self.type_id is None:
-            raise ValueError("type or type_id must be set")
-
-        return self
+class TeamOrCommander(BaseModel):
+    """Represents either a team assignment or commander assignment for an event."""
+    id: Annotated[Optional[int], Field(default=None)]  # Team ID if this is a team assignment
+    commander: Annotated[Optional[str], Field(default=None)]  # Commander name if this is a commander assignment
 
     @model_validator(mode="after")
     def _has_team_xor_commander(self):
-        # Either team or commander must be set, but not both (!= is XOR)
-        if self.team is None != (self.commander is None or self.commander == ''):
-            raise ValueError("Either team or commander must be set, but not both")
+        # Exactly one of team_id or commander must be set
+        has_team = self.id is not None
+        has_commander = self.commander is not None and self.commander.strip() != ""
 
+        if has_team == has_commander:  # XOR check
+            raise ValueError("Exactly one of 'id' (team) or 'commander' must be set")
+        return self
+
+# ============================== EVENT MODELS ==============================
+class EventCreate(BaseModel):
+    event_at: Annotated[datetime, Field()]
+    event_to: Annotated[Optional[datetime], Field(default=None)]
+    type_id: Annotated[Optional[int], Field()]
+    teams: Annotated[list[TeamOrCommander], Field(default_factory=list)]
+    message: Annotated[Optional[str], Field(default=None)]
+
+
+    @model_validator(mode="after")
+    def _validate_event_times(self):
+        if self.event_to is not None and self.event_to <= self.event_at:
+            raise ValueError("event_to must be after event_at")
         return self
 
 class EventUpdate(BaseModel):
     deleted: Annotated[Optional[bool], Field(default=None)]
     event_at: Annotated[Optional[datetime], Field(default=None)]
-    type: Annotated[Optional[str], Field(default=None)]
+    event_to: Annotated[Optional[datetime], Field(default=None)]
     type_id: Annotated[Optional[int], Field(default=None)]
-    team: Annotated[Optional[int], Field(default=None)]
-    commander: Annotated[Optional[str], Field(default=None, min_length=1, max_length=64)]
+    teams: Annotated[Optional[list[TeamOrCommander]], Field(default=None)]
     message: Annotated[Optional[str], Field(default=None)]
 
     @model_validator(mode="after")
-    def _has_team_xor_commander(self):
-        if self.team is None != (self.commander is None or self.commander == ''):
-            raise ValueError("Either team or commander must be set, but not both")
-
+    def _validate_event_times(self):
+        if (self.event_to is not None and self.event_at is not None
+            and self.event_to <= self.event_at):
+            raise ValueError("event_to must be after event_at")
         return self
 
 class EventResponse(BaseModel):
@@ -74,10 +79,9 @@ class EventResponse(BaseModel):
     deleted: bool
 
     event_at: datetime
-    type: Optional[str]
     type_id: Optional[int]
-    team: Optional[int]
-    commander: Optional[str]
+    event_to: Annotated[Optional[datetime], Field(default=None)]
+    teams: Annotated[list[TeamOrCommander], Field()]
 
     created_by: str
     created_at: datetime
@@ -90,7 +94,6 @@ class EventResponse(BaseModel):
     def _has_type(self):
         if (self.type is None or self.type == '') and self.type_id is None:
             raise ValueError("type or type_id must be set")
-
         return self
 
 # ============================== TEAM MODELS ==============================

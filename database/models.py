@@ -44,18 +44,16 @@ class Event(Base):
 
     __table_args__ = (
         CheckConstraint('event_at >= CURRENT_DATE', name='chk_event_at_future'),
-        CheckConstraint("NOT((type IS NULL OR type = '') AND (type_id IS NULL))", name='chk_event_type_valid'),
-        CheckConstraint("NOT(team IS NULL AND (commander IS NULL OR commander = ''))", name='chk_event_team_or_commander'),
+        CheckConstraint("NOT(type_id IS NULL)", name='chk_event_type_valid'),
+        CheckConstraint('event_to IS NULL OR event_to >= event_at', name='chk_event_to_after_event_at'),
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     deleted = Column(Boolean, nullable=False, default=False, index=True)
 
     event_at = Column(DateTime(timezone=True), nullable=False)
-    type = Column(String, nullable=True)
-    type_id = Column(Integer, nullable=True)
-    team = Column(Integer, ForeignKey('teams.id'), nullable=True)
-    commander = Column(String, nullable=True)
+    event_to = Column(DateTime(timezone=True), nullable=True)  # Event end time
+    type_id = Column(Integer, ForeignKey('event_types.id'), nullable=True)
 
     created_eventEdit_id = Column(Integer, ForeignKey('event_edit_history.id'), nullable=False)
     last_modified_eventEdit_id = Column(Integer, ForeignKey('event_edit_history.id'), nullable=True)
@@ -75,6 +73,8 @@ class Event(Base):
     last_modified_edit = relationship("EventEditHistory", foreign_keys=[last_modified_eventEdit_id])
     last_modified_edit_nonuser = relationship("EventEditHistory", foreign_keys=[last_modified_eventEdit_id_nonuser])
     poll_votes_history = relationship("PollVoteHistory", back_populates="event")
+    event_type = relationship("EventTypes", back_populates="events")
+    team_links = relationship("EventTeam", back_populates="event", cascade="all, delete-orphan")
 
     # Properties for backward compatibility with EventResponse schema
     @property
@@ -92,6 +92,19 @@ class Event(Base):
     @property
     def last_modified_at(self) -> datetime:
         return self.last_modified_edit.edited_at if self.last_modified_edit else None
+
+    @property
+    def teams(self):
+        from .schemas.backend import TeamOrCommander
+
+        teams_list = []
+        for team_link in self.team_links:
+            if team_link.team_id is not None:
+                teams_list.append(TeamOrCommander(id=team_link.team_id, commander=None))
+            elif team_link.commander:
+                teams_list.append(TeamOrCommander(id=None, commander=team_link.commander))
+
+        return teams_list
 
 class EventEditHistory(Base):
     __tablename__ = 'event_edit_history'
