@@ -1,6 +1,16 @@
-from typing import Annotated, Optional
+from typing import Annotated, Optional, Generic, TypeVar
 from pydantic import BaseModel, Field, ConfigDict, model_validator
 from datetime import datetime
+
+# ============================ BASE RESPONSE MODEL ============================
+T = TypeVar('T')
+class Response(BaseModel, Generic[T]):
+    model_config = ConfigDict(from_attributes=True, exclude_none=True)
+
+    status: Annotated[str, Field()]
+
+    data: Annotated[Optional[T], Field(default=None)]
+    message: Annotated[Optional[str], Field(default=None)]
 
 # ============================== AUTH MODELS ==============================
 class Auth(BaseModel):
