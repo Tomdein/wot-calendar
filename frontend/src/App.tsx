@@ -7,6 +7,7 @@ import { useAppSelector, useAppDispatch } from '@/hooks/redux.tsx'
 import { useIsMobile } from "./hooks/use-mobile.ts";
 
 import { toast } from "sonner";
+import { toastError } from "@/utils/toasts.tsx";
 
 // Slices
 import { setEventEditReducerWithDate } from '@/components/event/eventEditSlice.tsx'
@@ -126,22 +127,18 @@ export default function App() {
 
     if (!resp.ok) {
       console.error("Failed to fetch auth info:", resp.statusText);
-      toast("Chyba při přihlašování. Zkus to prosím znovu.",
-        {
-          description: `Status: ${resp.status} ${resp.statusText}`,
-          duration: 8000,
-          classNames: {
-            title: "!text-destructive !text-center",
-            description: "!text-destructive/90 !text-center",
-            content: "grow",
-          },
-        }
-      );
+      toastError("Chyba při přihlašování. Zkus to prosím znovu.", `Status: ${resp.status} ${resp.statusText}`);
       isLoggingIn.current = false;
       return;
     }
 
     const data = await resp.json();
+    const status = data.status;
+    const responseData = data.data;
+
+    if (status !== "success") {
+      toastError("Chyba při přihlašování. Zkus to prosím znovu.", `Status: ${status}`);
+    }
 
     // If during the fetch, the nick changed again, re-login
     if (isLoggingPending.current) {
@@ -149,14 +146,14 @@ export default function App() {
       return await login();
     }
 
-    if ("isAdmin" in data) {
-      dispatch(setIsAdminReducer(data.isAdmin));
+    if ("isAdmin" in responseData) {
+      dispatch(setIsAdminReducer(responseData.isAdmin));
     } else {
       dispatch(setIsAdminReducer(false));
     }
 
-    if ("isSuperAdmin" in data) {
-      dispatch(setIsSuperAdminReducer(data.isSuperAdmin));
+    if ("isSuperAdmin" in responseData) {
+      dispatch(setIsSuperAdminReducer(responseData.isSuperAdmin));
     }
     else {
       dispatch(setIsSuperAdminReducer(false));
