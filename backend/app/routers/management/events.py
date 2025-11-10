@@ -15,10 +15,10 @@ from app.services.adminlist import admin_list
 from app.services.websocket_manager import ws_manager_events
 from app.services.discord_pubsub import discord_pubsub
 
-router = APIRouter(prefix="/legacy", tags=["Legacy Events"])
+router = APIRouter(prefix="/management/legacy", tags=["Legacy Management Events"])
 
 # ---- Post event to Discord ----
-@router.post("/events/{event_id}/post_to_discord", response_model=schemas.EventResponse)
+@router.post("/events/{event_id}/post_to_discord", response_model=schemas.Response[schemas.EventResponse])
 async def post_event_to_discord(
         event_id: int,
         background_tasks: BackgroundTasks,
@@ -56,10 +56,10 @@ async def post_event_to_discord(
     # )
 
     # return schemas.DiscordPostResult(jump_url=jump_url)
-    return schemas.EventResponse.model_validate(event)
+    return schemas.Response(status="success", data=schemas.EventResponse.model_validate(event))
 
 # ---- Events ----
-@router.get("/events/", response_model=List[schemas.EventResponse])
+@router.get("/events/", response_model=schemas.Response[List[schemas.EventResponse]])
 async def list_events(
     start: date = Query(..., description="Start date inclusive (YYYY-MM-DD)"),
     end: date = Query(..., description="End date inclusive (YYYY-MM-DD)"),
@@ -74,7 +74,9 @@ async def list_events(
         .order_by(models.Event.event_at.asc())
     )
     rows = result.scalars().all()
-    return [schemas.EventResponse.model_validate(r) for r in rows]
+
+    events_schema = [schemas.EventResponse.model_validate(r) for r in rows]
+    return schemas.Response(status="success", data=events_schema)
 
 def get_image_url(event_type: str) -> Optional[str]:
     if event_type == "Šarvátky (SH10)":
@@ -85,7 +87,7 @@ def get_image_url(event_type: str) -> Optional[str]:
         return "/bg-advances.png"
     return None
 
-@router.post("/events/", response_model=schemas.EventResponse, status_code=201)
+@router.post("/events/", response_model=schemas.Response[schemas.EventResponse], status_code=201)
 async def create_event(
     event_create: schemas.EventCreate,
     auth: Annotated[schemas.Auth, Body(..., description="Nickname of the user performing the action")],
@@ -143,9 +145,9 @@ async def create_event(
         schemas.EventResponse.model_validate(event).model_dump()
     )
 
-    return schemas.EventResponse.model_validate(event)
+    return schemas.Response(status="success", data=schemas.EventResponse.model_validate(event))
 
-@router.put("/events/{event_id}", response_model=schemas.EventResponse)
+@router.put("/events/{event_id}", response_model=schemas.Response[schemas.EventResponse])
 async def update_event(
     event_id: int,
     event_update: schemas.EventUpdate,
@@ -191,7 +193,7 @@ async def update_event(
         schemas.EventResponse.model_validate(event).model_dump()
     )
 
-    return schemas.EventResponse.model_validate(event)
+    return schemas.Response(status="success", data=schemas.EventResponse.model_validate(event))
 
 
 @router.delete("/events/{event_id}", status_code=204)

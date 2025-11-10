@@ -13,7 +13,7 @@ from app.services.adminlist import admin_list
 router = APIRouter(prefix="/users", tags=["Users"])
 
 # ============================= USERS GETTERS ===============================
-@router.get("/")
+@router.get("/", response_model=schemas_backend.Response[List[schemas_backend.UserResponse]])
 async def get_users(
     db: AsyncSession = Depends(get_db)
     ):
@@ -22,9 +22,9 @@ async def get_users(
     result = await db.execute(select(models.User))
     users = result.scalars().all()
 
-    return {"status": "success", "data": [ {"id": user.id, "nick": user.nick} for user in users ]}
+    return schemas_backend.Response(status="success", data=[ user for user in users ])
 
-@router.get("/{user_id}")
+@router.get("/{user_id}", response_model=schemas_backend.Response[schemas_backend.UserResponse])
 async def get_user(
     user_id: int,
     db: AsyncSession = Depends(get_db)
@@ -37,9 +37,10 @@ async def get_user(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    return {"status": "success", "data": {"id": user.id, "nick": user.nick}}
+    user_schema = schemas_backend.UserResponse.model_validate(user)
+    return schemas_backend.Response(status="success", data=user_schema)
 
-@router.get("/by_nick/{nick}")
+@router.get("/by_nick/{nick}", response_model=schemas_backend.Response[schemas_backend.UserResponse])
 async def get_user_by_nick(
     nick: str,
     db: AsyncSession = Depends(get_db)
@@ -52,10 +53,11 @@ async def get_user_by_nick(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    return {"status": "success", "data": {"id": user.id, "nick": user.nick}}
+    user_schema = schemas_backend.UserResponse.model_validate(user)
+    return schemas_backend.Response(status="success", data=user_schema)
 
 # ============================= USERS CREATORS/UPDATERS ===============================
-@router.post("/", status_code=201)
+@router.post("/", status_code=201, response_model=schemas_backend.Response[schemas_backend.UserResponse])
 async def create_user(
     auth: Annotated[schemas_backend.Auth, Body(..., embed=True, description="Nickname of the user performing the action")],
     payload: Annotated[schemas_backend.UserCreate, Body(..., embed=True, description="User creation payload")],
@@ -77,9 +79,10 @@ async def create_user(
     await db.commit()
     await db.refresh(new_user)
 
-    return {"status": "success", "data": {"id": new_user.id, "nick": new_user.nick}}
+    user_schema = schemas_backend.UserResponse.model_validate(new_user)
+    return schemas_backend.Response(status="success", data=user_schema)
 
-@router.patch("/{user_id}")
+@router.patch("/{user_id}", response_model=schemas_backend.Response[schemas_backend.UserResponse])
 async def update_user(
     user_id: int,
     auth: Annotated[schemas_backend.Auth, Body(..., embed=True, description="Nickname of the user performing the action")],
@@ -110,7 +113,8 @@ async def update_user(
     await db.commit()
     await db.refresh(user)
 
-    return {"status": "success", "data": {"id": user.id, "nick": user.nick}}
+    user_schema = schemas_backend.UserResponse.model_validate(user)
+    return schemas_backend.Response(status="success", data=user_schema)
 
 @router.delete("/{user_id}", status_code=204)
 async def delete_user(

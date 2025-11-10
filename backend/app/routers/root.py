@@ -13,12 +13,12 @@ from app.services.token import token_store
 
 router = APIRouter()
 
-@router.get("/health")
+@router.get("/health", response_model=schemas.Response[str])
 def health():
-    return {"status": "ok", "time": datetime.now().isoformat()}
+    return schemas.Response(status="success", data=datetime.now().isoformat())
 
 # ---- Users / pseudo login ----
-@router.post("/set-nick", response_model=schemas.AuthResponse, response_model_exclude_unset=True)
+@router.post("/set-nick", response_model=schemas.Response[schemas.AuthResponse])
 async def set_nick(
         auth: schemas.Auth,
         db: AsyncSession = Depends(get_db)
@@ -45,9 +45,12 @@ async def set_nick(
     if is_superadmin == False:
         is_superadmin = None
 
-    return schemas.AuthResponse(auth=models.Auth(nick=nick), isAdmin=is_admin, isSuperAdmin=is_superadmin)
+    return schemas.Response(
+        status="success",
+        data=schemas.AuthResponse(auth=schemas.Auth(nick=nick), isAdmin=is_admin, isSuperAdmin=is_superadmin)
+    )
 
-@router.post("/ws-pair-token-nick")
+@router.post("/ws-pair-token-nick", response_model=schemas.Response[None])
 async def pair_ws_token(
         auth: Annotated[schemas.Auth, Body(..., description="Nickname of the user performing the action")],
         payload: schemas.WSPairToken,
@@ -59,9 +62,10 @@ async def pair_ws_token(
         nick = "anonymous"
 
     token = token_store.pair_nick_to_token(payload.token, nick)
-    return {"success": True}
 
-@router.get("/ws-get-tokens", response_model=schemas.WSTokensDict)
+    return schemas.Response(status="success")
+
+@router.get("/ws-get-tokens", response_model=schemas.Response[schemas.WSTokensDict])
 async def get_ws_tokens(auth: Annotated[schemas.Auth, Body(..., description="Nickname of the user performing the action")], db: AsyncSession = Depends(get_db)):
     nick = auth.nick.strip()
     if not nick:
@@ -70,9 +74,10 @@ async def get_ws_tokens(auth: Annotated[schemas.Auth, Body(..., description="Nic
         raise HTTPException(status_code=403, detail="Only certain users can get tokens")
 
     tokens = token_store.get_all_tokens()
-    return schemas.WSTokensDict(tokens=tokens)
 
-@router.get("/auth-info", response_model=schemas.AuthResponse, response_model_exclude_none=True)
+    return schemas.Response(status="success", data=schemas.WSTokensDict(tokens=tokens))
+
+@router.get("/auth-info", response_model=schemas.Response[schemas.AuthResponse], response_model_exclude_none=True)
 async def get_auth_info(nick = Query(..., description="User nickname"), db: AsyncSession = Depends(get_db)):
     nick = nick.strip()
     if not nick:
@@ -88,4 +93,7 @@ async def get_auth_info(nick = Query(..., description="User nickname"), db: Asyn
     if is_superadmin == False:
         is_superadmin = None
 
-    return schemas.AuthResponse(auth=schemas.Auth(nick=nick), isAdmin=is_admin, isSuperAdmin=is_superadmin)
+    return schemas.Response(
+        status="success",
+        data=schemas.AuthResponse(auth=schemas.Auth(nick=nick), isAdmin=is_admin, isSuperAdmin=is_superadmin)
+    )

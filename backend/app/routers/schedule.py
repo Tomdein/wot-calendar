@@ -7,9 +7,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 # from app.services.adminlist import admin_list
 from app.services.scheduler_pubsub import scheduler_pubsub
 
+import database.schemas.backend as schemas
+
 router = APIRouter(prefix="/schedule", tags=["Scheduler"])
 
-@router.get("/reserves-schedules")
+@router.get("/reserves-schedules", response_model=schemas.Response[dict])
 async def get_reserves_schedules():
     """Get default reserve schedules JSON for frontend"""
     import json
@@ -25,11 +27,12 @@ async def get_reserves_schedules():
         with open(scheduler_path, "r", encoding="utf-8") as f:
             schedule_data = json.load(f)
 
-        return {"status": "success", "data": schedule_data}
-    except Exception as e:
-        return {"status": "error", "message": f"Failed to load default schedules: {e}"}
+        return schemas.Response(status="success", data=schedule_data)
 
-@router.post("/reload-schedules")
+    except Exception as e:
+        return schemas.Response(status="error", message=f"Failed to load default schedules: {e}")
+
+@router.post("/reload-schedules", response_model=schemas.Response[None])
 async def reload_default_schedules(payload: dict):
     """
     Reload default schedules in scheduler
@@ -41,4 +44,5 @@ async def reload_default_schedules(payload: dict):
         "type": "reload_schedules",
         "force": force
     }))
-    return {"status": "Reload request published"}
+
+    return schemas.Response(status="success")
