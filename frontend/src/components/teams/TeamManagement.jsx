@@ -382,17 +382,17 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
 
                     <div className="flex gap-3 mt-6">
                         <Button
-                            onClick={() => setShowEditModal(false)}
+                            onClick={() => setShowCreateModal(false)}
                             className="flex-1 px-4 py-2 bg-secondary hover:bg-tertiary rounded text-foreground transition-colors"
                         >
                             Cancel
                         </Button>
                         <Button
-                            onClick={handleUpdateTeam}
+                            onClick={handleCreateTeam}
                             disabled={isLoadingTeams || !formData.name.trim()}
-                            className="flex-1 px-4 py-2 bg-blue hover:bg-blue-accent rounded text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 px-4 py-2 bg-green hover:bg-green-accent rounded text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {isLoadingTeams ? "Updating..." : "Update"}
+                            {isLoadingTeams ? "Creating..." : "Create"}
                         </Button>
                     </div>
                     {/* <DialogFooter>
