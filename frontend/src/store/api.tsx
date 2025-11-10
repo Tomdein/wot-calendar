@@ -12,11 +12,13 @@ export const api = createApi({
     reducerPath: "eventApi",
     baseQuery: fetchBaseQuery({ baseUrl: `${API_URL}` }),
     endpoints: (builder) => ({
-        getEvents: builder.query<EventType[], { start: String; end: String }>({
-            query: ({ start, end }) => `/legacy/events/?start=${start}&end=${end}&include_deleted=false`,
+        getEvents: builder.query<EventType[], { start: String; end: String; include_deleted?: boolean }>({
+            query: ({ start, end, include_deleted = false }) => `/legacy/events/?start=${start}&end=${end}&include_deleted=${include_deleted}`,
+            transformResponse: (response: { data: EventType[] }) => response.data
         }),
         getEventTypes: builder.query<EventTypesType[], void>({
-            query: () => `/events/types`,
+            query: () => `/events/event-types`,
+            transformResponse: (response: { data: EventTypesType[] }) => response.data
         }),
         getTeams: builder.query<TeamType[], void>({
             query: () => `/teams`,
