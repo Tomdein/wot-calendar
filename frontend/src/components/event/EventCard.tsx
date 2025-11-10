@@ -101,7 +101,7 @@ export default function EventCard(props: EventCardProps) {
     <div
       data-slot="event-card-container"
       className={cn(`
-        relative min-h-35 min-w-35 w-35 h-35
+        relative min-w-25
         inline-flex flex-col gap-2
         items-start justify-center
         bg-background border-2 border-(--ev-border) rounded
@@ -265,7 +265,7 @@ export function EventCardView(props: EventCardViewProps) {
       data-slot="event-card"
       data-num-events={N}
       aria-label={`Events view with ${N} events`}
-      className="relative size-full bg-primary rounded"
+      className="relative w-full bg-primary rounded"
     >
 
       {/* slices - new stacking order [relative z-0] - */}
@@ -274,8 +274,8 @@ export function EventCardView(props: EventCardViewProps) {
         data-num-events={N}
         className={`
           relative z-0
-          flex ${orientation === "horizontal" ? "flex-row-reverse" : "flex-col"} gap-0
-          size-full
+          flex ${orientation === "horizontal" ? "flex-row-reverse flex-wrap" : "flex-col"} gap-0
+          w-full
       `}
       >
         {events.map((ev, i) => {
@@ -312,7 +312,7 @@ export function EventCardView(props: EventCardViewProps) {
               <ContextMenuTrigger
                 style={{ ["--team-color" as string]: evType.color + "80" }}
                 className="
-                    size-full flex-1
+                    min-w-9 w-full min-h-25 h-25 flex-1
                     hover:flex-2 focus-within:flex-2 data-[state=open]:flex-2
                     hover:scale-y-110 focus-within:scale-y-110 data-[state=open]:scale-y-110
                     hover:z-1 focus-within:z-1 data-[state=open]:z-1
