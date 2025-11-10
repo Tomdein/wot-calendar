@@ -27,6 +27,17 @@ class WSPairToken(BaseModel):
 class WSTokensDict(BaseModel):
     tokens: dict[str, Optional[Auth]]
 
+# ============================== EVENT TYPE MODELS ==============================
+class EventTypeResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: Annotated[int, Field()]
+    name: Annotated[str, Field()]
+    name_short: Annotated[str, Field()]
+    color: Annotated[str, Field()]
+    image_url: Annotated[Optional[str], Field(default=None)]
+
+# ============================== TEAM OR COMMANDER MODELS ==============================
 class TeamOrCommander(BaseModel):
     """Represents either a team assignment or commander assignment for an event."""
     id: Annotated[Optional[int], Field(default=None)]  # Team ID if this is a team assignment
@@ -97,6 +108,13 @@ class EventResponse(BaseModel):
         return self
 
 # ============================== TEAM MODELS ==============================
+class TeamResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: Annotated[int, Field()]
+    name: Annotated[str, Field()]
+    color: Annotated[str, Field()]
+
 class TeamCreate(BaseModel):
     name: Annotated[str, Field(min_length=1, max_length=64)]
     color: Annotated[str, Field(default=None)]
@@ -105,6 +123,13 @@ class TeamUpdate(BaseModel):
     id: Annotated[int, Field()]
     name: Annotated[Optional[str], Field(default=None, min_length=1, max_length=64)]
     color: Annotated[Optional[str], Field(default=None)]
+
+class TeamMemberResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    user_id: Annotated[int, Field()]
+    team_id: Annotated[int, Field()]
+    role: Annotated[str, Field()]
 
 class TeamMemberAdd(BaseModel):
     user_id: Annotated[int, Field()]
@@ -116,6 +141,12 @@ class TeamMemberRemove(BaseModel):
     team_id: Annotated[int, Field()]
 
 # ============================== USER MODELS ==============================
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: Annotated[int, Field()]
+    nick: Annotated[str, Field()]
+
 class UserCreate(BaseModel):
     nick: Annotated[str, Field(min_length=1, max_length=64)]
 

@@ -39,6 +39,31 @@ class TeamMember(Base):
     user = relationship("User", back_populates="team_links")
     team = relationship("Team", back_populates="member_links")
 
+# Association table for Event-Team many-to-many relationships
+class EventTeam(Base):
+    __tablename__ = "event_teams"
+    event_id = Column(ForeignKey("event.id"), primary_key=True)
+    team_id = Column(ForeignKey("teams.id"), primary_key=True, nullable=True)
+    commander = Column(String, nullable=True)
+
+    event = relationship("Event", back_populates="team_links")
+    team = relationship("Team")
+
+    __table_args__ = (
+        CheckConstraint("NOT(team_id IS NULL AND (commander IS NULL OR commander = ''))", name='chk_event_team_or_commander'),
+    )
+
+class EventTypes(Base):
+    __tablename__ = "event_types"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, unique=True, nullable=False, index=True)
+    name_short = Column(String, nullable=False)
+    color = Column(String, nullable=False)
+    image_url = Column(String, nullable=True)
+
+    events = relationship("Event", back_populates="event_type")
+
 class Event(Base):
     __tablename__ = 'event'
 
