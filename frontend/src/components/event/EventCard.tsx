@@ -83,7 +83,7 @@ type EventCardBaseProps = { date: Date, orientation?: "vertical" | "horizontal",
 type EventCardProps = EventCardBaseProps & { events: Array<EventType> } & React.HTMLAttributes<HTMLDivElement>;
 
 export default function EventCard(props: EventCardProps) {
-  const { date, orientation = "horizontal", imgPos = "centered", colorEventName = true, events, className, ...propsEventCard } = props;
+  const { date, orientation = "horizontal", imgPos = "centered", colorEventName = true, events, className, style, ...propsEventCard } = props;
   const evCardViewProps: EventCardViewProps = {
     orientation: orientation,
     imgPos: imgPos,
@@ -112,7 +112,8 @@ export default function EventCard(props: EventCardProps) {
       style={{
         ["--ev-border" as string]: colorBorder,
         ["--ev-border-accent" as string]: colorBorderAccent,
-        filter: filter
+        filter: filter,
+        ...style
       }}
       {...propsEventCard}
     >
