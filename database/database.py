@@ -30,15 +30,21 @@ SessionLocal = async_sessionmaker(
 )
 Base = declarative_base()
 
-async def reinit_db():
+async def create_tables():
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+async def drop_db():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
-        await conn.run_sync(Base.metadata.create_all)
 
 # Create database tables if they don't exist
 async def init_db():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    await create_tables()
+
+async def reinit_db():
+    await drop_db()
+    await create_tables()
 
 # Async Dependency
 from typing import AsyncGenerator
