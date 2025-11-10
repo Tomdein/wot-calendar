@@ -44,10 +44,10 @@ class AuthResponse(BaseModel):
 
 # ============================== WS MODELS ==============================
 class WSPairToken(BaseModel):
-    token: str
+    token: Annotated[str, Field()]
 
 class WSTokensDict(BaseModel):
-    tokens: dict[str, Optional[Auth]]
+    tokens: Annotated[dict[str, Optional[Auth]], Field()]
 
 # ============================== EVENT TYPE MODELS ==============================
 class EventTypeResponse(BaseModel):
@@ -113,12 +113,12 @@ class EventUpdate(BaseModel):
 class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
-    deleted: bool
+    id: Annotated[int, Field()]
+    deleted: Annotated[bool, Field()]
 
-    event_at: datetime
-    type_id: Optional[int]
+    event_at: Annotated[datetime, Field()]
     event_to: Annotated[Optional[datetime], Field(default=None)]
+    type_id: Annotated[Optional[int], Field(default=None)]
     teams: Annotated[list[TeamOrCommander], Field()]
 
     image_url: Annotated[Optional[str], Field(default=None)] # Event image URL for the future?
