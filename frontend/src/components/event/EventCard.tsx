@@ -249,7 +249,7 @@ export function EventCardView(props: EventCardViewProps) {
     // TODO: Implement modal or detailed view opening logic here
   }
 
-  if (events === undefined) {
+  if (events === undefined || events === null || events.length === 0) {
     return (
       <div className="size-full p-4 text-center text-xs text-secondary-foreground italic">
         No events
