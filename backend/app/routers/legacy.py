@@ -33,8 +33,8 @@ async def post_event_to_discord(
     result = await db.execute(
         select(models.Event)
         .options(
-            selectinload(models.Event.created_edit),
-            selectinload(models.Event.last_modified_edit)
+            selectinload(models.Event.discord_event_data),
+            selectinload(models.Event.team_links),
         )
         .filter(models.Event.id == event_id)
     )
@@ -88,8 +88,8 @@ async def list_events(
     expression = (
         select(models.Event)
             .options(
-                selectinload(models.Event.created_edit),
-                selectinload(models.Event.last_modified_edit)
+                selectinload(models.Event.discord_event_data),
+                selectinload(models.Event.team_links),
             )
             .filter(deleted_filter, models.Event.event_at >= start, models.Event.event_at <= end)
             .order_by(models.Event.event_at.asc())
@@ -165,8 +165,8 @@ async def create_event(
     result = await db.execute(
         select(models.Event)
         .options(
-            selectinload(models.Event.created_edit),
-            selectinload(models.Event.last_modified_edit)
+            selectinload(models.Event.discord_event_data),
+            selectinload(models.Event.team_links),
         )
         .filter(models.Event.id == event.id)
     )
@@ -196,8 +196,8 @@ async def update_event(
     result = await db.execute(
         select(models.Event)
         .options(
-            selectinload(models.Event.created_edit),
-            selectinload(models.Event.last_modified_edit)
+            selectinload(models.Event.discord_event_data),
+            selectinload(models.Event.team_links),
         )
         .filter(models.Event.id == event_id)
     )
@@ -232,8 +232,8 @@ async def update_event(
     result = await db.execute(
         select(models.Event)
         .options(
-            selectinload(models.Event.created_edit),
-            selectinload(models.Event.last_modified_edit)
+            selectinload(models.Event.discord_event_data),
+            selectinload(models.Event.team_links),
         )
         .filter(models.Event.id == event.id)
     )
