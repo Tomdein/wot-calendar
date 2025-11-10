@@ -77,7 +77,7 @@ export default function EventCalendar(props: EventCalendarProps) {
                 {weeks.map((week, wIndex) => (
                     <div key={wIndex} className="grid grid-cols-3 md:grid-cols-7 gap-2 items-stretch">
                         {week.map((day, dIndex) => (
-                            <EventCard key={dIndex} date={day} events={events?.filter(event => { const date = addDays(startDate, wIndex * 7 + dIndex); return isSameDay(date, event.event_at); }) ?? []} />
+                            <EventCard index={7 - dIndex} key={dIndex} date={day} events={events?.filter(event => { const date = addDays(startDate, wIndex * 7 + dIndex); return isSameDay(date, event.event_at); }) ?? []} />
                         ))}
                     </div>
                 ))}

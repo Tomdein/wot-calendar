@@ -80,10 +80,10 @@ function todo(message: string) {
 }
 
 type EventCardBaseProps = { date: Date, orientation?: "vertical" | "horizontal", imgPos?: "centered" | "uncentered", colorEventName?: boolean };
-type EventCardProps = EventCardBaseProps & { events: Array<EventType> } & React.HTMLAttributes<HTMLDivElement>;
+type EventCardProps = EventCardBaseProps & { events: Array<EventType>, index: number } & React.HTMLAttributes<HTMLDivElement>;
 
 export default function EventCard(props: EventCardProps) {
-  const { date, orientation = "horizontal", imgPos = "centered", colorEventName = true, events, className, style, ...propsEventCard } = props;
+  const { date, orientation = "horizontal", imgPos = "centered", colorEventName = true, events, className, style, index, ...propsEventCard } = props;
   const evCardViewProps: EventCardViewProps = {
     orientation: orientation,
     imgPos: imgPos,
@@ -105,13 +105,15 @@ export default function EventCard(props: EventCardProps) {
         inline-flex flex-col gap-2
         items-start justify-center
         bg-background border-2 border-(--ev-border) rounded
-        hover:scale-110 hover:bg-primary hover:border-(--ev-border-accent)
-        focus-within:scale-110 focus-within:bg-primary focus-within:border-(--ev-border-accent)
+        z-(--col-index)
+        hover:z-10 hover:scale-110 hover:bg-primary hover:border-(--ev-border-accent)
+        focus-within:z-10 focus-within:scale-110 focus-within:bg-primary focus-within:border-(--ev-border-accent)
         transition-all duration-200 ease-in-out
       `, className)}
       style={{
         ["--ev-border" as string]: colorBorder,
         ["--ev-border-accent" as string]: colorBorderAccent,
+        ["--col-index" as string]: index,
         filter: filter,
         ...style
       }}
