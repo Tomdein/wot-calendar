@@ -64,6 +64,84 @@ class EventTypes(Base):
 
     events = relationship("Event", back_populates="event_type")
 
+class DiscordEventData(Base):
+    __tablename__ = "discord_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Discord message data
+    message = Column(String, nullable=True)
+    message_guild_id = Column(String, nullable=True)
+    message_channel_id = Column(String, nullable=True)
+    message_message_id = Column(String, nullable=True)
+
+    # Discord event data
+    event_message = Column(String, nullable=True)
+    event_guild_id = Column(String, nullable=True)
+    event_event_id = Column(String, nullable=True)
+    event_invite_link = Column(String, nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), default=datetime.now)
+    updated_at = Column(DateTime(timezone=True), default=datetime.now, onupdate=datetime.now)
+
+    # Relationship back to events
+    events = relationship("Event", back_populates="discord_event_data")
+
+    # Property to construct Discord data structure
+    @property
+    def as_discord_event(self):
+        from .schemas.backend import DiscordEvent, DiscordMessageLink, DiscordEventLink
+
+        message_link = None
+        if all([self.message_guild_id, self.message_channel_id, self.message_message_id]):
+            message_link = DiscordMessageLink(
+                guild_id=self.message_guild_id,
+                channel_id=self.message_channel_id,
+                message_id=self.message_message_id
+            )
+
+        event_link = None
+        if all([self.event_guild_id, self.event_event_id, self.event_invite_link]):
+            event_link = DiscordEventLink(
+                guild_id=self.event_guild_id,
+                event_id=self.event_event_id,
+                invite_link=self.event_invite_link
+            )
+
+        return DiscordEvent(
+            message=self.message,
+            message_link=message_link,
+            event_message=self.event_message,
+            event_link=event_link
+        )
+
+    # Method to update from DiscordEvent schema
+    def update_from_discord_event(self, discord_event):
+        """Update this model from a DiscordEvent schema object"""
+        self.message = discord_event.message
+        self.event_message = discord_event.event_message
+
+        if discord_event.message_link:
+            self.message_guild_id = discord_event.message_link.guild_id
+            self.message_channel_id = discord_event.message_link.channel_id
+            self.message_message_id = discord_event.message_link.message_id
+        else:
+            self.message_guild_id = None
+            self.message_channel_id = None
+            self.message_message_id = None
+
+        if discord_event.event_link:
+            self.event_guild_id = discord_event.event_link.guild_id
+            self.event_event_id = discord_event.event_link.event_id
+            self.event_invite_link = discord_event.event_link.invite_link
+        else:
+            self.event_guild_id = None
+            self.event_event_id = None
+            self.event_invite_link = None
+
+        self.updated_at = datetime.now()
+
 class Event(Base):
     __tablename__ = 'event'
 
@@ -84,14 +162,10 @@ class Event(Base):
     last_modified_eventEdit_id = Column(Integer, ForeignKey('event_edit_history.id'), nullable=True)
     last_modified_eventEdit_id_nonuser = Column(Integer, ForeignKey('event_edit_history.id'), nullable=True) # For system edits like discord sync
 
-    image_url = Column(String, nullable=True)
+    # Discord integration - link to separate table
+    discord_event_id = Column(Integer, ForeignKey('discord_events.id'), nullable=True, index=True)
 
-    # Discord related fields
-    discord_message_id = Column(Integer, nullable=True, index=True)
-    discord_event_id = Column(Integer, nullable=True)
-    channel_id = Column(Integer, nullable=True)
-    guild_id = Column(Integer, nullable=True)
-    message = Column(String, nullable=True)
+    image_url = Column(String, nullable=True)
 
     # Relationships
     created_edit = relationship("EventEditHistory", foreign_keys=[created_eventEdit_id])
@@ -100,6 +174,7 @@ class Event(Base):
     poll_votes_history = relationship("PollVoteHistory", back_populates="event")
     event_type = relationship("EventTypes", back_populates="events")
     team_links = relationship("EventTeam", back_populates="event", cascade="all, delete-orphan")
+    discord_event_data = relationship("DiscordEventData", back_populates="events")
 
     # Properties for backward compatibility with EventResponse schema
     @property
@@ -117,6 +192,16 @@ class Event(Base):
     @property
     def last_modified_at(self) -> datetime:
         return self.last_modified_edit.edited_at if self.last_modified_edit else None
+
+    # Property to construct Discord data structure for EventResponse
+    @property
+    def discord(self):
+        from .schemas.backend import DiscordEvent
+
+        if not self.discord_event_data:
+            return DiscordEvent()
+
+        return self.discord_event_data.as_discord_event    # Property to construct teams list for EventResponse
 
     @property
     def teams(self):

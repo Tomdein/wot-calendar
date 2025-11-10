@@ -1,5 +1,5 @@
 from typing import Annotated, Optional, Generic, TypeVar
-from pydantic import BaseModel, Field, ConfigDict, model_validator
+from pydantic import BaseModel, Field, ConfigDict, computed_field, model_validator
 from datetime import datetime
 
 # ============================ BASE RESPONSE MODEL ============================
@@ -11,6 +11,28 @@ class Response(BaseModel, Generic[T]):
 
     data: Annotated[Optional[T], Field(default=None)]
     message: Annotated[Optional[str], Field(default=None)]
+
+# ============================== DISCORD MODELS ==============================
+class DiscordMessageLink(BaseModel):
+    guild_id: Annotated[str, Field()]
+    channel_id: Annotated[str, Field()]
+    message_id: Annotated[str, Field()]
+
+    @computed_field
+    @property
+    def url(self) -> str:
+        return f"https://discord.com/channels/{self.guild_id}/{self.channel_id}/{self.message_id}"
+
+class DiscordEventLink(BaseModel):
+    guild_id: Annotated[str, Field()]
+    event_id: Annotated[str, Field()]
+    invite_link: Annotated[str, Field()]
+
+class DiscordEvent(BaseModel):
+    message: Annotated[Optional[str], Field(default=None)]
+    message_link: Annotated[Optional[DiscordMessageLink], Field(default=None)]
+    event_message: Annotated[Optional[str], Field(default=None)]
+    event_link: Annotated[Optional[DiscordEventLink], Field(default=None)]
 
 # ============================== AUTH MODELS ==============================
 class Auth(BaseModel):
@@ -61,6 +83,8 @@ class EventCreate(BaseModel):
     teams: Annotated[list[TeamOrCommander], Field(default_factory=list)]
     message: Annotated[Optional[str], Field(default=None)]
 
+    # Discord integration (optional for creation)
+    discord: Annotated[Optional[DiscordEvent], Field(default=None)]
 
     @model_validator(mode="after")
     def _validate_event_times(self):
@@ -75,6 +99,9 @@ class EventUpdate(BaseModel):
     type_id: Annotated[Optional[int], Field(default=None)]
     teams: Annotated[Optional[list[TeamOrCommander]], Field(default=None)]
     message: Annotated[Optional[str], Field(default=None)]
+
+    # Discord integration (optional for updates)
+    discord: Annotated[Optional[DiscordEvent], Field(default=None)]
 
     @model_validator(mode="after")
     def _validate_event_times(self):
@@ -100,6 +127,8 @@ class EventResponse(BaseModel):
     last_modified_at: Annotated[Optional[datetime], Field(default=None)]
     discord_url: Annotated[Optional[str], Field(default=None)]
     image_url: Annotated[Optional[str], Field(default=None)]
+    # Discord integration
+    discord: Annotated[Optional[DiscordEvent], Field(default=None)]
 
     @model_validator(mode="after")
     def _has_type(self):
