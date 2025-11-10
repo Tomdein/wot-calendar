@@ -11,17 +11,6 @@ from .schemas.schedule import ReserveTypeEnum, ReserveStatusEnum
 
 # ============================== Frontend/Backend SYSTEM MODELS ==============================
 
-# Association object for many-to-many relationships
-class TeamMember(Base):
-    __tablename__ = "team_members"
-    user_id = Column(ForeignKey("users.id"), primary_key=True)
-    team_id = Column(ForeignKey("teams.id"), primary_key=True)
-
-    role = Column(String) # 'commander' or 'member'
-
-    user = relationship("User", back_populates="team_links")
-    team = relationship("Team", back_populates="member_links")
-
 class User(Base):
     __tablename__ = "users"
 
@@ -38,6 +27,17 @@ class Team(Base):
     color = Column(String, nullable=False)
 
     member_links = relationship("TeamMember", back_populates="team", cascade="all, delete-orphan")
+
+# Association object for many-to-many relationships
+class TeamMember(Base):
+    __tablename__ = "team_members"
+    user_id = Column(ForeignKey("users.id"), primary_key=True)
+    team_id = Column(ForeignKey("teams.id"), primary_key=True)
+
+    role = Column(String) # 'commander' or 'member'
+
+    user = relationship("User", back_populates="team_links")
+    team = relationship("Team", back_populates="member_links")
 
 class Event(Base):
     __tablename__ = 'event'
