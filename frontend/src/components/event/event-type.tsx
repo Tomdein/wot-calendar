@@ -14,6 +14,7 @@ export type DiscordMessageLinkType = {
     guild_id: string;
     channel_id: string;
     message_id: string;
+    url: string;
 };
 
 export type DiscordEventLinkType = {
