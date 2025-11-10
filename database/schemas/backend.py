@@ -121,14 +121,15 @@ class EventResponse(BaseModel):
     event_to: Annotated[Optional[datetime], Field(default=None)]
     teams: Annotated[list[TeamOrCommander], Field()]
 
-    created_by: str
-    created_at: datetime
-    last_modified_by: Annotated[Optional[str], Field(default=None)]
-    last_modified_at: Annotated[Optional[datetime], Field(default=None)]
-    discord_url: Annotated[Optional[str], Field(default=None)]
-    image_url: Annotated[Optional[str], Field(default=None)]
+    image_url: Annotated[Optional[str], Field(default=None)] # Event image URL for the future?
+
     # Discord integration
     discord: Annotated[Optional[DiscordEvent], Field(default=None)]
+
+    # Event edit tracking
+    created_eventEdit_id: Annotated[Optional[int], Field(default=None)]
+    last_modified_eventEdit_id: Annotated[Optional[int], Field(default=None)]
+    last_modified_eventEdit_id_nonuser: Annotated[Optional[int], Field(default=None)]
 
     @model_validator(mode="after")
     def _has_type(self):
