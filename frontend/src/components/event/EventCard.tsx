@@ -93,8 +93,8 @@ export default function EventCard(props: EventCardProps) {
 
   const dateEndDay = new Date(date);
   dateEndDay.setHours(23, 59, 59, 999);
-  const colorBorder = isToday(date) ? "var(--color-green)" : isThisWeek(date) ? "var(--color-blue)" : "var(--color-secondary)";
-  const colorBorderAccent = isToday(date) ? "var(--color-green-accent)" : isThisWeek(date) ? "var(--color-blue-accent)" : "var(--color-tertiary)";
+  const colorBorder = isToday(date) ? "var(--color-green)" : isThisWeek(date, { weekStartsOn: 1 }) ? "var(--color-blue)" : "var(--color-secondary)";
+  const colorBorderAccent = isToday(date) ? "var(--color-green-accent)" : isThisWeek(date, { weekStartsOn: 1 }) ? "var(--color-blue-accent)" : "var(--color-tertiary)";
   const filter = isBefore(dateEndDay, new Date()) && !isToday(date) ? "grayscale(40%) brightness(80%)" : "none";
 
   return (
