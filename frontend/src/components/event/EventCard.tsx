@@ -2,12 +2,19 @@ import React, { useState, useRef, useEffect } from "react";
 import defaultTheme from 'tailwindcss/defaultTheme'
 import { cn } from "@/lib/utils.ts";
 
-import { format, isBefore, isToday, isThisWeek } from "date-fns";
+import { format, isBefore, isToday, isThisWeek, addDays } from "date-fns";
 import { cs } from "date-fns/locale";
+
+// Redux
+import { useAppDispatch, useAppSelector } from "@/hooks/redux";
+import { showEventModalReducer, setIsNewEventReducer } from "@/store/modals-slice.tsx";
+import { setEventEditReducerWithDate } from "@/components/event/eventEditSlice.tsx";
+
+import { handleDeleteEvent } from "@/utils/handlersDiscord"
 
 import { toast } from "sonner";
 import { FaDiscord } from "react-icons/fa";
-import { PlusIcon, PencilSquareIcon, TrashIcon } from "@heroicons/react/24/solid";
+import { Plus, SquarePen, Trash2 } from "lucide-react"
 
 
 import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from "@/components/ui/context-menu.tsx";
@@ -88,6 +95,7 @@ export default function EventCard(props: EventCardProps) {
     orientation: orientation,
     imgPos: imgPos,
     colorEventName: colorEventName,
+    date: date,
     events: events,
   };
 
@@ -125,10 +133,12 @@ export default function EventCard(props: EventCardProps) {
   );
 }
 
-type EventCardViewProps = Omit<EventCardBaseProps, 'date'> & { events?: Array<EventType> };
+type EventCardViewProps = EventCardBaseProps & { events?: Array<EventType> };
 
 export function EventCardView(props: EventCardViewProps) {
-  const { orientation = "horizontal", imgPos = "centered", colorEventName = true, events: events, ...propsEvent } = props;
+  const { orientation = "horizontal", imgPos = "centered", colorEventName = true, date, events: events, ...propsEvent } = props;
+
+  const nick = useAppSelector((state) => state.auth.nick);
 
   // const cachedValue = useMemo(calculateValue, dependencies)
   // const cachedValue = useMemo(calculateValue, date)
@@ -176,6 +186,38 @@ export function EventCardView(props: EventCardViewProps) {
       itemsRef.current[currentIndex]?.focus();
     }
   }, [ribbonFocused]);
+
+  const dispatch = useAppDispatch();
+
+  function recalculateDates(ev: EventType): { event_at: Date, event_to: Date | null } {
+    const new_date_at = new Date(date);
+    const date_at = new Date(ev.event_at);
+    const date_to = ev.event_to ? new Date(ev.event_to) : null;
+    new_date_at.setHours(date_at.getHours(), date_at.getMinutes(), 0, 0);
+
+    var new_date_to = null;
+    if (date_to && date_to < new_date_at) {
+      new_date_to = addDays(date_to, new_date_at.getDate() - date_at.getDate());
+    }
+
+    return { event_at: new_date_at, event_to: new_date_to };
+  }
+
+  function openCreateEventModal(ev: EventType) {
+    dispatch(setEventEditReducerWithDate({ ...ev, ...recalculateDates(ev) }));
+    dispatch(setIsNewEventReducer(true));
+    dispatch(showEventModalReducer(true));
+  }
+
+  function openEditEventModal(ev: EventType) {
+    dispatch(setEventEditReducerWithDate({ ...ev, ...recalculateDates(ev) }));
+    dispatch(setIsNewEventReducer(false));
+    dispatch(showEventModalReducer(true));
+  }
+
+  function deleteEvent(event: EventType) {
+    handleDeleteEvent(event, nick);
+  }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (orientation === "horizontal") {
@@ -402,14 +444,14 @@ export function EventCardView(props: EventCardViewProps) {
                 </RibbonContainer>
               </ContextMenuTrigger>
               <ContextMenuContent>
-                <ContextMenuItem className="group" onClick={() => { todo("Add event is not implemented yet."); }}>
-                  <span><PlusIcon className="h-4 w-4 mr-2 fill-green group-hover:fill-green-accent" /></span>Add
+                <ContextMenuItem className="group" onClick={() => { openCreateEventModal(ev); }}>
+                  <span><Plus className="h-4 w-4 mr-2 stroke-green group-hover:stroke-green-accent" /></span>Add
                 </ContextMenuItem>
-                <ContextMenuItem className="group" onClick={() => { todo("Edit event is not implemented yet."); }}>
-                  <span><PencilSquareIcon className="h-4 w-4 mr-2 fill-blue group-hover:fill-blue-accent" /></span>Edit
+                <ContextMenuItem className="group" onClick={() => { openEditEventModal(ev); }}>
+                  <span><SquarePen className="h-4 w-4 mr-2 stroke-blue group-hover:stroke-blue-accent" /></span>Edit
                 </ContextMenuItem>
-                <ContextMenuItem className="group" onClick={() => { todo("Delete event is not implemented yet."); }}>
-                  <span><TrashIcon className="h-4 w-4 mr-2 fill-red group-hover:fill-red-accent" /></span>Delete
+                <ContextMenuItem className="group" onClick={() => { deleteEvent(ev); }}>
+                  <span><Trash2 className="h-4 w-4 mr-2 stroke-red group-hover:stroke-red-accent" /></span>Delete
                 </ContextMenuItem>
               </ContextMenuContent>
             </ContextMenu>
