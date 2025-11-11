@@ -47,12 +47,15 @@ export const eventEditSlice = createSlice({
     reducers: {
         setEventEditReducer: (eventEdit, action: PayloadAction<EventEditStoreType>) => {
             eventEdit = action.payload;
+            return eventEdit;
         },
         useDefaultEventEditReducer: (eventEdit, _) => {
             eventEdit = generateDefaultEvent();
+            return eventEdit;
         },
         setEditEventMessageReducer: (eventEdit, action: PayloadAction<string>) => {
             eventEdit.discord.message = action.payload;
+            return eventEdit;
         }
     },
 })

@@ -26,24 +26,31 @@ export const modalsSlice = createSlice({
     reducers: {
         showSuperAdminPanelReducer: (state, action: PayloadAction<boolean>) => {
             state.superAdminPanel = action.payload;
+            return state;
         },
         showAdminPanelReducer: (state, action: PayloadAction<boolean>) => {
             state.adminPanel = action.payload;
+            return state;
         },
         showNickModalReducer: (state, action: PayloadAction<boolean>) => {
             state.nickModal = action.payload;
+            return state;
         },
         showMessageModalReducer: (state, action: PayloadAction<boolean>) => {
             state.messageModal = action.payload;
+            return state;
         },
         setIsDefaultMessageReducer: (state, action: PayloadAction<boolean>) => {
             state.isDefaultMessage = action.payload;
+            return state;
         },
         showEventModalReducer: (state, action: PayloadAction<boolean>) => {
             state.eventModal = action.payload;
+            return state;
         },
         setIsNewEventReducer: (state, action: PayloadAction<boolean>) => {
             state.isNewEvent = action.payload;
+            return state;
         },
     },
 })

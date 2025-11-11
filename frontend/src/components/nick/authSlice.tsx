@@ -18,12 +18,15 @@ export const authSlice = createSlice({
     reducers: {
         setNickReducer: (state, action: PayloadAction<string | null>) => {
             state.nick = action.payload;
+            return state;
         },
         setIsAdminReducer: (state, action: PayloadAction<boolean>) => {
             state.isAdmin = action.payload;
+            return state;
         },
         setIsSuperAdminReducer: (state, action: PayloadAction<boolean>) => {
             state.isSuperAdmin = action.payload;
+            return state;
         },
     },
 })

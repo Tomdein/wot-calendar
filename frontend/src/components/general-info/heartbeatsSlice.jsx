@@ -13,10 +13,12 @@ export const heartbeatsSlice = createSlice({
             for (const heartbeat of action.payload) {
                 console.log("Setting heartbeat:", heartbeat);
                 state[heartbeat.name] = heartbeat.state
+                return state;
             }
         },
         removeHeartbeat: (state, action) => {
             delete state[action.payload.name]
+            return state;
         },
     },
 })
