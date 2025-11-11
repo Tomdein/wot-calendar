@@ -73,7 +73,7 @@ export default function EventCalendar(props: EventCalendarProps) {
             </div>
 
             {/* Calendar body with events */}
-            <div className="grid gap-6">
+            <div className="mt-4 grid gap-6">
                 {weeks.map((week, wIndex) => (
                     <div key={wIndex} className="grid grid-cols-3 md:grid-cols-7 gap-2 items-stretch">
                         {week.map((day, dIndex) => {

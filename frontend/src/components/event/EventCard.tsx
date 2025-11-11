@@ -296,7 +296,7 @@ export function EventCardView(props: EventCardViewProps) {
 
   if (events === undefined || events === null || events.length === 0) {
     return (
-      <div className="w-full min-h-25 p-4 text-center text-xs text-secondary-foreground italic">
+      <div className="w-full min-h-25 px-2 text-xs text-secondary-foreground italic">
         No events
       </div>
     );
