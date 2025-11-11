@@ -76,9 +76,21 @@ export default function EventCalendar(props: EventCalendarProps) {
             <div className="grid gap-6">
                 {weeks.map((week, wIndex) => (
                     <div key={wIndex} className="grid grid-cols-3 md:grid-cols-7 gap-2 items-stretch">
-                        {week.map((day, dIndex) => (
-                            <EventCard index={7 - dIndex} key={dIndex} date={day} events={events?.filter(event => { return isSameDay(day, event.event_at); }).reverse() ?? []} />
-                        ))}
+                        {week.map((day, dIndex) => {
+                            if (wIndex === 0) {
+                                return (
+                                    <div key={dIndex} className="flex flex-col gap-2 items-stretch">
+                                        <div className="text-sm text-center text-primary-foreground">{format(day, "EEEE", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</div>
+                                        <EventCard index={7 - dIndex} key={dIndex} date={day} events={events?.filter(event => { return isSameDay(day, event.event_at); }).reverse() ?? []} />
+                                    </div>
+                                )
+                            } else {
+                                return (
+                                    <EventCard index={7 - dIndex} key={dIndex} date={day} events={events?.filter(event => { return isSameDay(day, event.event_at); }).reverse() ?? []} />
+                                )
+                            }
+                        }
+                        )}
                     </div>
                 ))}
             </div>
