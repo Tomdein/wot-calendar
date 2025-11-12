@@ -86,6 +86,12 @@ function todo(message: string) {
   );
 }
 
+function isNowBeforeEventMidnight(date: Date): boolean {
+  const date_end = new Date(date);
+  date_end.setHours(23, 59, 59, 999);
+  return new Date() < date_end;
+}
+
 type EventCardBaseProps = { date: Date, orientation?: "vertical" | "horizontal", imgPos?: "centered" | "uncentered", colorEventName?: boolean };
 type EventCardProps = EventCardBaseProps & { events: Array<EventType>, index: number } & React.HTMLAttributes<HTMLDivElement>;
 
@@ -130,7 +136,7 @@ export default function EventCard(props: EventCardProps) {
       {...propsEventCard}
     >
       <span className="pl-2 py-2 text-sm font-semibold text-primary-foreground">{format(date, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</span>
-      <Plus className="
+      {isNowBeforeEventMidnight(date) && <Plus className="
       absolute h-4 w-4 top-2 right-2
       text-green hover:text-green-accent
       cursor-pointer pointer-events-auto"
