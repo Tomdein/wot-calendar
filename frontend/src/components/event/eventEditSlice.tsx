@@ -3,6 +3,7 @@ import { createSelector, createSlice, type PayloadAction } from '@reduxjs/toolki
 
 import type { EventType } from '@/components/event/event-type.tsx';
 import type { RootState } from '@/store/store';
+import { addDays } from 'date-fns/addDays';
 
 type EventEditStoreType = Omit<EventType, 'event_at' | 'event_to'> & {
     event_at: string;
@@ -38,7 +39,7 @@ function generateDefaultEvent(): EventEditStoreType {
 }
 
 const initialState = {
-    ...generateDefaultEvent()
+    ...(JSON.parse(localStorage.getItem("eventEdit") || "null") ?? generateDefaultEvent())
 }
 
 export const eventEditSlice = createSlice({
@@ -47,6 +48,21 @@ export const eventEditSlice = createSlice({
     reducers: {
         setEventEditReducer: (eventEdit, action: PayloadAction<EventEditStoreType>) => {
             eventEdit = action.payload;
+            return eventEdit;
+        },
+        setEventEditDateReducer: (eventEdit, action: PayloadAction<{ event_at: string; event_to: string | null }>) => {
+            const new_date_at = new Date(action.payload.event_at);
+            const date_at = new Date(eventEdit.event_at);
+            const date_to = eventEdit.event_to ? new Date(eventEdit.event_to) : null;
+            new_date_at.setHours(date_at.getHours(), date_at.getMinutes(), 0, 0);
+
+            var new_date_to = null;
+            if (date_to && date_to < new_date_at) {
+                new_date_to = addDays(date_to, new_date_at.getDate() - date_at.getDate());
+            }
+
+            eventEdit.event_at = new_date_at.toISOString();
+            eventEdit.event_to = new_date_to ? new_date_to.toISOString() : null;
             return eventEdit;
         },
         useDefaultEventEditReducer: (eventEdit, _) => {
@@ -74,6 +90,6 @@ export const setEventEditReducerWithDate = (event: EventType) => (dispatch: any)
 }
 
 // Action creators are generated for each case reducer function
-export const { setEventEditReducer, useDefaultEventEditReducer, setEditEventMessageReducer } = eventEditSlice.actions
+export const { setEventEditReducer, setEventEditDateReducer, useDefaultEventEditReducer, setEditEventMessageReducer } = eventEditSlice.actions
 
 export default eventEditSlice.reducer
