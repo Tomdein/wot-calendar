@@ -8,7 +8,7 @@ import { cs } from "date-fns/locale";
 // Redux
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { showEventModalReducer, setIsNewEventReducer } from "@/store/modals-slice.tsx";
-import { setEventEditReducerWithDate } from "@/components/event/eventEditSlice.tsx";
+import { setEventEditReducerWithDate, setEventEditDateReducer } from "@/components/event/eventEditSlice.tsx";
 
 import { handleDeleteEvent } from "@/utils/handlersDiscord"
 
@@ -99,6 +99,8 @@ export default function EventCard(props: EventCardProps) {
     events: events,
   };
 
+  const dispatch = useAppDispatch();
+
   const dateEndDay = new Date(date);
   dateEndDay.setHours(23, 59, 59, 999);
   const colorBorder = isToday(date) ? "var(--color-green)" : isThisWeek(date, { weekStartsOn: 1 }) ? "var(--color-blue)" : "var(--color-secondary)";
@@ -131,7 +133,13 @@ export default function EventCard(props: EventCardProps) {
       <Plus className="
       absolute h-4 w-4 top-2 right-2
       text-green hover:text-green-accent
-      cursor-pointer pointer-events-auto" />
+      cursor-pointer pointer-events-auto"
+        onClick={() => {
+          dispatch(setEventEditDateReducer({ event_at: date.toISOString(), event_to: null }));
+          dispatch(setIsNewEventReducer(true));
+          dispatch(showEventModalReducer(true));
+        }}
+      />}
       <EventCardView {...evCardViewProps} />
     </div>
   );
