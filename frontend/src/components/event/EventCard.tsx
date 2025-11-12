@@ -127,7 +127,11 @@ export default function EventCard(props: EventCardProps) {
       }}
       {...propsEventCard}
     >
-      <span className="pl-1 pt-1 text-sm font-semibold text-primary-foreground">{format(date, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</span>
+      <span className="pl-2 py-2 text-sm font-semibold text-primary-foreground">{format(date, "doM", { locale: cs }).replace(/^./, (c) => c.toUpperCase())}</span>
+      <Plus className="
+      absolute h-4 w-4 top-2 right-2
+      text-green hover:text-green-accent
+      cursor-pointer pointer-events-auto" />
       <EventCardView {...evCardViewProps} />
     </div>
   );
