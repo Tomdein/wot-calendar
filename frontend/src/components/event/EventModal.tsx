@@ -54,7 +54,7 @@ export default function EventModal(props: EventModalProps) {
 
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
     const [openSelectEventType, setOpenSelectEventType] = useState(false);
-    const [valueSelectEventType, setValueSelectEventType] = useState(null);
+    const [valueSelectEventType, setValueSelectEventType] = useState<number | null>(null);
     const setShowMessageModal = (open: boolean) => dispatch(showMessageModalReducer(open));
 
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -69,19 +69,6 @@ export default function EventModal(props: EventModalProps) {
     useEffect(() => {
         updateScrollState();
     }, [open]);
-
-    // Initialize selectedTeams when event or teams change
-    useEffect(() => {
-        if (event.team && teams.data && teams.data.length > 0 && (!event.selectedTeams || event.selectedTeams.length === 0)) {
-            const team = teams.data.find(t => t.id === event.team);
-            if (team) {
-                setEvent(prev => ({
-                    ...prev,
-                    selectedTeams: [team]
-                }));
-            }
-        }
-    }, [event.team, teams.data]);
 
     const scrollRefCallback = (node: HTMLDivElement) => {
         if (!node) return;
@@ -103,19 +90,19 @@ export default function EventModal(props: EventModalProps) {
     }
 
     // Update event (PUT or PATCH request to your API)
-    const handleUpdateEvent = async () => {
+    const handleUpdateEvent = async (event: EventType, nick: string) => {
         const resp = await handleUpdateEventFunc(event, nick);
 
-        if (resp.ok) {
+        if (resp?.ok) {
             setOpen(false);
         }
     };
 
     // Delete event with confirmation
-    const handleDeleteEvent = async () => {
+    const handleDeleteEvent = async (event: EventType, nick: string) => {
         const resp = await handleDeleteEventFunc(event, nick);
 
-        if (resp.ok) {
+        if (resp?.ok) {
             setOpen(false);
         }
     };
@@ -155,7 +142,7 @@ export default function EventModal(props: EventModalProps) {
                     type="datetime-local"
                     value={format(event.event_at, "yyyy-MM-dd'T'HH:mm:ss")}
                     onChange={(e) =>
-                        setEvent({ ...event, event_at: e.target.value })
+                        setEvent({ ...event, event_at: new Date(e.target.value) })
                     }
                     className="text-sm px-3 py-1.5 rounded !bg-primary hover:bg-secondary border-none focus-visible:ring-ring" />
 
@@ -208,17 +195,6 @@ export default function EventModal(props: EventModalProps) {
                         </Command>
                     </PopoverContent>
                 </Popover>
-
-                <Label htmlFor="event-commander" className="text-sm">Velitel:</Label>
-                <Input
-                    id="event-commander"
-                    type="text"
-                    value={event.commander}
-                    onChange={(e) =>
-                        setEvent({ ...event, commander: e.target.value })
-                    }
-                    className="rounded !bg-primary border-none focus-visible:ring-2 focus-visible:!ring-ring"
-                />
 
                 <Label htmlFor="event-teams" className="text-sm mb-1">Týmy:</Label>
                 <MultiSelect
