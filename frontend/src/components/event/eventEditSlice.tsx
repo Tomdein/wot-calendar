@@ -76,10 +76,11 @@ export const eventEditSlice = createSlice({
     },
 })
 
-const selectEventsState = (state: RootState) => state.eventEdit;
+export const selectEditEventState = (state: RootState) => state.eventEdit;
+export const selectEditEventDiscordMessage = (state: RootState) => state.eventEdit.discord.message;
 
-export const selectEventEdit = createSelector(
-    selectEventsState,
+export const selectEventEditWithDate = createSelector(
+    selectEditEventState,
     (eventEdit) => ({ ...eventEdit, event_at: new Date(eventEdit.event_at), event_to: eventEdit.event_to ? new Date(eventEdit.event_to) : null })
 );
 
