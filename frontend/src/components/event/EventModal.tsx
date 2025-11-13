@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 
 // Redux
 import { showEventModalReducer, showMessageModalReducer } from "@/store/modals-slice.tsx";
-import { selectEventEdit, setEventEditReducerWithDate } from "@/components/event/eventEditSlice.tsx";
+import { selectEventEditWithDate, setEventEditReducerWithDate } from "@/components/event/eventEditSlice.tsx";
 import { useGetEventTypesQuery, useGetTeamsQuery } from "@/store/api";
 
 import type { EventType } from "@/components/event/event-type.tsx";
@@ -45,7 +45,7 @@ export default function EventModal(props: EventModalProps) {
     const dispatch = useAppDispatch();
 
     const nick = useAppSelector(state => state.auth.nick);
-    const [event, setEvent] = [useAppSelector(selectEventEdit), (ev: EventType) => dispatch(setEventEditReducerWithDate(ev))];
+    const [event, setEvent] = [useAppSelector(selectEventEditWithDate), (ev: EventType) => dispatch(setEventEditReducerWithDate(ev))];
     const { data: eventTypes = [], error: eventTypesError, isLoading: eventTypesLoading } = useGetEventTypesQuery();
     const { data: teams = [], error: teamsError, isLoading: teamsLoading } = useGetTeamsQuery();
 

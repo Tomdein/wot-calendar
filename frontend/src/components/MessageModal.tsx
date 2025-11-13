@@ -8,7 +8,7 @@ import { cs } from "date-fns/locale";
 // Redux
 import { useAppSelector, useAppDispatch } from "@/hooks/redux";
 import { showMessageModalReducer } from "@/store/modals-slice.tsx";
-import { setEditEventMessageReducer } from "@/components/event/eventEditSlice.tsx";
+import { selectEventEditWithDate, selectEditEventDiscordMessage, setEditEventMessageReducer } from "@/components/event/eventEditSlice.tsx";
 import { useGetEventTypesQuery } from "@/store/api";
 
 import type { EventType, TeamOrCommanderType } from "@/components/event/event-type";
@@ -77,8 +77,8 @@ function MessageModalImpl(props: MessageModalProps) {
 
     const dispatch = useAppDispatch();
 
-    const eventStore = useAppSelector((state) => state.eventEdit);
-    const messageStore = useAppSelector((state) => state.eventEdit.discord.message);
+    const eventStore = useAppSelector(selectEventEditWithDate);
+    const messageStore = useAppSelector(selectEditEventDiscordMessage);
     const setMessageStore = (message: string) => dispatch(setEditEventMessageReducer(message));
     const vars = flattenEventVars(eventStore, []);
     const isDefaultMessage = useAppSelector((state) => state.modals.isDefaultMessage);
@@ -89,7 +89,7 @@ function MessageModalImpl(props: MessageModalProps) {
 
     // On different message use its value for edits
     useEffect(() => {
-        setMessage(messageStore);
+        setMessage(messageStore || "");
     }, [messageStore]);
 
     // On different isDefaultMessage if it is set to Default (true) get default message from localStorage
