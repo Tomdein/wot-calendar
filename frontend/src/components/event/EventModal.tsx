@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 // Redux
 import { showEventModalReducer, showMessageModalReducer } from "@/store/modals-slice.tsx";
 import { selectEventEditWithDate, setEventEditReducerWithDate } from "@/components/event/eventEditSlice.tsx";
-import { useGetEventTypesQuery, useGetTeamsQuery } from "@/store/api";
+import { useGetEventTypesQuery, useGetEventEditQuery, useGetTeamsQuery } from "@/store/api";
 
 import type { EventType } from "@/components/event/event-type.tsx";
 
@@ -48,6 +48,8 @@ export default function EventModal(props: EventModalProps) {
     const [event, setEvent] = [useAppSelector(selectEventEditWithDate), (ev: EventType) => dispatch(setEventEditReducerWithDate(ev))];
     const { data: eventTypes = [], error: eventTypesError, isLoading: eventTypesLoading } = useGetEventTypesQuery();
     const { data: teams = [], error: teamsError, isLoading: teamsLoading } = useGetTeamsQuery();
+    const { data: eventCreatedEdit, error: eventCreatedEditError, isLoading: eventCreatedEditLoading } = useGetEventEditQuery({ id: event.created_eventEdit_id || -1 });
+    const { data: eventLastEdit, error: eventLastEditError, isLoading: eventLastEditLoading } = useGetEventEditQuery({ id: event.last_modified_eventEdit_id || -1 });
 
     const [open, setOpen] = [useAppSelector(state => state.modals.eventModal), (open: boolean) => dispatch(showEventModalReducer(open))];
     const isEditEvent = useAppSelector(state => state.modals.isEditEvent);
@@ -275,11 +277,23 @@ export default function EventModal(props: EventModalProps) {
 
                 <div hidden={!isEditEvent} >
                     <div className="text-sm">
-                        <div className="text-xs text-primary-foreground italic">Vytvořil: {event.created_by}</div>
+                        {eventCreatedEditLoading ? (
+                            <div className="text-xs text-primary-foreground italic">Vytvořil: Načítání...</div>
+                        ) : eventCreatedEditError ? (
+                            <div className="text-xs text-red-foreground italic">Vytvořil: Chyba</div>
+                        ) : (
+                            <div className="text-xs text-primary-foreground italic">Vytvořil: {eventCreatedEdit?.edited_by || "--"}</div>
+                        )}
                     </div>
 
                     <div className="text-sm">
-                        <div className="text-xs text-primary-foreground italic">Naposledy upravil: {event.last_modified_by ? event.last_modified_by : "--"}</div>
+                        {eventLastEditLoading ? (
+                            <div className="text-xs text-primary-foreground italic">Naposledy upravil: Načítání...</div>
+                        ) : eventLastEditError ? (
+                            <div className="text-xs text-red-foreground italic">Naposledy upravil: Chyba</div>
+                        ) : (
+                            <div className="text-xs text-primary-foreground italic">Naposledy upravil: {eventLastEdit?.edited_by || "--"}</div>
+                        )}
                     </div>
 
                     <div className="flex flex-col justify-between gap-2 mb-2">

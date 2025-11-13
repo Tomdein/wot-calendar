@@ -39,4 +39,4 @@ export const api = createApi({
     }),
 });
 
-export const { useGetEventsQuery, useGetEventTypesQuery, useGetTeamsQuery, useGetUsersQuery, useGetTeamMembersQuery } = api;
+export const { useGetEventsQuery, useGetEventTypesQuery, useGetEventEditQuery, useGetTeamsQuery, useGetUsersQuery, useGetTeamMembersQuery } = api;
