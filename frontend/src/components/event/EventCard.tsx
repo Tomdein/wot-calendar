@@ -11,7 +11,7 @@ import { showEventModalReducer, setIsNewEventReducer } from "@/store/modals-slic
 import { setEventEditReducerWithDate, setEventEditDateReducer } from "@/components/event/eventEditSlice.tsx";
 import { useGetTeamsQuery, useGetEventTypesQuery } from "@/store/api.tsx";
 
-import { handleDeleteEvent } from "@/utils/handlersDiscord"
+import { handleDeleteEvent } from "@/utils/handlersDiscord.ts";
 
 import { toast } from "sonner";
 import { FaDiscord } from "react-icons/fa";

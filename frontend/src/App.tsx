@@ -46,7 +46,7 @@ import MessageModal from "./components/MessageModal.tsx";
 import SidebarApp from "./components/SidebarApp.tsx";
 import EventCard from "./components/event/EventCard.tsx";
 
-import { handleDeleteEvent, sendToDiscord } from "./utils/handlersDiscord";
+import { handleDeleteEvent } from "@/utils/handlersDiscord.ts";
 
 import { API_URL } from "./utils/const";
 import { API_WS_URL } from "./utils/const";

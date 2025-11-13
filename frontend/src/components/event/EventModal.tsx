@@ -35,7 +35,7 @@ import {
     handleUpdateEvent as handleUpdateEventFunc,
     handleDeleteEvent as handleDeleteEventFunc,
     sendToDiscord as sendToDiscordFunc
-} from "@/utils/handlersDiscord";
+} from "@/utils/handlersDiscord.ts";
 
 type EventModalProps = React.HTMLAttributes<HTMLDivElement>;
 
