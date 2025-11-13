@@ -53,7 +53,7 @@ export default function EventModal(props: EventModalProps) {
     const { data: eventLastEdit, error: eventLastEditError, isLoading: eventLastEditLoading } = useGetEventEditQuery({ id: event.last_modified_eventEdit_id || -1 });
 
     const [open, setOpen] = [useAppSelector(selectShowEventModal), (open: boolean) => dispatch(showEventModalReducer(open))];
-    const isEditEvent = useAppSelector(selectIsNewEvent);
+    const isNewEvent = useAppSelector(selectIsNewEvent);
 
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
     const [openSelectEventType, setOpenSelectEventType] = useState(false);
@@ -138,7 +138,7 @@ export default function EventModal(props: EventModalProps) {
                 onScroll={updateScrollState}
                 onResize={updateScrollState}
             >
-                <DialogTitle className="text-lg font-medium mb-2">{isEditEvent ? "Upravit událost" : "Vytvořit událost"}</DialogTitle>
+                <DialogTitle className="text-lg font-medium mb-2">{isNewEvent ? "Vytvořit událost" : "Upravit událost"}</DialogTitle>
                 <Label htmlFor="event-datetime" className="text-sm">Datum a čas:</Label>
                 <Input
                     id="event-datetime"
@@ -265,7 +265,7 @@ export default function EventModal(props: EventModalProps) {
                     </div>
                 )}
 
-                <div hidden={isEditEvent} >
+                <div hidden={!isNewEvent} >
                     <Button
                         disabled={!isFilledAll}
                         onClick={handleCreateEvent}
@@ -276,7 +276,7 @@ export default function EventModal(props: EventModalProps) {
 
                 </div>
 
-                <div hidden={!isEditEvent} >
+                <div hidden={isNewEvent} >
                     <div className="text-sm">
                         {eventCreatedEditLoading ? (
                             <div className="text-xs text-primary-foreground italic">Vytvořil: Načítání...</div>
