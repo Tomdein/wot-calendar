@@ -75,6 +75,17 @@ export type EventDeleteType = {
 } & AuthType;
 
 /* -------------------------------------------------------------------------------- *
+ * EventEdit
+ * -------------------------------------------------------------------------------- */
+export type EventEditType = {
+    id: number;
+    event_id: number;
+    edited_at: Date;
+    edited_by: number;
+    changes: string;
+};
+
+/* -------------------------------------------------------------------------------- *
  * Constant EventTypes for lookup of images/colors etc.
  * -------------------------------------------------------------------------------- */
 export type EventTypesType = {
