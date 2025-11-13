@@ -38,7 +38,7 @@ function generateDefaultEvent(): EventEditStoreType {
     };
 }
 
-const initialState = {
+const initialState: EventEditStoreType = {
     ...(JSON.parse(localStorage.getItem("eventEdit") || "null") ?? generateDefaultEvent())
 }
 
