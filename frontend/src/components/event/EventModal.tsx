@@ -2,7 +2,8 @@ import { useRef, useState, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 
 // Redux
-import { showEventModalReducer, showMessageModalReducer } from "@/store/modals-slice.tsx";
+import { selectNick } from "../nick/authSlice";
+import { selectIsNewEvent, selectShowEventModal, showEventModalReducer, showMessageModalReducer } from "@/store/modals-slice.tsx";
 import { selectEventEditWithDate, setEventEditReducerWithDate } from "@/components/event/eventEditSlice.tsx";
 import { useGetEventTypesQuery, useGetEventEditQuery, useGetTeamsQuery } from "@/store/api";
 
@@ -44,15 +45,15 @@ export default function EventModal(props: EventModalProps) {
 
     const dispatch = useAppDispatch();
 
-    const nick = useAppSelector(state => state.auth.nick);
+    const nick = useAppSelector(selectNick);
     const [event, setEvent] = [useAppSelector(selectEventEditWithDate), (ev: EventType) => dispatch(setEventEditReducerWithDate(ev))];
     const { data: eventTypes = [], error: eventTypesError, isLoading: eventTypesLoading } = useGetEventTypesQuery();
     const { data: teams = [], error: teamsError, isLoading: teamsLoading } = useGetTeamsQuery();
     const { data: eventCreatedEdit, error: eventCreatedEditError, isLoading: eventCreatedEditLoading } = useGetEventEditQuery({ id: event.created_eventEdit_id || -1 });
     const { data: eventLastEdit, error: eventLastEditError, isLoading: eventLastEditLoading } = useGetEventEditQuery({ id: event.last_modified_eventEdit_id || -1 });
 
-    const [open, setOpen] = [useAppSelector(state => state.modals.eventModal), (open: boolean) => dispatch(showEventModalReducer(open))];
-    const isEditEvent = useAppSelector(state => state.modals.isEditEvent);
+    const [open, setOpen] = [useAppSelector(selectShowEventModal), (open: boolean) => dispatch(showEventModalReducer(open))];
+    const isEditEvent = useAppSelector(selectIsNewEvent);
 
     const [createFormSendToDiscord, setCreateFormSendToDiscord] = useState(true);
     const [openSelectEventType, setOpenSelectEventType] = useState(false);
