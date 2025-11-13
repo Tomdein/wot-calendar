@@ -44,8 +44,9 @@ app = FastAPI(title="Calendar Backend", version="1.0.0", lifespan=lifespan)
 
 # Include all routers
 app.include_router(routers.root.router)
-app.include_router(routers.legacy.router)
-app.include_router(routers.events.router)
+app.include_router(routers.events_root.router)
+app.include_router(routers.events_edits.router)
+app.include_router(routers.events_types.router)
 app.include_router(routers.dev.router)
 app.include_router(routers.management_events.router)
 app.include_router(routers.management_ws.router)

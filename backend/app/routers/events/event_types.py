@@ -8,7 +8,7 @@ from database.models import EventTypes
 from database.schemas.backend import EventTypeResponse, Response
 from config.backend import settings_backend
 
-router = APIRouter(prefix="/events", tags=["events"])
+router = APIRouter(prefix="/events", tags=["Event Types"])
 
 # ---- Event types ----
 @router.get("/event-types", response_model=Response[List[EventTypeResponse]])

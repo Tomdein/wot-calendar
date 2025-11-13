@@ -16,10 +16,10 @@ from app.services.adminlist import admin_list
 from app.services.websocket_manager import ws_manager_events
 from app.services.discord_pubsub import discord_pubsub
 
-router = APIRouter(prefix="/legacy", tags=["Legacy Events"])
+router = APIRouter(prefix="/events", tags=["Events"])
 
 # ---- Post event to Discord ----
-@router.post("/events/{event_id}/post_to_discord", response_model=schemas.Response[schemas.EventResponse])
+@router.post("/{event_id}/post_to_discord", response_model=schemas.Response[schemas.EventResponse])
 async def post_event_to_discord(
         event_id: int,
         background_tasks: BackgroundTasks,
@@ -68,7 +68,7 @@ async def post_event_to_discord(
 
 
 # ---- Events ----
-@router.get("/events/", response_model=schemas.Response[List[schemas.EventResponse]])
+@router.get("/", response_model=schemas.Response[List[schemas.EventResponse]])
 async def list_events(
     start: date = Query(..., description="Start date inclusive (YYYY-MM-DD)"),
     end: date = Query(..., description="End date inclusive (YYYY-MM-DD)"),
@@ -109,7 +109,7 @@ def get_image_url(event_type: str) -> Optional[str]:
         return "/bg-advances.png"
     return None
 
-@router.post("/events/", response_model=schemas.Response[schemas.EventResponse], status_code=201)
+@router.post("/", response_model=schemas.Response[schemas.EventResponse], status_code=201)
 async def create_event(
     event_create: schemas.EventCreate,
     auth: Annotated[schemas.Auth, Body(..., description="Nickname of the user performing the action")],
@@ -181,7 +181,7 @@ async def create_event(
     event_schema = schemas.EventResponse.model_validate(event)
     return schemas.Response(status="success", data=event_schema)
 
-@router.patch("/events/{event_id}", response_model=schemas.Response[schemas.EventResponse])
+@router.patch("/{event_id}", response_model=schemas.Response[schemas.EventResponse])
 async def update_event(
     event_id: int,
     event_update: schemas.EventUpdate,
@@ -249,7 +249,7 @@ async def update_event(
     return schemas.Response(status="success", data=event_schema)
 
 
-@router.delete("/events/{event_id}", status_code=204)
+@router.delete("/{event_id}", status_code=204)
 async def delete_event(
     event_id: int,
     auth: Annotated[schemas.Auth, Body(..., embed=True, description="Nickname of the user performing the action")],
