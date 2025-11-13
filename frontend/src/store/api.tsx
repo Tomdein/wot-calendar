@@ -2,7 +2,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 // Types
-import type { EventType, EventTypesType } from "@/components/event/event-type";
+import type { EventEditType, EventType, EventTypesType } from "@/components/event/event-type";
 import type { TeamType } from "@/components/teams/team-type";
 import type { UserType } from "@/components/users/user-type";
 
@@ -13,12 +13,16 @@ export const api = createApi({
     baseQuery: fetchBaseQuery({ baseUrl: `${API_URL}` }),
     endpoints: (builder) => ({
         getEvents: builder.query<EventType[], { start: String; end: String; include_deleted?: boolean }>({
-            query: ({ start, end, include_deleted = false }) => `/legacy/events/?start=${start}&end=${end}&include_deleted=${include_deleted}`,
+            query: ({ start, end, include_deleted = false }) => `/events/?start=${start}&end=${end}&include_deleted=${include_deleted}`,
             transformResponse: (response: { data: EventType[] }) => response.data
         }),
         getEventTypes: builder.query<EventTypesType[], void>({
             query: () => `/events/event-types`,
             transformResponse: (response: { data: EventTypesType[] }) => response.data
+        }),
+        getEventEdit: builder.query<EventEditType, { id: number }>({
+            query: ({ id }) => `/events/edits/${id}`,
+            transformResponse: (response: { data: EventEditType }) => response.data
         }),
         getTeams: builder.query<TeamType[], void>({
             query: () => `/teams`,
