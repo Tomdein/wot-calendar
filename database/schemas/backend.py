@@ -81,7 +81,6 @@ class EventCreate(BaseModel):
     event_to: Annotated[Optional[datetime], Field(default=None)]
     type_id: Annotated[int, Field()]
     teams: Annotated[list[TeamOrCommander], Field(default_factory=list)]
-    message: Annotated[Optional[str], Field(default=None)]
 
     # Discord integration (optional for creation)
     discord: Annotated[Optional[DiscordEvent], Field(default=None)]
@@ -98,7 +97,6 @@ class EventUpdate(BaseModel):
     event_to: Annotated[Optional[datetime], Field(default=None)]
     type_id: Annotated[Optional[int], Field(default=None)]
     teams: Annotated[Optional[list[TeamOrCommander]], Field(default=None)]
-    message: Annotated[Optional[str], Field(default=None)]
 
     # Discord integration (optional for updates)
     discord: Annotated[Optional[DiscordEvent], Field(default=None)]
@@ -130,6 +128,16 @@ class EventResponse(BaseModel):
     created_eventEdit_id: Annotated[Optional[int], Field(default=None)]
     last_modified_eventEdit_id: Annotated[Optional[int], Field(default=None)]
     last_modified_eventEdit_id_nonuser: Annotated[Optional[int], Field(default=None)]
+
+# =========================== EVENT EDIT MODELS ===========================
+class EventEditResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: Annotated[int, Field()]
+    event_id: Annotated[int, Field()]
+    edited_at: Annotated[datetime, Field()]
+    edited_by: Annotated[int, Field(default=None)]
+    changes: Annotated[str, Field()]
 
 # ============================== TEAM MODELS ==============================
 class TeamResponse(BaseModel):
