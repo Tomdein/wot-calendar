@@ -19,7 +19,7 @@ const handleCreateEvent = async (event: EventType, nick: string, sendMessageToDi
         }
     };
 
-    const resp = await fetch(`${API_URL}/legacy/events/`, {
+    const resp = await fetch(`${API_URL}/events/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -60,7 +60,7 @@ const handleUpdateEvent = async (event: EventType, nick: string) => {
         }
     };
 
-    const resp = await fetch(`${API_URL}/legacy/events/${event.id}`, {
+    const resp = await fetch(`${API_URL}/events/${event.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -89,7 +89,7 @@ const handleDeleteEvent = async (event: EventType, nick: string, needsConfirmati
         event_delete: { id: event.id },
     };
 
-    const resp = await fetch(`${API_URL}/legacy/events/${event.id}`, {
+    const resp = await fetch(`${API_URL}/events/${event.id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -124,7 +124,7 @@ async function sendToDiscord(event: EventType, nick: string, varsMarkdown: Recor
 
     await handleUpdateEvent(editedEvent, nick);
 
-    const respDiscord = await fetch(`${API_URL}/legacy/events/${event.id}/post_to_discord?nick=${encodeURIComponent(nick)}`, {
+    const respDiscord = await fetch(`${API_URL}/events/${event.id}/post_to_discord?nick=${encodeURIComponent(nick)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nick: nick }),
