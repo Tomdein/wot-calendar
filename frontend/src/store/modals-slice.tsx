@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { RootState } from '@/store/store';
 
 interface ModalsState {
     superAdminPanel: boolean;
@@ -54,6 +55,14 @@ export const modalsSlice = createSlice({
         },
     },
 })
+
+export const selectShowSuperAdminPanel = (state: RootState) => state.modals.superAdminPanel;
+export const selectShowAdminPanel = (state: RootState) => state.modals.adminPanel;
+export const selectShowNickModal = (state: RootState) => state.modals.nickModal;
+export const selectShowMessageModal = (state: RootState) => state.modals.messageModal;
+export const selectIsDefaultMessage = (state: RootState) => state.modals.isDefaultMessage;
+export const selectShowEventModal = (state: RootState) => state.modals.eventModal;
+export const selectIsNewEvent = (state: RootState) => state.modals.isNewEvent;
 
 // Action creators are generated for each case reducer function
 export const { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showMessageModalReducer, setIsDefaultMessageReducer, showEventModalReducer, setIsNewEventReducer } = modalsSlice.actions

@@ -31,6 +31,10 @@ export const authSlice = createSlice({
     },
 })
 
+export const selectNick = (state: { auth: AuthState }) => state.auth.nick;
+export const selectIsAdmin = (state: { auth: AuthState }) => state.auth.isAdmin;
+export const selectIsSuperAdmin = (state: { auth: AuthState }) => state.auth.isSuperAdmin;
+
 export const { setNickReducer, setIsAdminReducer, setIsSuperAdminReducer } = authSlice.actions
 
 export default authSlice.reducer
