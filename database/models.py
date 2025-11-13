@@ -222,7 +222,7 @@ class EventEditHistory(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     wot_event_id = Column(Integer, ForeignKey('event.id', name="fk_event_edit_history_eventID"), nullable=True)
     edited_at = Column(DateTime(timezone=True), default=datetime.now)
-    edited_by = Column(String, nullable=False)
+    edited_by = Column(Integer, nullable=False)
     changes = Column(String, nullable=False)
 
     # Relationship to event
