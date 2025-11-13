@@ -1,3 +1,6 @@
-{
-"types": ["Šarvátky (SH10)", "Šarvátky (SH8)", "Ofenzívy"]
-}
+[
+{"id": 0, "name":"Událost", "name_short":"--", "color":"#FFFFFF", "image_url":"/emblem_195x195.png"},
+{"id": 1, "name":"Šarvátky (SH10)", "name_short":"SH10", "color":"#FF00FF", "image_url":"/bg-advances.png"},
+{"id": 2, "name":"Šarvátky (SH8)", "name_short":"SH8", "color":"#FFFF00", "image_url":"/bg-advances.png"},
+{"id": 3, "name":"Ofenzívy", "name_short":"OF", "color":"#00FFFF", "image_url":"/bg-stronghold.jpg"}
+]

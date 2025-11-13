@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
-from database.database import init_db, reinit_db
+from database.database import init_db, reinit_db, create_default_event_types
 from config.backend import settings_backend
 
 from .services.discord_pubsub import discord_pubsub
@@ -29,8 +29,12 @@ async def handle_discord_event_update(message):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Before backend starts
-    # await reinit_db()
+    # await reinit_db()f
     await init_db()
+
+    # create default event types
+    # await create_default_event_types()
+
     await discord_pubsub.async_init()
     await discord_pubsub.subscribe("discord_event_update", "discord:event_update", handle_discord_event_update)
     await scheduler_pubsub.async_init()

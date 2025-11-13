@@ -38,13 +38,40 @@ async def drop_db():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
 
+async def create_default_event_types():
+    from database import models
+    from sqlalchemy import select
+    import json
+    if settings_database.init_event_types_file:
+        with open(settings_database.init_event_types_file, 'r', encoding='utf-8') as f:
+            event_types_data = json.load(f)
+        async with SessionLocal() as session:
+            for et in event_types_data:
+                result = await session.execute(
+                    select(models.EventTypes).filter(models.EventTypes.id == et["id"])
+                )
+                existing = result.scalar_one_or_none()
+                if not existing:
+                    new_event_type = models.EventTypes(
+                        id=et["id"],
+                        name=et["name"],
+                        name_short=et["name_short"],
+                        color=et["color"],
+                        image_url=et["image_url"]
+                    )
+                    session.add(new_event_type)
+            await session.commit()
+
+    else:
+        logger.warning("No INIT_EVENT_TYPES_FILE specified; skipping default event types creation.")
+
 # Create database tables if they don't exist
 async def init_db():
     await create_tables()
 
 async def reinit_db():
     await drop_db()
-    await create_tables()
+    await init_db()
 
 # Async Dependency
 from typing import AsyncGenerator

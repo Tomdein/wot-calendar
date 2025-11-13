@@ -1,4 +1,3 @@
-## app/static/event_types.json (optional, if you want to override defaults)
 ## admins.json
 ## Copy .env.example to .env and edit
 
