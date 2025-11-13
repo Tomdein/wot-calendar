@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { toastError } from "@/utils/toasts.tsx";
 
 // Slices
-import { setEventEditReducerWithDate } from '@/components/event/eventEditSlice.tsx'
+import { selectEventEditWithDate, setEventEditReducerWithDate } from '@/components/event/eventEditSlice.tsx'
 import { setNickReducer, setIsAdminReducer, setIsSuperAdminReducer } from '@/components/nick/authSlice.tsx'
 import { showSuperAdminPanelReducer, showAdminPanelReducer, showNickModalReducer, showMessageModalReducer, showEventModalReducer, setIsNewEventReducer, setIsDefaultMessageReducer } from './store/modals-slice.tsx'
 
@@ -67,15 +67,7 @@ export default function App() {
   const isAdmin = useAppSelector((state: RootState) => state.auth.isAdmin);
   const isSuperAdmin = useAppSelector((state: RootState) => state.auth.isSuperAdmin);
 
-  const setEventEditTODO = (event: EventType) => { dispatch(setEventEditReducerWithDate(event)); };
-
-  // Event form state
-  const [editEvent, setEditEvent] = useState({
-    id: "", event_at: (() => { var d = new Date(); d.setHours(19, 50, 0, 0); return d; })(),
-    type: "", type_id: null, commander: nick, created_by: "", last_modified_by: "",
-    discord_url: "", message: localStorage.getItem("defaultMessage") || "",
-    selectedTeams: [] // For UI multi-select support
-  });
+  const [eventEdit, setEventEdit] = [useAppSelector(selectEventEditWithDate), (event: EventType) => { dispatch(setEventEditReducerWithDate(event)); }];
 
   // ==================== Ctrl key handling ====================
   const [ctrlHeld, setCtrlHeld] = useState(false);
@@ -196,15 +188,13 @@ export default function App() {
 
 
   const openCreateModal = (event: EventType) => {
-    setEditEvent(event);
-    setEventEditTODO(event);
+    setEventEdit(event);
     setShowEventModal(true);
     setIsNewEvent(true);
   }
 
   const openEditModal = (event: EventType) => {
-    setEditEvent(event);
-    setEventEditTODO(event);
+    setEventEdit(event);
     setShowEventModal(true);
     setIsNewEvent(false);
   };
@@ -359,7 +349,7 @@ export default function App() {
                   <div className="flex flex-col md:flex-row justify-center gap-2 mb-4">
                     <button onClick={() => setShowNickModal(true)} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Zadej in-game jméno</button>
                     {!!isAdmin && <button onClick={() => { setShowMessageModal(true); setIsDefaultMessage(true) }} className="px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Edituj výchozí zprávu</button>}
-                    {!!isAdmin && <button onClick={() => openCreateModal(editEvent)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
+                    {!!isAdmin && <button onClick={() => openCreateModal(eventEdit)} className="px-3 py-2 rounded bg-green-600 hover:bg-green-700">Vytvoř událost</button>}
                   </div>
                 </div>
               </div>
@@ -510,8 +500,8 @@ export default function App() {
                                             )
                                           ) : (
                                             <PlusIcon className="h-4 w-4 text-green-600 hover:text-green-800 cursor-pointer pointer-events-auto" onClick={(e) => {
-                                              const d = set(editEvent.event_at, { year: date.getFullYear(), month: date.getMonth(), date: date.getDate() });
-                                              const evnt = { ...editEvent, event_at: d };
+                                              const d = set(eventEdit.event_at, { year: date.getFullYear(), month: date.getMonth(), date: date.getDate() });
+                                              const evnt = { ...eventEdit, event_at: d };
                                               openCreateModal(evnt);
                                               e.stopPropagation();
                                               e.preventDefault();
