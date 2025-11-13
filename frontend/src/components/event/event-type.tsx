@@ -1,3 +1,5 @@
+import type { AuthType } from "../nick/auth-type";
+
 /* ---------------------------------------- *
  * Team
  * ---------------------------------------- */
@@ -33,45 +35,44 @@ export type DiscordEventType = {
 /* -------------------------------------------------------------------------------- *
  * Event
  * -------------------------------------------------------------------------------- */
-export type EventType = {
-    id: number;
+type EventTypeBase = {
     deleted: boolean;
     event_at: Date;
     event_to: Date | null;
     type_id: number;
     teams: TeamOrCommanderType[];
-
     discord: DiscordEventType;
+};
 
+export type EventType = {
+    id: number;
     created_eventEdit_id: number | null,
     last_modified_eventEdit_id: number | null,
     last_modified_eventEdit_id_nonuser: number | null,
-};
+} & EventTypeBase;
 
 /* -------------------------------------------------------------------------------- *
- * Data structure for POST events
+ * Data structure for POST endpoint
  * -------------------------------------------------------------------------------- */
 export type EventPostType = {
-    event_at: Date
-    event_to: Date | null;
-    type_id: number;
-    teams: TeamOrCommanderType[];
-    message?: string;
-};
+    event_create: Partial<Omit<EventTypeBase, 'deleted'>>;
+} & AuthType;
 
 /* -------------------------------------------------------------------------------- *
-* Data structure for PATCH events
+* Data structure for PATCH endpoint
 * -------------------------------------------------------------------------------- */
-type EventPatchBaseType = {
-    // event_at: Date
-    // event_to: Date | null;
-    // type: string | null;
-    // type_id: number | null;
-    // message?: string;
-    // } & TeamOrCommanderType;
-};
+export type EventPatchType = {
+    event_patch: Partial<EventTypeBase> & { id: number };
+} & AuthType;
 
-// export type EventPatchType = Partial<EventPostBaseType> & TeamOrCommanderType;
+/* -------------------------------------------------------------------------------- *
+* Data structure for DELETE endpoint
+* -------------------------------------------------------------------------------- */
+export type EventDeleteType = {
+    event_delete: {
+        id: number;
+    }
+} & AuthType;
 
 /* -------------------------------------------------------------------------------- *
  * Constant EventTypes for lookup of images/colors etc.
