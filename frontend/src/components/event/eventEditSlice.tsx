@@ -26,9 +26,9 @@ function generateDefaultEvent(): EventEditStoreType {
         }],
 
         discord: {
-            message: localStorage.getItem('event_default_message') || '',
+            message: localStorage.getItem('event_default_message') || null,
             message_link: null,
-            event_message: localStorage.getItem('event_default_event_message') || '',
+            event_message: localStorage.getItem('event_default_event_message') || null,
             event_link: null,
         },
 
