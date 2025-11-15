@@ -47,6 +47,7 @@ async def lifespan(app: FastAPI):
     yield
 
     # After backend stops
+    await services_availability.deinit()
 
 app = FastAPI(title="Calendar Backend", version="1.0.0", lifespan=lifespan)
 

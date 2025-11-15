@@ -10,12 +10,22 @@ class ServicesAvailability:
     def __init__(self):
         self.discord_bot_heartbeat: str | None = None
         self.scheduler_heartbeat: str | None = None
+        self.task: asyncio.Task | None = None
 
     async def async_init(self):
         """Initialize the service with async operations."""
         await discord_pubsub.subscribe("discord_heartbeat", "discord:pong", self._handle_discord_pong)
         await scheduler_pubsub.subscribe("scheduler_heartbeat", "scheduler:pong", self._handle_scheduler_pong)
-        asyncio.create_task(self._run_heartbeats())
+        self.task = asyncio.create_task(self._run_heartbeats())
+
+    async def async_deinit(self):
+        """Stop the service and cancel the heartbeat task."""
+        if self.task:
+            self.task.cancel()
+            try:
+                await self.task
+            except asyncio.CancelledError:
+                pass
 
     async def _run_heartbeats(self):
         await discord_pubsub.publish("discord:ping", {
