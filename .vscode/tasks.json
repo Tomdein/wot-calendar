@@ -45,7 +45,7 @@
         {
             "label": "discord-bot",
             "type": "shell",
-            "command": "venv/Scripts/activate; pymon -w ${workspaceFolder}/discord-bot/src/*.py -w ${workspaceFolder}/database/*.py src/bot.py",
+            "command": "venv/Scripts/activate; pymon -w ${workspaceFolder}/database/*.py -w ${workspaceFolder}/config/*.py src/bot.py",
             "options": {
                 "cwd": "${workspaceFolder}/discord-bot"
             },
@@ -74,7 +74,7 @@
         {
             "label": "scheduler-wot",
             "type": "shell",
-            "command": "venv/Scripts/activate; pymon -w ${workspaceFolder}/scheduler/src/*.py -w ${workspaceFolder}/database/*.py src/main.py",
+            "command": "venv/Scripts/activate; pymon -d -w ${workspaceFolder}/database/*.py -w ${workspaceFolder}/config/*.py src/main.py",
             "options": {
                 "cwd": "${workspaceFolder}/scheduler"
             },
@@ -103,7 +103,7 @@
         {
             "label": "backend",
             "type": "shell",
-            "command": "venv/Scripts/activate; uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 --reload-dir ${workspaceFolder}/backend --reload-dir ${workspaceFolder}/database",
+            "command": "venv/Scripts/activate; uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 --reload-dir ${workspaceFolder}/backend --reload-dir ${workspaceFolder}/database --reload-dir ${workspaceFolder}/config",
             "options": {
                 "cwd": "${workspaceFolder}/backend"
             },
