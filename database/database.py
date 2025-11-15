@@ -65,6 +65,37 @@ async def create_default_event_types():
     else:
         logger.warning("No INIT_EVENT_TYPES_FILE specified; skipping default event types creation.")
 
+async def create_default_users():
+    from database import models
+    from sqlalchemy import select
+    import json
+    if settings_database.init_users_file:
+        with open(settings_database.init_users_file, 'r', encoding='utf-8') as f:
+            users_data = json.load(f)
+        async with SessionLocal() as session:
+            for user in users_data:
+                result = await session.execute(
+                    select(models.User).filter(models.User.id == user["id"])
+                )
+                existing = result.scalar_one_or_none()
+                if not existing:
+                    new_user = models.User(
+                        id=user["id"],
+                        nick=user["nick"],
+                        admin=user["admin"],
+                        superadmin=user["superadmin"]
+                    )
+                    session.add(new_user)
+                else:
+                    # Update existing user admin/superadmin status
+                    existing.nick = user["nick"]
+                    existing.admin = user["admin"]
+                    existing.superadmin = user["superadmin"]
+            await session.commit()
+
+    else:
+        logger.warning("No INIT_USERS_FILE specified; skipping default users creation.")
+
 # Create database tables if they don't exist
 async def init_db():
     await create_tables()

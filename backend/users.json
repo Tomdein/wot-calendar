@@ -1,0 +1,5 @@
+[
+    {"id": 1, "nick": "tomdein", "admin": true, "superadmin": true},
+    {"id": 2, "nick": "RAFOS", "admin": true, "superadmin": true},
+    {"id": 3, "nick": "LaPotato", "admin": false, "superadmin": false}
+]

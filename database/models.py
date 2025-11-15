@@ -16,6 +16,8 @@ class User(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     nick = Column(String, unique=True, nullable=False, index=True)
+    admin = Column(Boolean, nullable=False, default=False, index=True)
+    superadmin = Column(Boolean, nullable=False, default=False, index=True)
 
     team_links = relationship("TeamMember", back_populates="user", cascade="all, delete-orphan")
 
@@ -57,6 +59,8 @@ class EventTypes(Base):
     __tablename__ = "event_types"
 
     id = Column(Integer, primary_key=True, index=True)
+    deleted = Column(Boolean, nullable=False, default=False, index=True)
+
     name = Column(String, unique=True, nullable=False, index=True)
     name_short = Column(String, nullable=False)
     color = Column(String, nullable=False)

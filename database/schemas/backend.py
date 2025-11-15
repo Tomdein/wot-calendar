@@ -54,6 +54,8 @@ class EventTypeResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: Annotated[int, Field()]
+    deleted: Annotated[bool, Field()]
+
     name: Annotated[str, Field()]
     name_short: Annotated[str, Field()]
     color: Annotated[str, Field()]
@@ -173,6 +175,14 @@ class TeamMemberRemove(BaseModel):
     team_id: Annotated[int, Field()]
 
 # ============================== USER MODELS ==============================
+class User(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: Annotated[int, Field()]
+    nick: Annotated[str, Field()]
+    admin: Annotated[bool, Field()]
+    superadmin: Annotated[bool, Field()]
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
