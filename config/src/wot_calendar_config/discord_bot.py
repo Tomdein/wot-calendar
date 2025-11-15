@@ -1,8 +1,7 @@
 import os
 from functools import lru_cache
 
-from config.common import SettingsCommon
-
+from .common import SettingsCommon
 
 class SettingsDiscordBot(SettingsCommon):
 

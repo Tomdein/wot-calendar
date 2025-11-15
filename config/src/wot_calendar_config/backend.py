@@ -5,7 +5,7 @@ from typing import Union
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
-from config.common import SettingsCommon
+from .common import SettingsCommon
 
 
 class SettingsBackend(BaseSettings, SettingsCommon):
