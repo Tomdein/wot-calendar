@@ -48,6 +48,8 @@ async def lifespan(app: FastAPI):
 
     # After backend stops
     await services_availability.deinit()
+    await scheduler_pubsub.async_deinit()
+    await discord_pubsub.async_deinit()
 
 app = FastAPI(title="Calendar Backend", version="1.0.0", lifespan=lifespan)
 
