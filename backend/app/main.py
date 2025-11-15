@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from database.database import init_db, reinit_db, create_default_event_types, create_default_users
-from config.backend import settings_backend
+from wot_calendar_config.backend import settings_backend
 
 from .services.discord_pubsub import discord_pubsub
 from .services.scheduler_pubsub import scheduler_pubsub

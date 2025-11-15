@@ -6,7 +6,7 @@ from sqlalchemy import select
 from database.database import get_db
 from database.models import EventEditHistory
 from database.schemas.backend import EventEditResponse, Response
-from config.backend import settings_backend
+from wot_calendar_config.backend import settings_backend
 
 router = APIRouter(prefix="/events/edits", tags=["Event Edits"])
 

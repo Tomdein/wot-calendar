@@ -2,7 +2,7 @@ import asyncio
 import redis.asyncio as redis
 import json
 
-from config.discord_bot import settings_discord_bot
+from wot_calendar_config.discord_bot import settings_discord_bot
 
 
 class RedisPubSub:

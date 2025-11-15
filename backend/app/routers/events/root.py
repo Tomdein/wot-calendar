@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, cast, Date, true
 from sqlalchemy.orm import selectinload
 
-from config.backend import settings_backend
+from wot_calendar_config.backend import settings_backend
 
 from database.database import get_db
 from database import models

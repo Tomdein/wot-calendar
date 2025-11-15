@@ -5,6 +5,8 @@ from .redis_pubsub import RedisPubSub
 from .websocket_manager import ws_manager_general
 
 
+from wot_calendar_config.backend import settings_backend
+
 def json_serialize_date(obj):
     """JSON serializer for objects not serializable by default json code"""
 

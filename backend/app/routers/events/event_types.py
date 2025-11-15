@@ -6,7 +6,7 @@ from sqlalchemy import select
 from database.database import get_db
 from database.models import EventTypes
 from database.schemas.backend import EventTypeResponse, Response
-from config.backend import settings_backend
+from wot_calendar_config.backend import settings_backend
 
 router = APIRouter(prefix="/events", tags=["Event Types"])
 

@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import discord
 from discord.ext import commands
 
-from config.discord_bot import settings_discord_bot
+from wot_calendar_config.discord_bot import settings_discord_bot
 from database.database import get_db
 
 guild_id = settings_discord_bot.discord_guild_id

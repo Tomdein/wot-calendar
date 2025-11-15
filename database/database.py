@@ -15,7 +15,7 @@ from typing import AsyncGenerator
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 
-from config.database import settings_database
+from wot_calendar_config.database import settings_database
 
 logger = logging.getLogger(__name__)
 

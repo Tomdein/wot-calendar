@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 from typing import Set
 
-from config.backend import settings_backend
+from wot_calendar_config.backend import settings_backend
 
 class AdminList:
     def __init__(self, admins_file: str):

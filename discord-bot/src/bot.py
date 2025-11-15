@@ -12,7 +12,7 @@ import discord
 from discord_pubsub import discord_pubsub
 from handlers import commands as cmd_handlers, events as event_handlers, slash_commands as cmd_slash_handlers
 
-from config.discord_bot import settings_discord_bot
+from wot_calendar_config.discord_bot import settings_discord_bot
 from database.database import init_db
 
 from bot_instance import bot

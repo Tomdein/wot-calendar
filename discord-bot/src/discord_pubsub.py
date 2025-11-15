@@ -8,7 +8,7 @@ from redis_pubsub import RedisPubSub
 from bot_instance import bot
 from database.database import get_db
 
-from config.discord_bot import settings_discord_bot
+from wot_calendar_config.discord_bot import settings_discord_bot
 
 channel_id = settings_discord_bot.discord_channel_id
 

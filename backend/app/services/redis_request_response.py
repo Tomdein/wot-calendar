@@ -4,7 +4,7 @@ import uuid
 import redis.asyncio as redis
 from typing import Optional, Any
 
-from config.backend import settings_backend
+from wot_calendar_config.backend import settings_backend
 
 
 class RedisRequestResponse:

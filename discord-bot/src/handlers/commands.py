@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 
-from config.discord_bot import settings_discord_bot
+from wot_calendar_config.discord_bot import settings_discord_bot
 
 guild_id = settings_discord_bot.discord_guild_id
 

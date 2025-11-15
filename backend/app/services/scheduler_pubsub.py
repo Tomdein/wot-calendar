@@ -1,10 +1,11 @@
 from datetime import datetime
 from app.services.redis_pubsub import RedisPubSub
 
+from wot_calendar_config.scheduler import settings_scheduler
 
 class SchedulerPubSub(RedisPubSub):
     def __init__(self):
-        super().__init__()
+        super().__init__(settings_scheduler.redis_url)
 
     async def publish_message(self, message: str):
         """Publish a plain message to Discord via Redis."""
