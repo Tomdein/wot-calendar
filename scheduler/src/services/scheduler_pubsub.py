@@ -2,11 +2,13 @@ from datetime import datetime
 
 from services.redis_pubsub import RedisPubSub
 
+from wot_calendar_config.scheduler import settings_scheduler
+
 class SchedulerPubSub(RedisPubSub):
     from services.redis_sub import _handle_wgapi_query, _handle_schedule_reserve, _handle_admin_request
 
     def __init__(self):
-        super().__init__()
+        super().__init__(settings_scheduler.redis_url)
 
     async def async_init(self):
         await super().async_init()

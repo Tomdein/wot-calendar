@@ -15,7 +15,7 @@ channel_id = settings_discord_bot.discord_channel_id
 
 class DiscordPubSub(RedisPubSub):
     def __init__(self):
-        super().__init__()
+        super().__init__(settings_discord_bot.redis_url)
 
     async def async_init(self):
         await super().async_init()

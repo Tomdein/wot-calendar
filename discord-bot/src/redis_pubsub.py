@@ -2,15 +2,13 @@ import asyncio
 import redis.asyncio as redis
 import json
 
-from wot_calendar_config.discord_bot import settings_discord_bot
-
 
 class RedisPubSub:
     _listener_task = None
     _redis_client = None
     _pubsub = None
 
-    def __init__(self, redis_url: str = settings_discord_bot.redis_url):
+    def __init__(self, redis_url: str):
         self._redis_url = redis_url
         self._subscribers = {}
 
@@ -23,12 +21,20 @@ class RedisPubSub:
 
         await self.start_listener()
 
-    async def _close(self):
+    async def async_deinit(self):
+        """Deinitialize the async components. Must be called before destroying the object."""
+        await self.unsubscribe_all()
+        await self.stop_listener()
+
         await self._redis_client.aclose()
         self._redis_client = None
         self._pubsub = None
-        await self._listener_task.cancel()
-        self._listener_task = None
+
+    async def _listener_reset(self):
+        """Reset the Redis listener to update subscriptions."""
+        if self.listener_is_running():
+            self._listener_task.cancel()
+            self._listener_task = asyncio.create_task(self._redis_listener())
 
     async def subscribe(self, name: str, channel: str, callback: callable):
         """Subscribe to a Redis channel."""
@@ -43,9 +49,8 @@ class RedisPubSub:
 
         await self._pubsub.subscribe(channel)
 
-        if self._listener_task is not None:
-            self._listener_task.cancel()
-            self._listener_task = asyncio.create_task(self._redis_listener())
+        # Restart listener to update subscriptions
+        await self._listener_reset()
 
     async def unsubscribe(self, name: str, channel: str):
         """Unsubscribe from a Redis channel."""
@@ -55,9 +60,16 @@ class RedisPubSub:
                 del self._subscribers[channel]
                 await self._pubsub.unsubscribe(channel)
 
-        if self._listener_task is not None:
-            self._listener_task.cancel()
-            self._listener_task = asyncio.create_task(self._redis_listener())
+        # Restart listener to update subscriptions
+        await self._listener_reset()
+
+    async def unsubscribe_all(self):
+        """Unsubscribe all subscribers from all channels."""
+        for channel in list(self._subscribers.keys()):
+            await self._pubsub.unsubscribe(channel)
+        self._subscribers.clear()
+
+        await self._listener_reset()
 
     async def _redis_listener(self):
         """Listen for Redis pubsub messages and forward to a channel."""
@@ -85,7 +97,13 @@ class RedisPubSub:
 
     async def stop_listener(self):
         """Stop the Redis listener and close the connection."""
-        await self._close()
+        if self.listener_is_running():
+            self._listener_task.cancel()
+            try:
+                await self._listener_task
+            except asyncio.CancelledError:
+                pass
+
         self._listener_task = None
 
     def listener_is_running(self) -> bool:

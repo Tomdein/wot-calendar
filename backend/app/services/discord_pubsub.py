@@ -16,7 +16,7 @@ def json_serialize_date(obj):
 
 class DiscordPubSub(RedisPubSub):
     def __init__(self):
-        super().__init__()
+        super().__init__(settings_backend.redis_url)
 
     async def publish_discord_message(self, message: str):
         await self.publish("discord:messages", {
