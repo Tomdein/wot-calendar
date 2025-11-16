@@ -202,18 +202,24 @@ export default function EventModal(props: EventModalProps) {
                 <Label htmlFor="event-teams" className="text-sm mb-1">Týmy:</Label>
                 <MultiSelect
                     defaultValues={[
-                        "a",
-                        "b",
+                        ...event.teams.map(team => team.commander || teams.find(t => t.id === team.id)?.name.toString() || "")
                     ]}
+                    onValuesChange={(values) => {
+                        const selectedTeams = teams.filter(team => values.includes(team.name.toString())).map(team => ({ id: team.id }));
+                        setEvent({ ...event, teams: selectedTeams });
+                    }}
+
                 >
                     <MultiSelectTrigger className="w-full !bg-primary border-none rounded focus-visible:!ring-ring">
                         <MultiSelectValue placeholder="Vyber týmy..." overflowBehavior="wrap-when-open" />
                     </MultiSelectTrigger>
                     <MultiSelectContent className="w-full rounded">
                         <MultiSelectGroup className="border-none">
-                            <MultiSelectItem value="a">jest a</MultiSelectItem>
-                            <MultiSelectItem value="b">jest b</MultiSelectItem>
-                            <MultiSelectItem value="c">jest c</MultiSelectItem>
+                            {teams.map(team => (
+                                <MultiSelectItem value={team.name.toString()}>
+                                    {team.name}
+                                </MultiSelectItem>
+                            ))}
                         </MultiSelectGroup>
                     </MultiSelectContent>
                 </MultiSelect>
