@@ -47,7 +47,7 @@ async def lifespan(app: FastAPI):
     yield
 
     # After backend stops
-    await services_availability.deinit()
+    await services_availability.async_deinit()
     await scheduler_pubsub.async_deinit()
     await discord_pubsub.async_deinit()
 
