@@ -6,7 +6,6 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
 # from app import schemas, models
 # from app.config import settings
 # from app.database import get_db
-# from app.services.adminlist import admin_list
 
 from app.services.websocket_manager import ws_manager_general
 

@@ -8,7 +8,7 @@ from database.database import get_db
 from database import models
 from database.schemas import backend as schemas_backend
 
-from app.services.adminlist import admin_list
+from app.services.userlist import user_list
 
 router = APIRouter(prefix="/teams", tags=["Teams"])
 
@@ -93,7 +93,7 @@ async def create_team(
 ):
     """Create a new team"""
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     # Check if team with the same name already exists
@@ -119,7 +119,7 @@ async def update_team(
 ):
     """Update an existing team"""
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     result = await db.execute(select(models.Team).where(models.Team.id == team_id))
@@ -145,7 +145,7 @@ async def delete_team(
 ):
     """Delete a team"""
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     result = await db.execute(select(models.Team).where(models.Team.id == team_id))
@@ -168,7 +168,7 @@ async def add_team_member(
 ):
     """Add a member to a team"""
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     # Check if team exists
@@ -210,7 +210,7 @@ async def update_team_member_role(
 ):
     """Update a team member's role"""
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     # Check if team exists
@@ -253,7 +253,7 @@ async def remove_team_member(
 ):
     """Remove a member from a team"""
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     # Check if team exists

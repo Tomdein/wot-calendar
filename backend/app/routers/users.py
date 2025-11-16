@@ -8,7 +8,7 @@ from database.database import get_db
 from database import models
 from database.schemas import backend as schemas_backend
 
-from app.services.adminlist import admin_list
+from app.services.userlist import user_list
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -65,7 +65,7 @@ async def create_user(
 ):
     """Create a new user"""
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create users")
 
     # Check if user with the same nick already exists
@@ -91,7 +91,7 @@ async def update_user(
 ):
     """Update an existing user"""
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can update users")
 
     result = await db.execute(select(models.User).where(models.User.id == user_id))
@@ -124,7 +124,7 @@ async def delete_user(
 ):
     """Delete a user"""
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can delete users")
 
     result = await db.execute(select(models.User).where(models.User.id == user_id))

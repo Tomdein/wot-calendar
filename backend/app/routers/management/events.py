@@ -11,7 +11,7 @@ from database.database import get_db
 from database import models
 import database.schemas.backend as schemas
 
-from app.services.adminlist import admin_list
+from app.services.userlist import user_list
 from app.services.websocket_manager import ws_manager_events
 from app.services.discord_pubsub import discord_pubsub
 
@@ -26,7 +26,7 @@ async def post_event_to_discord(
         db: AsyncSession = Depends(get_db)
     ):
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     result = await db.execute(select(models.Event).filter(models.Event.id == event_id))
@@ -95,7 +95,7 @@ async def create_event(
     db: AsyncSession = Depends(get_db)
 ):
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     # Validate type
@@ -156,7 +156,7 @@ async def update_event(
     db: AsyncSession = Depends(get_db)
 ):
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can update events")
 
     result = await db.execute(select(models.Event).filter(models.Event.id == event_id))
@@ -203,7 +203,7 @@ async def delete_event(
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db)
 ):
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can delete events")
 
     result = await db.execute(select(models.Event).filter(models.Event.id == event_id))

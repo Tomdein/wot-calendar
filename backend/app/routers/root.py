@@ -8,7 +8,7 @@ from database.database import get_db
 from database import models
 import database.schemas.backend as schemas
 
-from app.services.adminlist import admin_list
+from app.services.userlist import user_list
 from app.services.token import token_store
 
 router = APIRouter()
@@ -35,8 +35,8 @@ async def set_nick(
         await db.commit()
         await db.refresh(user)
 
-    is_admin = admin_list.is_admin(nick)
-    is_superadmin = admin_list.is_superadmin(nick)
+    is_admin = user_list.is_admin(nick=nick)
+    is_superadmin = user_list.is_superadmin(nick=nick)
 
     # Hide isAdmin & isSuperAdmin field - less attack vectors
     if is_admin == False:
@@ -70,7 +70,7 @@ async def get_ws_tokens(auth: Annotated[schemas.Auth, Body(..., description="Nic
     nick = auth.nick.strip()
     if not nick:
         raise HTTPException(status_code=400, detail="Nickname cannot be empty")
-    if not admin_list.is_superadmin(nick):
+    if not user_list.is_superadmin(nick=nick):
         raise HTTPException(status_code=403, detail="Only certain users can get tokens")
 
     tokens = token_store.get_all_tokens()
@@ -83,8 +83,8 @@ async def get_auth_info(nick = Query(..., description="User nickname"), db: Asyn
     if not nick:
         raise HTTPException(status_code=400, detail="Nickname cannot be empty")
 
-    is_admin = admin_list.is_admin(nick)
-    is_superadmin = admin_list.is_superadmin(nick)
+    is_admin = user_list.is_admin(nick=nick)
+    is_superadmin = user_list.is_superadmin(nick=nick)
 
     # Hide isAdmin & isSuperAdmin field - less attack vectors
     if is_admin == False:
@@ -95,5 +95,5 @@ async def get_auth_info(nick = Query(..., description="User nickname"), db: Asyn
 
     return schemas.Response(
         status="success",
-        data=schemas.AuthResponse(auth=schemas.Auth(nick=nick), isAdmin=is_admin, isSuperAdmin=is_superadmin)
+        data=schemas.AuthResponse(isAdmin=is_admin, isSuperAdmin=is_superadmin)
     )

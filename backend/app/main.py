@@ -18,6 +18,7 @@ from wot_calendar_config.backend import settings_backend
 from .services.discord_pubsub import discord_pubsub
 from .services.scheduler_pubsub import scheduler_pubsub
 from .services.services_availability import services_availability
+from .services.userlist import user_list
 
 # All the endpoints are here
 import app.routers as routers
@@ -38,6 +39,8 @@ async def lifespan(app: FastAPI):
 
     # # create default users
     # await create_default_users()
+
+    await user_list.async_init()
 
     await discord_pubsub.async_init()
     await discord_pubsub.subscribe("discord_event_update", "discord:event_update", handle_discord_event_update)

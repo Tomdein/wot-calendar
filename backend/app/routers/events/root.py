@@ -12,7 +12,7 @@ from database.database import get_db
 from database import models
 import database.schemas.backend as schemas
 
-from app.services.adminlist import admin_list
+from app.services.userlist import user_list
 from app.services.websocket_manager import ws_manager_events
 from app.services.discord_pubsub import discord_pubsub
 
@@ -27,7 +27,7 @@ async def post_event_to_discord(
         db: AsyncSession = Depends(get_db)
     ):
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
     result = await db.execute(
@@ -117,11 +117,14 @@ async def create_event(
     db: AsyncSession = Depends(get_db)
 ):
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can create events")
 
-    # Validate type
-    if event_create.type not in settings_backend.event_types:
+    event_types = await db.execute(select(models.EventTypes).filter(models.EventTypes.deleted == False))
+    event_types_list = event_types.scalars().all()
+
+    # Validate type_id
+    if event_create.type_id not in [et.id for et in event_types_list]:
         raise HTTPException(status_code=400, detail="Unknown event type")
 
     # Enforce at most 1 event per date
@@ -144,14 +147,29 @@ async def create_event(
     # Persist event without discord_url first
     event = models.Event(
         event_at=event_create.event_at,
-        type=event_create.type,
+        event_to=event_create.event_to,
         type_id=event_create.type_id,
-        commander=event_create.commander,
-        message=event_create.message,
         image_url=None,
+        created_eventEdit_id = event_edit.id,
     )
-    event.created_eventEdit_id = event_edit.id
-    event.image_url = get_image_url(event_create.type)
+
+    if event_create.teams:
+        for team in event_create.teams:
+            team_link = models.EventTeamLink(
+                wot_event_id=event.id,
+                team_id=team.id,
+                commander=team.commander
+            )
+            event.team_links.append(team_link)
+
+    event.discord = None
+    if event_create.discord:
+        discord_data = models.DiscordEventData(
+            channel_id=event_create.discord.channel_id,
+            message_id=event_create.discord.message_id,
+            guild_id=event_create.discord.guild_id,
+        )
+        event.discord_event_data = discord_data
 
     db.add(event)
     await db.commit()
@@ -190,7 +208,7 @@ async def update_event(
     db: AsyncSession = Depends(get_db)
 ):
     # Authorization
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can update events")
 
     result = await db.execute(
@@ -256,7 +274,7 @@ async def delete_event(
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db)
 ):
-    if not admin_list.is_admin(auth.nick):
+    if not user_list.is_admin(nick=auth.nick):
         raise HTTPException(status_code=403, detail="Only admins can delete events")
 
     result = await db.execute(select(models.Event).filter(models.Event.id == event_id))
