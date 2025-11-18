@@ -29,6 +29,8 @@ class SettingsBackend(BaseSettings, SettingsCommon):
     # Admin list file
     admins_file: str = os.getenv("ADMINS_FILE")
 
+    default_event_type_image_url: str = Field(default="/emblem_195x195.png")
+
 
 @lru_cache()
 def get_settings_backend() -> SettingsBackend:
