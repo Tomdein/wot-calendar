@@ -1,5 +1,5 @@
 from typing import Annotated, List
-from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -14,18 +14,48 @@ router = APIRouter(prefix="/events", tags=["Event Types"])
 
 # ---- Event types ----
 @router.get("/event-types", response_model=Response[List[EventTypeResponse]])
-async def get_event_types(db: AsyncSession = Depends(get_db)):
+async def get_event_types(
+    auth: Annotated[Auth, Body(..., embed=True, description="Nickname of the user performing the action")] = None,
+    includeDeleted: bool = Query(False, description="Include deleted event types"),
+    db: AsyncSession = Depends(get_db)):
     """Get all event types with full metadata (name, color, image, etc.)."""
-    result = await db.execute(select(EventTypes))
+
+    stmt1 = select(EventTypes)
+    statement = stmt1.where(EventTypes.deleted == False)  # noqa: E712
+    if includeDeleted:
+        if auth is not None and user_list.is_admin(nick=auth.nick) is False:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to perform this action."
+            )
+        statement = stmt1
+
+    result = await db.execute(statement)
     event_types = result.scalars().all()
 
     event_types_schema = [EventTypeResponse.model_validate(et) for et in event_types]
     return Response(status="success", data=event_types_schema)
 
 @router.get("/event-types/{type_id}", response_model=Response[EventTypeResponse])
-async def get_event_type(type_id: int, db: AsyncSession = Depends(get_db)):
+async def get_event_type(
+    type_id: int,
+    auth: Annotated[Auth, Body(..., embed=True, description="Nickname of the user performing the action")] = None,
+    includeDeleted: bool = Query(False, description="Include deleted event types"),
+    db: AsyncSession = Depends(get_db)):
     """Get a specific event type by ID."""
-    result = await db.execute(select(EventTypes).where(EventTypes.id == type_id))
+
+    stmt1 = select(EventTypes).where(EventTypes.id == type_id)
+    statement = stmt1.where(EventTypes.deleted == False)  # noqa: E712
+
+    if includeDeleted:
+        if auth is not None and user_list.is_admin(nick=auth.nick) is False:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to perform this action."
+            )
+        statement = stmt1
+
+    result = await db.execute(statement)
     event_type = result.scalar_one_or_none()
 
     if not event_type:
@@ -113,7 +143,9 @@ async def delete_event_type(
             detail=f"Event type with id {type_id} not found"
         )
 
-    await db.delete(event_type)
+    event_type.deleted = True
+
     await db.commit()
+    await db.refresh(event_type)
 
     return Response(status="success", data=None)
