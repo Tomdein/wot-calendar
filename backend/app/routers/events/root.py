@@ -162,14 +162,17 @@ async def create_event(
             )
             event.team_links.append(team_link)
 
-    event.discord = None
+    discord_data = None
     if event_create.discord:
-        discord_data = models.DiscordEventData(
-            channel_id=event_create.discord.channel_id,
-            message_id=event_create.discord.message_id,
-            guild_id=event_create.discord.guild_id,
-        )
-        event.discord_event_data = discord_data
+        # discord_data = models.DiscordEventData(
+        #     channel_id=event_create.discord.channel_id,
+        #     message_id=event_create.discord.message_id,
+        #     guild_id=event_create.discord.guild_id,
+        # )
+        discord_data = models.DiscordEventData()
+        discord_data.update_from_discord_event(schemas.DiscordEvent.model_validate(event_create.discord))
+
+    event.discord_event_data = discord_data
 
     db.add(event)
     await db.commit()
