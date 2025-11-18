@@ -58,7 +58,7 @@ class EventTeam(Base):
 class EventTypes(Base):
     __tablename__ = "event_types"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
     deleted = Column(Boolean, nullable=False, default=False, index=True)
 
     name = Column(String, unique=True, nullable=False, index=True)

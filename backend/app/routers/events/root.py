@@ -137,7 +137,7 @@ async def create_event(
     event_edit = models.EventEditHistory(
         wot_event_id=None,
         edited_at=datetime.now(),
-        edited_by=auth.nick,
+        edited_by=user_list.get_user(nick=auth.nick).id,
         changes=event_create.model_dump_json()
     )
     db.add(event_edit)
@@ -153,10 +153,10 @@ async def create_event(
         created_eventEdit_id = event_edit.id,
     )
 
-    if event_create.teams:
+    if event_create.teams and len(event_create.teams) > 0:
         for team in event_create.teams:
-            team_link = models.EventTeamLink(
-                wot_event_id=event.id,
+            team_link = models.EventTeam(
+                event_id=event.id,
                 team_id=team.id,
                 commander=team.commander
             )
@@ -227,7 +227,7 @@ async def update_event(
     event_edit = models.EventEditHistory(
         wot_event_id=event.id,
         edited_at=datetime.now(),
-        edited_by=auth.nick,
+        edited_by=user_list.get_user(nick=auth.nick).id,
         changes=event_update.model_dump_json()
     )
     db.add(event_edit)

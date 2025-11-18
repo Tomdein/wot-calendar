@@ -50,16 +50,23 @@ class WSTokensDict(BaseModel):
     tokens: Annotated[dict[str, Optional[Auth]], Field()]
 
 # ============================== EVENT TYPE MODELS ==============================
-class EventTypeResponse(BaseModel):
+class EventTypeCreate(BaseModel):
+    name: Annotated[str, Field(min_length=1, max_length=128)]
+    name_short: Annotated[str, Field(min_length=1, max_length=32)]
+    color: Annotated[str, Field(min_length=1, max_length=16)]
+    image_url: Annotated[Optional[str], Field(default=None, max_length=256)]
+
+class EventTypeUpdate(BaseModel):
+    name: Annotated[Optional[str], Field(default=None, min_length=1, max_length=128)]
+    name_short: Annotated[Optional[str], Field(default=None, min_length=1, max_length=32)]
+    color: Annotated[Optional[str], Field(default=None, min_length=1, max_length=16)]
+    image_url: Annotated[Optional[str], Field(default=None, max_length=256)]
+
+class EventTypeResponse(EventTypeCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: Annotated[int, Field()]
     deleted: Annotated[bool, Field()]
-
-    name: Annotated[str, Field()]
-    name_short: Annotated[str, Field()]
-    color: Annotated[str, Field()]
-    image_url: Annotated[Optional[str], Field(default=None)]
 
 # ============================== TEAM OR COMMANDER MODELS ==============================
 class TeamOrCommander(BaseModel):
