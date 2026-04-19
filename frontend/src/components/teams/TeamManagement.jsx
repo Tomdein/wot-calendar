@@ -70,7 +70,14 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const [showMembersModal, setShowMembersModal] = useState(false);
-    const [selectedTeam, setSelectedTeam] = useState(null);
+    const [selectedTeam, setSelectedTeam] = useState({
+        id: -1,
+        deleted: true,
+        name: "ERROR",
+        name_short: "ERR",
+        color: "#FF0000",
+        image_url: "/404-error/404-error4.png"
+    });
 
     const nick = useSelector(state => state.auth.nick);
     const { data: teams = [], isLoading: isLoadingTeams, refetch: refetchTeams } = useGetTeamsQuery();
@@ -119,7 +126,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     };
 
     const handleUpdateTeam = async () => {
-        if (!formData.name.trim() || !selectedTeam) return;
+        if (!formData.name.trim() || selectedTeam < 0) return;
 
         try {
             const response = await fetch(`${API_URL}/teams/${selectedTeam.id}`, {
@@ -176,7 +183,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     };
 
     const handleAddMember = async (userId) => {
-        if (!selectedTeam) return;
+        if (selectedTeam < 0) return;
 
         try {
             const response = await fetch(`${API_URL}/teams/${selectedTeam.id}/members`, {
@@ -206,7 +213,7 @@ export default function TeamManagement({ variant = "fullpage", size = "fullscree
     };
 
     const handleRemoveMember = async (userId) => {
-        if (!selectedTeam) return;
+        if (selectedTeam < 0) return;
 
         try {
             const response = await fetch(`${API_URL}/teams/${selectedTeam.id}/members/${userId}`, {

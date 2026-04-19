@@ -311,7 +311,7 @@ export function EventCardView(props: EventCardViewProps) {
             }
           }
 
-          const evType = eventTypes.find(et => et.id === ev.type_id) ?? { "name": "Event", "name_short": "Ev", "image_url": "emblem_195x195.png", "color": "#FF8904" }; // orange-400
+          const evType = eventTypes.find(et => et.id === ev.type_id) ?? { "name": "Event", "name_short": "Ev", "image_url": "404-error/404-error1.png", "color": "#FF8904" }; // orange-400
           const filteredTeams = teams.filter(t => ev.teams.findIndex(evTeam => evTeam.id === t.id) !== -1);
           const evTeams = !filteredTeams || filteredTeams.length === 0 ? [{ id: 0, name: "Team", color: "#f00" }] : filteredTeams;
 

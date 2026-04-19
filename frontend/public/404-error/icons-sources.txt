@@ -1,0 +1,5 @@
+404-error1: https://www.flaticon.com/free-icon/web_15410433
+404-error2: https://www.flaticon.com/free-icon/404-error_4826313
+404-error3: https://www.flaticon.com/free-icon/error-404_3855833
+404-error4: https://www.flaticon.com/free-icon/error-404_755014
+404-error5: https://www.flaticon.com/free-icon/web-page_16919867

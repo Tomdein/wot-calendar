@@ -90,6 +90,8 @@ export type EventEditType = {
  * -------------------------------------------------------------------------------- */
 export type EventTypesType = {
     id: number;
+    deleted: boolean;
+
     name: string;
     name_short: string;
     color: string;

@@ -8,6 +8,8 @@ import type { UserType } from "@/components/users/user-type";
 
 import { API_URL } from "../utils/const";
 
+type GetEventTypeParams = { eventTypeID: number } & ({ includeDeleted: boolean, nick: string } | { includeDeleted?: never, nick?: never });
+
 export const api = createApi({
     reducerPath: "eventApi",
     baseQuery: fetchBaseQuery({ baseUrl: `${API_URL}` }),
@@ -16,8 +18,12 @@ export const api = createApi({
             query: ({ start, end, include_deleted = false }) => `/events/?start=${start}&end=${end}&include_deleted=${include_deleted}`,
             transformResponse: (response: { data: EventType[] }) => response.data
         }),
-        getEventTypes: builder.query<EventTypesType[], void>({
-            query: () => `/events/event-types`,
+        getEventType: builder.query<EventTypesType, GetEventTypeParams>({
+            query: ({ eventTypeID, includeDeleted = false, nick = "" }) => `/events/event-types/${eventTypeID}?includeDeleted=${includeDeleted}&nick=${nick}`,
+            transformResponse: (response: { data: EventTypesType }) => response.data
+        }),
+        getEventTypes: builder.query<EventTypesType[], { nick: string | null; includeDeleted: boolean } | undefined>({
+            query: (params) => `/events/event-types?includeDeleted=${params?.includeDeleted ?? false}&nick=${params?.nick ?? ""}`,
             transformResponse: (response: { data: EventTypesType[] }) => response.data
         }),
         getEventEdit: builder.query<EventEditType, { id: number }>({
@@ -39,4 +45,4 @@ export const api = createApi({
     }),
 });
 
-export const { useGetEventsQuery, useGetEventTypesQuery, useGetEventEditQuery, useGetTeamsQuery, useGetUsersQuery, useGetTeamMembersQuery } = api;
+export const { useGetEventsQuery, useGetEventTypeQuery, useGetEventTypesQuery, useGetEventEditQuery, useGetTeamsQuery, useGetUsersQuery, useGetTeamMembersQuery } = api;

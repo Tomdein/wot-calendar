@@ -260,7 +260,7 @@ export default function App() {
               </div>
             }
 
-            <EventCard date={new Date(new Date().setDate(6))} events={[{
+            <EventCard index={0} className="w-25" date={new Date(new Date().setDate(6))} events={[{
               "id": 2,
               "deleted": false,
               "event_at": new Date("2025-11-11 20:00:00+00"),
