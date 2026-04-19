@@ -42,6 +42,7 @@ import NickModal from "./components/nick/NickModal.tsx";
 import ButtonSlideOut from "./components/ButtonSlideOut";
 import TokenSender from "./components/token/tokenSender";
 import AdminPanel from "./components/AdminPanel.tsx";
+import EventTypesManagement from "./components/event/EventTypesManagement.tsx";
 import MessageModal from "./components/MessageModal.tsx";
 import SidebarApp from "./components/SidebarApp.tsx";
 import EventCard from "./components/event/EventCard.tsx";
@@ -311,6 +312,8 @@ export default function App() {
 
 
             <AdminPanel />
+            <EventTypesManagement />
+
             <div className="bg-gray-900 text-white px-4 pb-4">
               {/* TODO: md:items-center instead of flex-col or not */}
               <div className="relative flex flex-col md:flex-row justify-between items-center">

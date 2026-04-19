@@ -1,7 +1,7 @@
 // Redux
 import type { RootState } from "@/store/store.tsx";
 import { useAppSelector, useAppDispatch } from "@/hooks/redux";
-import { showAdminPanelReducer } from "@/store/modals-slice.tsx";
+import { showAdminPanelReducer, selectShowEventTypesPanel, showEventTypesPanelReducer } from "@/store/modals-slice.tsx";
 
 // UI
 import { useSidebar, Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarHeader, SidebarRail, SidebarSeparator } from "@/components/ui/sidebar.tsx"
@@ -12,6 +12,7 @@ export default function SidebarApp(props: React.HTMLAttributes<HTMLDivElement>) 
     // Redux
     const dispatch = useAppDispatch();
     const [openAdminPanel, setOpenAdminPanel] = [useAppSelector((state: RootState) => state.modals.adminPanel), (open: boolean) => dispatch(showAdminPanelReducer(open))];
+    const [openEventTypesPanel, setOpenEventTypesPanel] = [useAppSelector(selectShowEventTypesPanel), (open: boolean) => dispatch(showEventTypesPanelReducer(open))];
 
     const { open, setOpen } = useSidebar();
 
@@ -56,10 +57,10 @@ export default function SidebarApp(props: React.HTMLAttributes<HTMLDivElement>) 
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
                                         <SidebarMenuItem>
-                                            <SidebarMenuButton asChild>
-                                                <a href="#" className="cursor-not-allowed opacity-50" onClick={(e) => { e.preventDefault(); }}>
+                                            <SidebarMenuButton asChild onClick={(e) => { e.preventDefault(); setOpenEventTypesPanel(!openEventTypesPanel) }}>
+                                                <a href="#">
                                                     <Calendar />
-                                                    <span>Event Management</span>
+                                                    <span>Event Type Management</span>
                                                 </a>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
