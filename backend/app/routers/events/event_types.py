@@ -23,7 +23,7 @@ async def get_event_types(
     stmt1 = select(EventTypes)
     statement = stmt1.where(EventTypes.deleted == False)  # noqa: E712
     if includeDeleted:
-        if auth is not None and user_list.is_admin(nick=auth.nick) is False:
+        if auth is not None and user_list.is_superadmin(nick=auth.nick) is False:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You do not have permission to perform this action."
@@ -48,7 +48,7 @@ async def get_event_type(
     statement = stmt1.where(EventTypes.deleted == False)  # noqa: E712
 
     if includeDeleted:
-        if auth is not None and user_list.is_admin(nick=auth.nick) is False:
+        if auth is not None and user_list.is_superadmin(nick=auth.nick) is False:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You do not have permission to perform this action."
